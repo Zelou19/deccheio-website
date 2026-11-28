@@ -223,7 +223,18 @@ function listaPara(tipoEvento) {
   return [...contacto, ...reserva, ...(extrasPorTipo[tipoEvento] || []), ...fim];
 }
 
-module.exports = { listaPara };
+// Para um evento já marcado: o contacto e a reserva já passaram, por isso a lista começa nos preparativos.
+function listaEvento(tipoEvento) {
+  return [
+    'Horários e acesso ao espaço confirmados',
+    'Flores e materiais encomendados',
+    'Material separado e carregado',
+    ...(extrasPorTipo[tipoEvento] || []),
+    ...fim,
+  ];
+}
+
+module.exports = { listaPara, listaEvento };
 });
 
 // ===== models/AdminUser ================================================================
@@ -487,6 +498,8 @@ const Orcamento = require('../models/Orcamento');
 const QuoteRequest = require('../models/QuoteRequest');
 const Pagamento = require('../models/Pagamento');
 const Despesa = require('../models/Despesa');
+const Evento = require('../models/Evento');
+const { calcularConflitos } = require('../services/conflitosEventos');
 const { requireAdmin } = require('./adminAuth');
 
 router.use(requireAdmin);
@@ -530,11 +543,13 @@ router.get('/resumo', async (req, res) => {
     const periodo = ['mes', 'ano', 'tudo'].includes(req.query.periodo) ? req.query.periodo : 'mes';
     const inicio = inicioDoPeriodo(periodo, agora);
 
-    const [orcamentos, pagamentos, despesas, porResponder] = await Promise.all([
+    const [orcamentos, pagamentos, despesas, porResponder, eventosFuturos] = await Promise.all([
       Orcamento.find().select('-imagens -imagensFlores').lean(),
       Pagamento.find().sort({ data: -1 }).lean(),
       Despesa.find().sort({ data: -1 }).lean(),
       QuoteRequest.find({ status: 'nao_respondido', fechado: false }).select('nome tipoEvento createdAt').lean(),
+      Evento.find({ estado: { $ne: 'cancelado' }, dataEvento: { $gte: new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()) } })
+        .select('nome dataEvento horaMontagem horaInicio horaFim estado equipa tipoEvento localEvento').lean(),
     ]);
 
     const pagoPorOrcamento = {};
@@ -559,6 +574,7 @@ router.get('/resumo', async (req, res) => {
         pago,
         falta,
         contratado,
+        convertido: Boolean(o.eventoId),
         // Atrasado: o evento já passou e ainda falta receber. Devido: faltam 7 dias ou menos para o
         // evento (o restante paga-se na semana antes — ver notas padrão dos orçamentos).
         atrasado: falta > 0 && !!data && data < hoje,
@@ -645,8 +661,34 @@ router.get('/resumo', async (req, res) => {
         href: `/admin/orcamento.html?id=${o._id}`,
       }));
 
+    // Conflitos de datas entre eventos (cada par aparece uma só vez)
+    const conflitosEventos = calcularConflitos(eventosFuturos);
+    const vistos = new Set();
+    eventosFuturos.forEach((e) => {
+      (conflitosEventos.get(String(e._id)) || []).filter((c) => c.nivel === 'conflito').forEach((c) => {
+        const par = [String(e._id), c.eventoId].sort().join('-');
+        if (vistos.has(par)) return;
+        vistos.add(par);
+        alertas.push({
+          nivel: 'urgente',
+          titulo: `Conflito de datas: ${e.nome} e ${c.nome}`,
+          detalhe: `${new Date(e.dataEvento).toLocaleDateString('pt-PT', { timeZone: 'UTC' })} · ${c.motivo}`,
+          href: `/admin/evento.html?id=${e._id}`,
+        });
+      });
+    });
+
+    // Eventos nos próximos 7 dias (os já convertidos vêm da lista de eventos; os outros, dos orçamentos)
+    eventosFuturos
+      .filter((e) => e.estado === 'agendado' && new Date(e.dataEvento) - hoje <= 7 * DIA)
+      .forEach((e) => alertas.push({
+        nivel: 'info',
+        titulo: `Evento próximo: ${e.nome}`,
+        detalhe: `Dentro de ${Math.max(0, dias(hoje, new Date(e.dataEvento)))} dias`,
+        href: `/admin/evento.html?id=${e._id}`,
+      }));
     lista
-      .filter((o) => o.contratado && o.dataEvento && new Date(o.dataEvento) >= hoje && new Date(o.dataEvento) - hoje <= 7 * DIA)
+      .filter((o) => o.contratado && !o.convertido && o.dataEvento && new Date(o.dataEvento) >= hoje && new Date(o.dataEvento) - hoje <= 7 * DIA)
       .forEach((o) => alertas.push({
         nivel: 'info',
         titulo: `Evento próximo: ${o.nome}`,
@@ -677,8 +719,25 @@ router.get('/resumo', async (req, res) => {
       })),
     ].sort((a, b) => new Date(b.data) - new Date(a.data)).slice(0, 12);
 
+    // Para o Painel: contagens rápidas e os próximos eventos agendados
+    const agendados = eventosFuturos
+      .filter((e) => e.estado === 'agendado')
+      .sort((a, b) => new Date(a.dataEvento) - new Date(b.dataEvento));
+    const proximosEventos = agendados.slice(0, 5).map((e) => ({
+      _id: e._id, nome: e.nome, tipoEvento: e.tipoEvento, localEvento: e.localEvento,
+      dataEvento: e.dataEvento, horaInicio: e.horaInicio,
+      conflito: (conflitosEventos.get(String(e._id)) || []).some((c) => c.nivel === 'conflito'),
+    }));
+    const contagens = {
+      pedidosPorResponder: porResponder.length,
+      orcamentosEmAberto: lista.filter((o) => ['novo', 'em_analise', 'enviado'].includes(o.status)).length,
+      eventosProximos30Dias: agendados.filter((e) => new Date(e.dataEvento) - hoje <= 30 * DIA).length,
+    };
+
     res.json({
       periodo,
+      contagens,
+      proximosEventos,
       kpis: {
         recebido,
         emFalta,
@@ -814,6 +873,38 @@ const eventoSchema = new mongoose.Schema(
     numeroConvidados: { type: Number, min: 0 },
     valorTotal: { type: Number, min: 0, default: 0 },
 
+    // Horários (formato "HH:MM") e localização
+    horaMontagem: { type: String, trim: true },
+    horaInicio: { type: String, trim: true },
+    horaFim: { type: String, trim: true },
+    morada: { type: String, trim: true, maxlength: 300 },
+    linkMapa: { type: String, trim: true, maxlength: 500 },
+
+    // Quem trabalha no evento
+    equipa: {
+      type: [{ nome: { type: String, required: true, trim: true }, funcao: { type: String, trim: true } }],
+      default: [],
+    },
+
+    // Materiais associados ao evento (texto livre por agora)
+    materiais: {
+      type: [{ nome: { type: String, required: true, trim: true }, quantidade: { type: Number, min: 0, default: 1 }, nota: { type: String, trim: true } }],
+      default: [],
+    },
+
+    // Checklist de preparação — editável à vontade
+    checklist: {
+      type: [
+        {
+          texto: { type: String, required: true, trim: true },
+          feito: { type: Boolean, default: false },
+          feitoPor: { type: String },
+          feitoEm: { type: Date },
+        },
+      ],
+      default: [],
+    },
+
     estado: { type: String, enum: ['agendado', 'realizado', 'cancelado'], default: 'agendado' },
     notas: { type: String, trim: true, maxlength: 4000 },
     criadoPor: { type: String, trim: true },
@@ -822,6 +913,700 @@ const eventoSchema = new mongoose.Schema(
 );
 
 module.exports = mongoose.model('Evento', eventoSchema);
+});
+
+// ===== services/conflitosEventos ======================================================
+__define('services/conflitosEventos', function (module, exports, require, __dirname, __filename) {
+// Descobre eventos que chocam. Dois eventos (não cancelados) no mesmo dia são um "conflito";
+// se os dois têm horário definido e não se sobrepõem, é só um "aviso". Se a mesma pessoa da
+// equipa está nos dois, isso fica escrito no motivo.
+
+function diaDe(evento) {
+  return evento.dataEvento ? new Date(evento.dataEvento).toISOString().slice(0, 10) : null;
+}
+
+function minutos(hora) {
+  if (!/^\d{2}:\d{2}$/.test(hora || '')) return null;
+  const [h, m] = hora.split(':').map(Number);
+  return h * 60 + m;
+}
+
+// Intervalo ocupado: do início da montagem (ou do evento) até ao fim. Sem horas completas → null.
+function intervaloDe(evento) {
+  const inicios = [minutos(evento.horaMontagem), minutos(evento.horaInicio)].filter((x) => x !== null);
+  const fim = minutos(evento.horaFim);
+  if (!inicios.length || fim === null) return null;
+  const inicio = Math.min(...inicios);
+  return fim > inicio ? [inicio, fim] : null;
+}
+
+const nomesDaEquipa = (evento) => (evento.equipa || []).map((m) => String(m.nome || '').trim().toLowerCase()).filter(Boolean);
+
+// Devolve um Map: id do evento -> [{ eventoId, nome, nivel, motivo }]
+function calcularConflitos(eventos) {
+  const ativos = eventos.filter((e) => e.estado !== 'cancelado' && diaDe(e));
+  const porDia = {};
+  ativos.forEach((e) => {
+    const dia = diaDe(e);
+    (porDia[dia] = porDia[dia] || []).push(e);
+  });
+
+  const resultado = new Map();
+  const juntar = (id, entrada) => {
+    const chave = String(id);
+    if (!resultado.has(chave)) resultado.set(chave, []);
+    resultado.get(chave).push(entrada);
+  };
+
+  Object.values(porDia).forEach((grupo) => {
+    for (let i = 0; i < grupo.length; i++) {
+      for (let j = i + 1; j < grupo.length; j++) {
+        const a = grupo[i];
+        const b = grupo[j];
+        const ia = intervaloDe(a);
+        const ib = intervaloDe(b);
+        const compativeis = Boolean(ia && ib && !(ia[0] < ib[1] && ib[0] < ia[1]));
+        const nivel = compativeis ? 'aviso' : 'conflito';
+
+        const motivos = [
+          compativeis
+            ? 'Mesmo dia, mas os horários não se sobrepõem'
+            : (ia && ib ? 'Horários sobrepostos no mesmo dia' : 'Dois eventos no mesmo dia (falta definir os horários)'),
+        ];
+        const nomesB = nomesDaEquipa(b);
+        const comuns = nomesDaEquipa(a).filter((n) => nomesB.includes(n));
+        if (comuns.length) motivos.push(`${comuns.join(', ')} ${comuns.length > 1 ? 'estão' : 'está'} nos dois eventos`);
+
+        const motivo = motivos.join(' · ');
+        juntar(a._id, { eventoId: String(b._id), nome: b.nome, nivel, motivo });
+        juntar(b._id, { eventoId: String(a._id), nome: a.nome, nivel, motivo });
+      }
+    }
+  });
+  return resultado;
+}
+
+module.exports = { calcularConflitos };
+});
+
+// ===== routes/eventos ==================================================================
+__define('routes/eventos', function (module, exports, require, __dirname, __filename) {
+const express = require('express');
+const mongoose = require('mongoose');
+const router = express.Router();
+const Evento = require('../models/Evento');
+const Orcamento = require('../models/Orcamento');
+const checklistBase = require('../config/checklistBase');
+const { calcularConflitos } = require('../services/conflitosEventos');
+const { requireAdmin } = require('./adminAuth');
+
+router.use(requireAdmin);
+
+const ESTADOS = ['agendado', 'realizado', 'cancelado'];
+const MAX_TAREFAS = 60;
+
+const texto = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
+const limparHora = (v) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v || '').trim()) ? String(v).trim() : '');
+const limparLink = (v) => (/^https?:\/\//i.test(texto(v, 500)) ? texto(v, 500) : '');
+
+function limparEquipa(lista) {
+  if (!Array.isArray(lista)) return undefined;
+  return lista
+    .map((m) => ({ nome: texto(m && m.nome, 80), funcao: texto(m && m.funcao, 80) }))
+    .filter((m) => m.nome)
+    .slice(0, 20);
+}
+
+function limparMateriais(lista) {
+  if (!Array.isArray(lista)) return undefined;
+  return lista
+    .map((m) => ({ nome: texto(m && m.nome, 120), quantidade: Math.max(0, Number(m && m.quantidade) || 0), nota: texto(m && m.nota, 200) }))
+    .filter((m) => m.nome)
+    .slice(0, 100);
+}
+
+// Converte o corpo do pedido nos campos do evento (só os que vieram). Devolve { dados } ou { erro }.
+function lerCampos(corpo) {
+  const tem = (campo) => Object.prototype.hasOwnProperty.call(corpo, campo);
+  const dados = {};
+
+  if (tem('nome')) {
+    dados.nome = texto(corpo.nome, 120);
+    if (!dados.nome) return { erro: 'O nome do evento/cliente não pode ficar vazio.' };
+  }
+  [['nomeFestejado', 120], ['telefone', 40], ['tipoEvento', 60], ['localEvento', 200], ['morada', 300], ['notas', 4000]]
+    .forEach(([campo, max]) => { if (tem(campo)) dados[campo] = texto(corpo[campo], max); });
+  if (tem('email')) dados.email = texto(corpo.email, 120).toLowerCase();
+  if (tem('linkMapa')) dados.linkMapa = limparLink(corpo.linkMapa);
+  ['horaMontagem', 'horaInicio', 'horaFim'].forEach((campo) => { if (tem(campo)) dados[campo] = limparHora(corpo[campo]); });
+
+  if (tem('dataEvento')) {
+    if (!corpo.dataEvento) dados.dataEvento = null;
+    else {
+      const d = new Date(corpo.dataEvento);
+      if (Number.isNaN(d.getTime())) return { erro: 'A data do evento não é válida.' };
+      dados.dataEvento = d;
+    }
+  }
+  if (tem('numeroConvidados')) dados.numeroConvidados = corpo.numeroConvidados === '' || corpo.numeroConvidados == null ? null : Math.max(0, Number(corpo.numeroConvidados) || 0);
+  if (tem('valorTotal')) dados.valorTotal = Math.max(0, Number(String(corpo.valorTotal).replace(',', '.')) || 0);
+  if (tem('estado')) {
+    if (!ESTADOS.includes(corpo.estado)) return { erro: 'Estado inválido.' };
+    dados.estado = corpo.estado;
+  }
+  if (tem('equipa')) dados.equipa = limparEquipa(corpo.equipa);
+  if (tem('materiais')) dados.materiais = limparMateriais(corpo.materiais);
+
+  const inicio = dados.horaInicio, fim = dados.horaFim;
+  if (inicio && fim && fim <= inicio) return { erro: 'A hora de fim tem de ser depois da hora de início.' };
+  return { dados };
+}
+
+const camposParaConflitos = 'nome dataEvento horaMontagem horaInicio horaFim estado equipa';
+async function conflitosDe(id) {
+  const todos = await Evento.find({ estado: { $ne: 'cancelado' }, dataEvento: { $ne: null } }).select(camposParaConflitos).lean();
+  return calcularConflitos(todos).get(String(id)) || [];
+}
+
+// GET /api/eventos — todos os eventos (a agenda filtra por vista no navegador), já com conflitos
+router.get('/', async (req, res) => {
+  try {
+    const filtro = {};
+    if (req.query.estado && ESTADOS.includes(req.query.estado)) filtro.estado = req.query.estado;
+    const eventos = await Evento.find(filtro).select('-notas -materiais').sort({ dataEvento: 1, horaInicio: 1 }).lean();
+    const todos = filtro.estado ? await Evento.find({ estado: { $ne: 'cancelado' } }).select(camposParaConflitos).lean() : eventos;
+    const conflitos = calcularConflitos(todos);
+
+    res.json(eventos.map((e) => {
+      const lista = e.checklist || [];
+      const { checklist, ...resto } = e;
+      return {
+        ...resto,
+        checklistTotal: lista.length,
+        checklistFeitas: lista.filter((t) => t.feito).length,
+        conflitos: conflitos.get(String(e._id)) || [],
+      };
+    }));
+  } catch (erro) {
+    console.error('Erro ao listar eventos:', erro);
+    res.status(500).json({ erro: 'Não foi possível carregar os eventos.' });
+  }
+});
+
+// GET /api/eventos/:id — a ficha completa
+router.get('/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Evento não encontrado.' });
+    const evento = await Evento.findById(req.params.id).lean();
+    if (!evento) return res.status(404).json({ erro: 'Evento não encontrado.' });
+    res.json({ ...evento, conflitos: await conflitosDe(evento._id) });
+  } catch (erro) {
+    console.error('Erro ao abrir evento:', erro);
+    res.status(500).json({ erro: 'Não foi possível abrir o evento.' });
+  }
+});
+
+// POST /api/eventos — cria um evento à mão (os que vêm de orçamentos criam-se em /api/orcamentos/:id/converter-evento)
+router.post('/', async (req, res) => {
+  try {
+    const { dados, erro } = lerCampos(req.body || {});
+    if (erro) return res.status(400).json({ erro });
+    if (!dados.nome) return res.status(400).json({ erro: 'Indica o nome do cliente ou do evento.' });
+    const evento = await Evento.create({ ...dados, criadoPor: req.admin.username });
+    res.status(201).json({ ...evento.toObject(), conflitos: await conflitosDe(evento._id) });
+  } catch (erro) {
+    console.error('Erro ao criar evento:', erro);
+    res.status(400).json({ erro: 'Não foi possível criar o evento.' });
+  }
+});
+
+// PATCH /api/eventos/:id — edita a ficha (dados, horários, local, equipa, materiais, estado)
+router.patch('/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Evento não encontrado.' });
+    const { dados, erro } = lerCampos(req.body || {});
+    if (erro) return res.status(400).json({ erro });
+
+    // Validação das horas com os valores já guardados (ex: só mudaste a hora de fim)
+    if (dados.horaInicio !== undefined || dados.horaFim !== undefined) {
+      const atual = await Evento.findById(req.params.id).select('horaInicio horaFim').lean();
+      if (!atual) return res.status(404).json({ erro: 'Evento não encontrado.' });
+      const inicio = dados.horaInicio !== undefined ? dados.horaInicio : atual.horaInicio;
+      const fim = dados.horaFim !== undefined ? dados.horaFim : atual.horaFim;
+      if (inicio && fim && fim <= inicio) return res.status(400).json({ erro: 'A hora de fim tem de ser depois da hora de início.' });
+    }
+
+    const evento = await Evento.findByIdAndUpdate(req.params.id, { $set: dados }, { new: true, runValidators: true }).lean();
+    if (!evento) return res.status(404).json({ erro: 'Evento não encontrado.' });
+    res.json({ ...evento, conflitos: await conflitosDe(evento._id) });
+  } catch (erro) {
+    console.error('Erro ao editar evento:', erro);
+    res.status(400).json({ erro: 'Não foi possível guardar o evento.' });
+  }
+});
+
+// DELETE /api/eventos/:id — apaga o evento (e liberta o orçamento, que pode ser convertido outra vez)
+router.delete('/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Evento não encontrado.' });
+    const apagado = await Evento.findByIdAndDelete(req.params.id);
+    if (!apagado) return res.status(404).json({ erro: 'Evento não encontrado.' });
+    await Orcamento.updateMany({ eventoId: apagado._id }, { $unset: { eventoId: 1 } });
+    res.json({ ok: true });
+  } catch (erro) {
+    console.error('Erro ao apagar evento:', erro);
+    res.status(500).json({ erro: 'Não foi possível apagar o evento.' });
+  }
+});
+
+// ---------- Checklist de preparação ----------
+router.post('/:id/checklist', async (req, res) => {
+  try {
+    const tarefa = texto(req.body.texto, 200);
+    if (!tarefa) return res.status(400).json({ erro: 'Escreve a tarefa.' });
+    const atual = await Evento.findById(req.params.id).select('checklist').lean();
+    if (!atual) return res.status(404).json({ erro: 'Evento não encontrado.' });
+    if ((atual.checklist || []).length >= MAX_TAREFAS) return res.status(400).json({ erro: `A checklist já tem o máximo de ${MAX_TAREFAS} tarefas.` });
+    const evento = await Evento.findByIdAndUpdate(req.params.id, { $push: { checklist: { texto: tarefa } } }, { new: true }).select('checklist').lean();
+    res.status(201).json({ checklist: evento.checklist });
+  } catch (erro) {
+    console.error('Erro ao adicionar tarefa:', erro);
+    res.status(400).json({ erro: 'Não foi possível adicionar a tarefa.' });
+  }
+});
+
+router.post('/:id/checklist/base', async (req, res) => {
+  try {
+    const atual = await Evento.findById(req.params.id).select('checklist tipoEvento').lean();
+    if (!atual) return res.status(404).json({ erro: 'Evento não encontrado.' });
+    const existentes = atual.checklist || [];
+    const jaTem = new Set(existentes.map((t) => t.texto.toLowerCase()));
+    const novas = checklistBase.listaEvento(atual.tipoEvento)
+      .filter((t) => !jaTem.has(t.toLowerCase()))
+      .slice(0, MAX_TAREFAS - existentes.length);
+    if (!novas.length) return res.json({ checklist: existentes });
+    const evento = await Evento.findByIdAndUpdate(req.params.id, { $push: { checklist: { $each: novas.map((t) => ({ texto: t })) } } }, { new: true }).select('checklist').lean();
+    res.status(201).json({ checklist: evento.checklist });
+  } catch (erro) {
+    console.error('Erro ao criar a lista base do evento:', erro);
+    res.status(400).json({ erro: 'Não foi possível criar a lista base.' });
+  }
+});
+
+router.patch('/:id/checklist/:itemId', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.itemId)) return res.status(404).json({ erro: 'Tarefa não encontrada.' });
+    const set = {};
+    const unset = {};
+    if (typeof req.body.feito === 'boolean') {
+      set['checklist.$.feito'] = req.body.feito;
+      if (req.body.feito) {
+        set['checklist.$.feitoPor'] = req.admin.username;
+        set['checklist.$.feitoEm'] = new Date();
+      } else {
+        unset['checklist.$.feitoPor'] = 1;
+        unset['checklist.$.feitoEm'] = 1;
+      }
+    }
+    if (typeof req.body.texto === 'string') {
+      const novo = texto(req.body.texto, 200);
+      if (!novo) return res.status(400).json({ erro: 'A tarefa não pode ficar vazia.' });
+      set['checklist.$.texto'] = novo;
+    }
+    if (!Object.keys(set).length) return res.status(400).json({ erro: 'Nada para alterar.' });
+
+    const update = { $set: set };
+    if (Object.keys(unset).length) update.$unset = unset;
+    const evento = await Evento.findOneAndUpdate({ _id: req.params.id, 'checklist._id': req.params.itemId }, update, { new: true }).select('checklist').lean();
+    if (!evento) return res.status(404).json({ erro: 'Tarefa não encontrada.' });
+    res.json({ checklist: evento.checklist });
+  } catch (erro) {
+    console.error('Erro ao atualizar tarefa:', erro);
+    res.status(400).json({ erro: 'Não foi possível atualizar a tarefa.' });
+  }
+});
+
+router.delete('/:id/checklist/:itemId', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.itemId)) return res.status(404).json({ erro: 'Tarefa não encontrada.' });
+    const evento = await Evento.findByIdAndUpdate(req.params.id, { $pull: { checklist: { _id: req.params.itemId } } }, { new: true }).select('checklist').lean();
+    if (!evento) return res.status(404).json({ erro: 'Evento não encontrado.' });
+    res.json({ checklist: evento.checklist });
+  } catch (erro) {
+    console.error('Erro ao apagar tarefa:', erro);
+    res.status(400).json({ erro: 'Não foi possível apagar a tarefa.' });
+  }
+});
+
+module.exports = router;
+});
+
+// ===== models/Cliente ==================================================================
+__define('models/Cliente', function (module, exports, require, __dirname, __filename) {
+const mongoose = require('mongoose');
+
+// Ficha de cliente. Os clientes "nascem" dos pedidos, orçamentos e eventos (agrupados por email ou
+// telefone — ver services/clientes), mas também se podem criar à mão. As notas e fotografias são
+// privadas: só a equipa as vê.
+const clienteSchema = new mongoose.Schema(
+  {
+    // Identificadores que ligam os registos a este cliente: "e:<email>", "t:<telefone>" ou "n:<nome>"
+    chaves: { type: [String], default: [], index: true },
+
+    nome: { type: String, required: true, trim: true, maxlength: 120 },
+    email: { type: String, trim: true, lowercase: true, maxlength: 120 },
+    telefone: { type: String, trim: true, maxlength: 40 },
+    morada: { type: String, trim: true, maxlength: 300 },
+
+    notas: { type: String, trim: true, maxlength: 4000 },
+    fotos: [{ type: String }],
+
+    origem: { type: String, enum: ['automatico', 'manual'], default: 'automatico' },
+    criadoPor: { type: String, trim: true },
+  },
+  { timestamps: true }
+);
+
+module.exports = mongoose.model('Cliente', clienteSchema);
+});
+
+// ===== services/clientes ===============================================================
+__define('services/clientes', function (module, exports, require, __dirname, __filename) {
+const Cliente = require('../models/Cliente');
+const QuoteRequest = require('../models/QuoteRequest');
+const Orcamento = require('../models/Orcamento');
+const Evento = require('../models/Evento');
+const Pagamento = require('../models/Pagamento');
+
+const ESTADOS_CONTRATADOS = ['aceite', 'concluido'];
+const arredondar = (n) => Math.round(n * 100) / 100;
+
+// Telefones portugueses escritos de várias maneiras (+351 912 345 678, 00351912345678, 912345678)
+// ficam todos iguais: só os 9 dígitos.
+function digitos(telefone) {
+  return String(telefone || '').replace(/\D/g, '').replace(/^(?:00)?351(?=\d{9}$)/, '');
+}
+
+function normalizarNome(nome) {
+  return String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+// As chaves de um registo. Só se usa o nome quando não há email nem telefone.
+function chavesDe(registo) {
+  const chaves = [];
+  const email = String(registo.email || '').trim().toLowerCase();
+  if (email) chaves.push(`e:${email}`);
+  const tel = digitos(registo.telefone);
+  if (tel.length >= 7) chaves.push(`t:${tel}`);
+  if (!chaves.length) {
+    const nome = normalizarNome(registo.nome);
+    if (nome) chaves.push(`n:${nome}`);
+  }
+  return chaves;
+}
+
+const CAMPOS_PEDIDO = 'nome email telefone tipoEvento status fechado dataEvento createdAt';
+const CAMPOS_ORCAMENTO = 'nome email telefone tipoEvento status itens desconto dataEvento eventoId quoteRequestId createdAt';
+const CAMPOS_EVENTO = 'nome email telefone tipoEvento estado dataEvento valorTotal orcamentoId createdAt';
+
+async function carregarRegistos() {
+  const [pedidos, orcamentos, eventos, pagamentos] = await Promise.all([
+    QuoteRequest.find().select(CAMPOS_PEDIDO).lean(),
+    Orcamento.find().select(CAMPOS_ORCAMENTO), // sem lean: precisamos de calcularTotal()
+    Evento.find().select(CAMPOS_EVENTO).lean(),
+    Pagamento.find().select('orcamentoId valor tipo metodo data').lean(),
+  ]);
+  return { pedidos, orcamentos, eventos, pagamentos };
+}
+
+// Cria as fichas que faltam e junta chaves novas às fichas que já existem.
+let emCurso = null;
+function sincronizar() {
+  if (!emCurso) emCurso = fazerSincronizacao().finally(() => { emCurso = null; });
+  return emCurso;
+}
+
+async function fazerSincronizacao() {
+  const [pedidos, orcamentos, eventos, clientes] = await Promise.all([
+    QuoteRequest.find().select('nome email telefone').lean(),
+    Orcamento.find().select('nome email telefone').lean(),
+    Evento.find().select('nome email telefone').lean(),
+    Cliente.find().select('chaves').lean(),
+  ]);
+
+  const porChave = new Map(); // chave -> { id?, doc?, add: Set }
+  const entradas = [];
+  clientes.forEach((c) => {
+    const entrada = { id: c._id, add: new Set() };
+    entradas.push(entrada);
+    (c.chaves || []).forEach((k) => porChave.set(k, entrada));
+  });
+
+  for (const registo of [...pedidos, ...orcamentos, ...eventos]) {
+    const chaves = chavesDe(registo);
+    if (!chaves.length) continue;
+    const existente = chaves.map((k) => porChave.get(k)).find(Boolean);
+    if (existente) {
+      chaves.filter((k) => !porChave.has(k)).forEach((k) => {
+        porChave.set(k, existente);
+        if (existente.doc) existente.doc.chaves.push(k);
+        else existente.add.add(k);
+      });
+      if (existente.doc) {
+        if (!existente.doc.email && registo.email) existente.doc.email = String(registo.email).trim().toLowerCase();
+        if (!existente.doc.telefone && registo.telefone) existente.doc.telefone = String(registo.telefone).trim();
+      }
+      continue;
+    }
+    const doc = {
+      chaves: [...chaves],
+      nome: String(registo.nome || 'Sem nome').trim().slice(0, 120) || 'Sem nome',
+      email: registo.email ? String(registo.email).trim().toLowerCase() : undefined,
+      telefone: registo.telefone ? String(registo.telefone).trim() : undefined,
+      origem: 'automatico',
+    };
+    const entrada = { doc, add: new Set() };
+    entradas.push(entrada);
+    chaves.forEach((k) => porChave.set(k, entrada));
+  }
+
+  const novos = entradas.filter((e) => e.doc).map((e) => e.doc);
+  if (novos.length) await Cliente.insertMany(novos);
+  for (const entrada of entradas.filter((e) => e.id && e.add.size)) {
+    await Cliente.updateOne({ _id: entrada.id }, { $addToSet: { chaves: { $each: [...entrada.add] } } });
+  }
+}
+
+// Reparte todos os registos pelos clientes (mapa: id do cliente -> { pedidos, orcamentos, eventos })
+function agrupar(clientes, registos) {
+  const porChave = new Map();
+  clientes.forEach((c) => (c.chaves || []).forEach((k) => porChave.set(k, String(c._id))));
+  const grupos = new Map();
+  const grupoDe = (id) => {
+    if (!grupos.has(id)) grupos.set(id, { pedidos: [], orcamentos: [], eventos: [] });
+    return grupos.get(id);
+  };
+  const colocar = (lista, tipo) => lista.forEach((r) => {
+    const id = chavesDe(r).map((k) => porChave.get(k)).find(Boolean);
+    if (id) grupoDe(id)[tipo].push(r);
+  });
+  colocar(registos.pedidos, 'pedidos');
+  colocar(registos.orcamentos, 'orcamentos');
+  colocar(registos.eventos, 'eventos');
+  return { grupos, grupoDe };
+}
+
+// Totais e linhas de orçamento (com valor pago/em falta) de um grupo
+function resumirGrupo(grupo, pagamentos) {
+  const pagoPorOrcamento = {};
+  pagamentos.forEach((p) => { pagoPorOrcamento[String(p.orcamentoId)] = (pagoPorOrcamento[String(p.orcamentoId)] || 0) + p.valor; });
+
+  const orcamentos = grupo.orcamentos.map((o) => {
+    const total = arredondar(o.calcularTotal());
+    const pago = arredondar(pagoPorOrcamento[String(o._id)] || 0);
+    const contratado = ESTADOS_CONTRATADOS.includes(o.status) || pago > 0;
+    return {
+      _id: o._id, tipoEvento: o.tipoEvento, status: o.status, dataEvento: o.dataEvento, createdAt: o.createdAt,
+      total, pago, contratado, falta: contratado ? Math.max(0, arredondar(total - pago)) : 0,
+    };
+  });
+
+  const contratados = orcamentos.filter((o) => o.contratado);
+  const datas = [...grupo.pedidos, ...grupo.orcamentos, ...grupo.eventos].map((r) => new Date(r.createdAt || 0).getTime());
+  return {
+    orcamentos,
+    totais: {
+      pedidos: grupo.pedidos.length,
+      orcamentos: orcamentos.length,
+      eventos: grupo.eventos.length,
+      faturado: arredondar(contratados.reduce((t, o) => t + o.total, 0)),
+      pago: arredondar(orcamentos.reduce((t, o) => t + o.pago, 0)),
+      falta: arredondar(orcamentos.reduce((t, o) => t + o.falta, 0)),
+    },
+    ultimaAtividade: datas.length ? new Date(Math.max(...datas)) : null,
+  };
+}
+
+module.exports = { sincronizar, chavesDe, digitos, carregarRegistos, agrupar, resumirGrupo };
+});
+
+// ===== routes/clientes =================================================================
+__define('routes/clientes', function (module, exports, require, __dirname, __filename) {
+const express = require('express');
+const mongoose = require('mongoose');
+const router = express.Router();
+const Cliente = require('../models/Cliente');
+const { sincronizar, chavesDe, digitos, carregarRegistos, agrupar, resumirGrupo } = require('../services/clientes');
+const { requireAdmin } = require('./adminAuth');
+
+router.use(requireAdmin);
+
+const MAX_FOTOS = 8;
+const MAX_TAMANHO_FOTO = 1.5 * 1024 * 1024; // por foto, já em base64 (o navegador comprime antes de enviar)
+
+const texto = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
+const emailValido = (e) => !e || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+function limparFotos(lista) {
+  if (!Array.isArray(lista) || lista.length > MAX_FOTOS) return undefined;
+  if (!lista.every((f) => typeof f === 'string' && f.startsWith('data:image/') && f.length <= MAX_TAMANHO_FOTO)) return undefined;
+  return lista;
+}
+
+// GET /api/clientes?q= — lista de clientes com totais (sem as fotografias, que pesam muito)
+router.get('/', async (req, res) => {
+  try {
+    await sincronizar();
+    const [clientes, registos] = await Promise.all([
+      Cliente.find().select('-fotos -notas').lean(),
+      carregarRegistos(),
+    ]);
+    const { grupos } = agrupar(clientes, registos);
+
+    let lista = clientes.map((c) => {
+      const grupo = grupos.get(String(c._id)) || { pedidos: [], orcamentos: [], eventos: [] };
+      const pagamentosDoGrupo = registos.pagamentos.filter((p) => grupo.orcamentos.some((o) => String(o._id) === String(p.orcamentoId)));
+      const { totais, ultimaAtividade } = resumirGrupo(grupo, pagamentosDoGrupo);
+      const { chaves, ...resto } = c;
+      return { ...resto, totais, ultimaAtividade };
+    });
+
+    const q = texto(req.query.q, 80).toLowerCase();
+    if (q) {
+      // O telefone também se procura só pelos dígitos (912345678 encontra "912 345 678" e "+351 912 345 678")
+      const qDigitos = q.replace(/\D/g, '');
+      lista = lista.filter((c) => [c.nome, c.email, c.telefone, c.morada].some((v) => String(v || '').toLowerCase().includes(q))
+        || (qDigitos.length >= 3 && digitos(c.telefone).includes(qDigitos)));
+    }
+    lista.sort((a, b) => new Date(b.ultimaAtividade || b.createdAt) - new Date(a.ultimaAtividade || a.createdAt));
+    res.json(lista);
+  } catch (erro) {
+    console.error('Erro ao listar clientes:', erro);
+    res.status(500).json({ erro: 'Não foi possível carregar os clientes.' });
+  }
+});
+
+// GET /api/clientes/:id — ficha completa com todo o histórico
+router.get('/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Cliente não encontrado.' });
+    await sincronizar();
+    const cliente = await Cliente.findById(req.params.id).lean();
+    if (!cliente) return res.status(404).json({ erro: 'Cliente não encontrado.' });
+
+    const registos = await carregarRegistos();
+    const { grupos } = agrupar([cliente], registos);
+    const grupo = grupos.get(String(cliente._id)) || { pedidos: [], orcamentos: [], eventos: [] };
+    const idsOrcamentos = new Set(grupo.orcamentos.map((o) => String(o._id)));
+    const pagamentosDoGrupo = registos.pagamentos.filter((p) => idsOrcamentos.has(String(p.orcamentoId)));
+    const { orcamentos, totais, ultimaAtividade } = resumirGrupo(grupo, pagamentosDoGrupo);
+    const nomeDoOrcamento = Object.fromEntries(grupo.orcamentos.map((o) => [String(o._id), o.tipoEvento || 'Orçamento']));
+
+    const porData = (campo) => (a, b) => new Date(b[campo] || 0) - new Date(a[campo] || 0);
+    res.json({
+      cliente,
+      totais,
+      ultimaAtividade,
+      pedidos: [...grupo.pedidos].sort(porData('createdAt')),
+      orcamentos: orcamentos.sort(porData('createdAt')),
+      eventos: [...grupo.eventos].sort(porData('dataEvento')),
+      pagamentos: pagamentosDoGrupo
+        .map((p) => ({ ...p, orcamento: nomeDoOrcamento[String(p.orcamentoId)] }))
+        .sort(porData('data')),
+    });
+  } catch (erro) {
+    console.error('Erro ao abrir cliente:', erro);
+    res.status(500).json({ erro: 'Não foi possível abrir a ficha do cliente.' });
+  }
+});
+
+// POST /api/clientes — cria um cliente à mão
+router.post('/', async (req, res) => {
+  try {
+    const nome = texto(req.body.nome, 120);
+    const email = texto(req.body.email, 120).toLowerCase();
+    if (!nome) return res.status(400).json({ erro: 'Indica o nome do cliente.' });
+    if (!emailValido(email)) return res.status(400).json({ erro: 'O email não é válido.' });
+
+    const dados = { nome, email: email || undefined, telefone: texto(req.body.telefone, 40) || undefined, morada: texto(req.body.morada, 300) || undefined, origem: 'manual', criadoPor: req.admin.username };
+    dados.chaves = chavesDe(dados);
+    if (!dados.chaves.length) return res.status(400).json({ erro: 'Indica o nome, o email ou o telefone.' });
+
+    const repetido = await Cliente.findOne({ chaves: { $in: dados.chaves } }).select('_id nome').lean();
+    if (repetido) return res.status(409).json({ erro: `Já existe um cliente com estes dados (${repetido.nome}).`, id: repetido._id });
+
+    const cliente = await Cliente.create(dados);
+    res.status(201).json(cliente);
+  } catch (erro) {
+    console.error('Erro ao criar cliente:', erro);
+    res.status(400).json({ erro: 'Não foi possível criar o cliente.' });
+  }
+});
+
+// PATCH /api/clientes/:id — edita contactos, notas privadas e fotografias
+router.patch('/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Cliente não encontrado.' });
+    const tem = (c) => Object.prototype.hasOwnProperty.call(req.body, c);
+    const set = {};
+
+    if (tem('nome')) {
+      set.nome = texto(req.body.nome, 120);
+      if (!set.nome) return res.status(400).json({ erro: 'O nome não pode ficar vazio.' });
+    }
+    if (tem('email')) {
+      set.email = texto(req.body.email, 120).toLowerCase();
+      if (!emailValido(set.email)) return res.status(400).json({ erro: 'O email não é válido.' });
+    }
+    if (tem('telefone')) set.telefone = texto(req.body.telefone, 40);
+    if (tem('morada')) set.morada = texto(req.body.morada, 300);
+    if (tem('notas')) set.notas = texto(req.body.notas, 4000);
+    if (tem('fotos')) {
+      const fotos = limparFotos(req.body.fotos);
+      if (fotos === undefined) return res.status(400).json({ erro: `Fotografias inválidas (máximo ${MAX_FOTOS}, até 1,5 MB cada).` });
+      set.fotos = fotos;
+    }
+
+    const update = { $set: set };
+    // Se mudaste o email ou o telefone, os registos futuros com os novos dados também ficam ligados a este cliente.
+    const novasChaves = chavesDe({ email: set.email, telefone: set.telefone }).filter((k) => !k.startsWith('n:'));
+    if (novasChaves.length) {
+      const outro = await Cliente.findOne({ _id: { $ne: req.params.id }, chaves: { $in: novasChaves } }).select('nome').lean();
+      if (outro) return res.status(409).json({ erro: `Esse email ou telefone já pertence a outro cliente (${outro.nome}).` });
+      update.$addToSet = { chaves: { $each: novasChaves } };
+    }
+
+    const cliente = await Cliente.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true }).lean();
+    if (!cliente) return res.status(404).json({ erro: 'Cliente não encontrado.' });
+    res.json(cliente);
+  } catch (erro) {
+    console.error('Erro ao editar cliente:', erro);
+    res.status(400).json({ erro: 'Não foi possível guardar o cliente.' });
+  }
+});
+
+// DELETE /api/clientes/:id — só se não tiver histórico (senão a ficha voltava a ser criada sozinha)
+router.delete('/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Cliente não encontrado.' });
+    const cliente = await Cliente.findById(req.params.id).select('chaves').lean();
+    if (!cliente) return res.status(404).json({ erro: 'Cliente não encontrado.' });
+
+    const registos = await carregarRegistos();
+    const { grupos } = agrupar([cliente], registos);
+    const grupo = grupos.get(String(cliente._id));
+    if (grupo && (grupo.pedidos.length || grupo.orcamentos.length || grupo.eventos.length)) {
+      return res.status(409).json({ erro: 'Este cliente tem pedidos, orçamentos ou eventos, por isso não se pode apagar.' });
+    }
+    await Cliente.findByIdAndDelete(req.params.id);
+    res.json({ ok: true });
+  } catch (erro) {
+    console.error('Erro ao apagar cliente:', erro);
+    res.status(500).json({ erro: 'Não foi possível apagar o cliente.' });
+  }
+});
+
+module.exports = router;
 });
 
 // ===== models/Parceiro =================================================================
@@ -1555,6 +2340,7 @@ const orcamentoBase = require('../config/orcamentoBase');
 const CatalogoFoto = require('../models/CatalogoFoto');
 const Evento = require('../models/Evento');
 const { enviarEmail, escaparHtml } = require('../services/notificacoes');
+const { calcularConflitos } = require('../services/conflitosEventos');
 
 const ESTADOS_ORCAMENTO = ['novo', 'em_analise', 'enviado', 'aceite', 'recusado', 'concluido'];
 const MAX_IMAGENS_POR_ORCAMENTO = 8;
@@ -1959,7 +2745,13 @@ router.post('/:id/converter-evento', async (req, res) => {
       { $set: { eventoId: evento._id } },
       { new: true }
     );
-    res.status(201).json({ orcamento: atualizado, evento });
+    // Avisa logo se o evento fica no mesmo dia que outro
+    let conflitos = [];
+    if (evento.dataEvento) {
+      const doDia = await Evento.find({ estado: { $ne: 'cancelado' }, dataEvento: evento.dataEvento }).select('nome dataEvento horaMontagem horaInicio horaFim estado equipa').lean();
+      conflitos = calcularConflitos(doDia).get(String(evento._id)) || [];
+    }
+    res.status(201).json({ orcamento: atualizado, evento, conflitos });
   } catch (erro) {
     console.error('Erro ao converter orçamento em evento:', erro);
     res.status(500).json({ erro: 'Não foi possível converter em evento.' });
@@ -2926,6 +3718,8 @@ const calendariosRouter = require('./routes/calendarios');
 const reviewsRouter = require('./routes/reviews');
 const parceirosRouter = require('./routes/parceiros');
 const financasRouter = require('./routes/financas');
+const eventosRouter = require('./routes/eventos');
+const clientesRouter = require('./routes/clientes');
 const { router: authRouter } = require('./routes/auth');
 const { router: adminAuthRouter } = require('./routes/adminAuth');
 const AdminUser = require('./models/AdminUser');
@@ -2969,6 +3763,8 @@ app.use('/api/calendarios', calendariosRouter);
 app.use('/api/reviews', reviewsRouter);
 app.use('/api/parceiros', parceirosRouter);
 app.use('/api/financas', financasRouter);
+app.use('/api/eventos', eventosRouter);
+app.use('/api/clientes', clientesRouter);
 
 // ---------- robots.txt, sitemap.xml e página 404 ----------
 
