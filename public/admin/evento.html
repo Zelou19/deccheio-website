@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Ficha do evento — Admin — De Cheio</title>
+<style>
+/* ---------- Tipos de letra (alojados no próprio site — não se pede nada à Google) ---------- */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/fraunces-opsz.woff2) format('woff2-variations'), url(/fonts/fraunces-opsz.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Work Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/work-sans.woff2) format('woff2-variations'), url(/fonts/work-sans.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #FAF6EF;
+  --bg-alt: #F1E9DC;
+  --ink: #322D28;
+  --taupe: #8C8175;
+  --gold: #B08B4F;
+  --wine: #6B2A34;
+
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Work Sans', sans-serif;
+
+  --wrap: 1120px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0 0 0.4em;
+}
+
+h1 { font-size: clamp(2.4rem, 5vw, 3.8rem); line-height: 1.08; font-weight: 500; }
+h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+h3 { font-size: 1.15rem; }
+
+p { margin: 0 0 1em; color: var(--ink); }
+
+a { color: inherit; }
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 0.9em;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.9em 1.8em;
+  border-radius: 2px;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--wine);
+  color: var(--bg);
+}
+.btn-primary:hover { background: #591f28; }
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(250, 246, 239, 0.92);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(50, 45, 40, 0.08);
+}
+
+.header-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.brand-word { font-weight: 500; }
+.brand-heart { width: 20px; height: 18px; object-fit: contain; }
+.brand-small { font-size: 1.05rem; }
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 0.92rem;
+}
+
+.site-nav a { text-decoration: none; color: var(--ink); }
+.site-nav a:hover { color: var(--wine); }
+
+.nav-cta {
+  background: var(--ink);
+  color: var(--bg) !important;
+  padding: 0.55em 1.3em;
+  border-radius: 2px;
+  font-weight: 600;
+}
+.nav-cta:hover { background: var(--wine) !important; }
+
+/* ---------- Menu hambúrguer (só aparece em mobile) ---------- */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.nav-toggle span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--ink);
+  border-radius: 2px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 90px 0 110px;
+}
+
+.hero-motif {
+  position: absolute;
+  top: -60px;
+  right: -140px;
+  width: 620px;
+  height: 580px;
+  color: var(--gold);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.hero-inner { position: relative; max-width: 680px; }
+
+.hero-lede {
+  font-size: 1.1rem;
+  color: var(--ink);
+  max-width: 540px;
+}
+
+/* ---------- Serviços ---------- */
+.servicos { padding: 90px 0; background: var(--bg-alt); }
+
+.servicos-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-top: 40px;
+}
+
+.servico-card {
+  background: var(--bg);
+  padding: 28px 24px;
+  border-top: 2px solid var(--gold);
+}
+
+.servico-card p { color: var(--taupe); font-size: 0.95rem; margin-bottom: 0; }
+
+/* ---------- Como funciona ---------- */
+.como-funciona { padding: 90px 0; }
+
+.passos {
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+}
+
+.passos li { border-left: 1px solid rgba(50,45,40,0.15); padding-left: 24px; }
+
+.passo-num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--gold);
+  margin-bottom: 0.3em;
+}
+
+.passos p { color: var(--taupe); font-size: 0.95rem; }
+
+/* ---------- Orçamento (form) ---------- */
+.orcamento { padding: 90px 0 120px; background: var(--bg-alt); }
+
+.orcamento-inner {
+  display: grid;
+  grid-template-columns: 0.9fr 1.3fr;
+  gap: 64px;
+  align-items: start;
+}
+
+.orcamento-intro p:not(.eyebrow) { color: var(--taupe); max-width: 380px; }
+
+.orcamento-gate {
+  background: var(--bg);
+  padding: 36px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.orcamento-gate p {
+  color: var(--taupe);
+  max-width: 420px;
+  margin: 0 auto 20px;
+}
+
+.quote-form {
+  background: var(--bg);
+  padding: 36px;
+  border-radius: 4px;
+}
+
+.form-row { margin-bottom: 18px; }
+
+.form-row-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.opcional { font-weight: 400; color: var(--taupe); }
+
+.imagens-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.imagem-preview-item {
+  position: relative;
+  width: 76px;
+  height: 76px;
+}
+
+.imagem-preview-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid rgba(50,45,40,0.15);
+}
+
+.imagem-preview-remover {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: var(--wine);
+  color: var(--bg);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.imagem-preview-remover:hover { background: #4d1a21; }
+
+input[type="file"] {
+  padding: 10px 0;
+  border: none;
+  font-size: 0.85rem;
+}
+
+input, select, textarea {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  padding: 0.7em 0.8em;
+  border: 1px solid rgba(50,45,40,0.25);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+  border-color: var(--gold);
+}
+
+textarea { resize: vertical; }
+
+.btn-submit { width: 100%; margin-top: 8px; }
+
+.form-feedback {
+  margin: 14px 0 0;
+  font-size: 0.9rem;
+  min-height: 1.2em;
+}
+
+.form-feedback.sucesso { color: #2E6B4F; }
+.form-feedback.erro { color: var(--wine); }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  padding: 40px 0;
+  border-top: 1px solid rgba(50,45,40,0.1);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--taupe);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .servicos-grid { grid-template-columns: repeat(2, 1fr); }
+  .passos { grid-template-columns: 1fr; gap: 28px; }
+  .orcamento-inner { grid-template-columns: 1fr; }
+  .hero-motif { opacity: 0.22; right: -220px; }
+}
+
+@media (max-width: 760px) {
+  .nav-toggle { display: flex; }
+
+  .site-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    font-size: 0.92rem;
+    background: var(--bg);
+    border-bottom: 1px solid rgba(50, 45, 40, 0.08);
+    padding: 0 20px;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: max-height 0.25s ease, opacity 0.2s ease, padding 0.25s ease;
+  }
+
+  .site-nav.nav-aberto {
+    max-height: 60vh;
+    opacity: 1;
+    pointer-events: auto;
+    padding: 8px 20px 18px;
+  }
+
+  .site-nav a,
+  .site-nav span,
+  .site-nav button {
+    width: 100%;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(50, 45, 40, 0.06);
+  }
+
+  .site-nav .nav-cta {
+    text-align: center;
+    margin-top: 6px;
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .servicos-grid { grid-template-columns: 1fr; }
+  .form-row-split { grid-template-columns: 1fr; }
+  .footer-inner { flex-direction: column; gap: 10px; text-align: center; }
+  .hero { padding: 60px 0 80px; }
+}
+</style>
+<style>
+/* ---------- Painel: cabeçalho, navegação e cartões ---------- */
+.admin-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 30px 0 22px; margin-bottom: 26px; border-bottom: 1px solid rgba(50,45,40,0.1); }
+.admin-header h1 { font-size: clamp(1.7rem, 3vw, 2.2rem); margin: 0; }
+.admin-header .eyebrow { margin-bottom: 0.5em; }
+.admin-ola { margin: 6px 0 0; color: var(--taupe); font-size: 0.95rem; }
+
+[hidden] { display: none !important; }
+.painel { background: #FFFDF9; border: 1px solid rgba(50,45,40,0.08); border-radius: 12px; padding: 20px 22px; box-shadow: 0 2px 14px rgba(50,45,40,0.05); margin-bottom: 18px; min-width: 0; }
+.painel h2 { font-size: 1.1rem; margin: 0 0 4px; }
+.painel .sub { margin: 0 0 14px; font-size: 0.82rem; color: var(--taupe); }
+.btn-pequeno { font-family: var(--font-body); font-size: 0.82rem; background: transparent; color: var(--ink); border: 1px solid rgba(50,45,40,0.2); border-radius: 999px; padding: 0.45em 1.1em; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn-pequeno:hover { background: var(--bg-alt); }
+.link-perigo { background: none; border: none; color: var(--wine); font-family: var(--font-body); font-size: 0.85rem; text-decoration: underline; cursor: pointer; padding: 0; }
+.erro { color: var(--wine); } .sucesso { color: #2E6B4F; }
+.etiqueta-estado { display: inline-block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.2em 0.75em; border-radius: 999px; color: var(--bg); background: var(--gold); }
+.etiqueta-estado.realizado { background: #2E6B4F; } .etiqueta-estado.cancelado { background: var(--taupe); }
+.aviso-conflito { border-left: 4px solid var(--wine); background: rgba(107,42,52,0.08); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; }
+.aviso-conflito.leve { border-left-color: var(--gold); background: rgba(176,139,79,0.12); }
+@media (max-width: 860px) { }
+@media (max-width: 640px) { main.wrap { padding-left: 20px; padding-right: 20px; } }
+</style>
+<style>
+
+main.ficha { max-width: 860px; padding-bottom: 90px; }
+.ficha-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.ficha-topo h1 { margin: 0 0 8px; overflow-wrap: anywhere; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.ficha-ligacoes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.grelha-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grelha-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.painel .form-row { margin-bottom: 14px; }
+.painel label { font-size: 0.82rem; }
+.linha-lista { display: grid; gap: 10px; align-items: center; margin-bottom: 10px; }
+.linha-equipa { grid-template-columns: 1fr 1fr auto; }
+.linha-material { grid-template-columns: 2fr 90px 1.5fr auto; }
+.btn-x { background: none; border: 0; color: var(--taupe); font-size: 1.3rem; line-height: 1; cursor: pointer; padding: 2px 8px; }
+.btn-x:hover { color: var(--wine); }
+.lista-vazia { color: var(--taupe); font-size: 0.88rem; font-style: italic; margin: 0 0 10px; }
+
+.check-barra { height: 6px; border-radius: 999px; background: rgba(50,45,40,0.12); overflow: hidden; margin-bottom: 12px; }
+.check-barra span { display: block; height: 100%; width: 0; background: #2E6B4F; transition: width 0.25s ease; }
+.check-lista { list-style: none; margin: 0 0 12px; padding: 0; }
+.check-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(50,45,40,0.08); }
+.check-item:last-child { border-bottom: 0; }
+.check-item label { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: 0.95rem; font-weight: 400; cursor: pointer; }
+.check-item input[type="checkbox"] { flex: none; width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; padding: 0; accent-color: var(--wine); }
+.check-item.feita .texto { color: var(--taupe); text-decoration: line-through; }
+.check-item .texto { overflow-wrap: anywhere; }
+.check-item small { flex: none; color: var(--taupe); font-size: 0.74rem; }
+.check-form { display: flex; gap: 10px; }
+.check-form input { flex: 1; }
+.check-form .btn { width: auto; padding: 0.65em 1.2em; font-size: 0.88rem; }
+
+.conflitos-ficha { margin-bottom: 18px; display: flex; flex-direction: column; gap: 8px; }
+.conflitos-ficha a { color: var(--wine); font-weight: 600; }
+.barra-guardar { position: sticky; bottom: 0; background: linear-gradient(to top, var(--bg) 70%, rgba(250,246,239,0)); padding: 18px 0 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; z-index: 5; }
+.barra-guardar .btn { width: auto; }
+.zona-perigo { margin-top: 28px; padding-top: 18px; border-top: 1px solid rgba(107,42,52,0.2); }
+
+@media (max-width: 700px) {
+  .grelha-2, .grelha-3 { grid-template-columns: 1fr; }
+  .linha-equipa { grid-template-columns: 1fr auto; }
+  .linha-equipa input:nth-child(2) { grid-column: 1; }
+  .linha-material { grid-template-columns: 1fr 80px auto; }
+  .linha-material input:nth-child(3) { grid-column: 1 / -1; grid-row: 2; }
+}
+
+</style>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+</head>
+<body>
+<main class="wrap ficha">
+  <div class="admin-header">
+    <div>
+      <p class="eyebrow">Painel de administração</p>
+      <h1 style="font-size: 1.5rem;">Ficha do evento</h1>
+    </div>
+      <nav id="admin-nav" data-ativo="agenda" aria-label="Secções do painel"></nav>
+      <script src="/admin/admin-nav.js"></script>
+  </div>
+
+  <p><a href="/admin/agenda.html" id="voltar-agenda">&larr; Voltar à agenda</a></p>
+  <p id="estado-carregamento">A carregar...</p>
+  <p id="estado-erro" class="erro" hidden>Evento não encontrado.</p>
+
+  <div id="conteudo" hidden>
+    <div class="ficha-topo">
+      <div>
+        <h1 id="ficha-titulo">Novo evento</h1>
+        <span class="etiqueta-estado" id="ficha-estado" hidden></span>
+      </div>
+      <div class="form-row" style="margin:0; min-width: 170px;">
+        <label for="ev-estado">Estado</label>
+        <select id="ev-estado">
+          <option value="agendado">Agendado</option>
+          <option value="realizado">Realizado</option>
+          <option value="cancelado">Cancelado</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="ficha-ligacoes" id="ficha-ligacoes"></div>
+    <div class="conflitos-ficha" id="conflitos-ficha"></div>
+
+    <form id="form-evento" novalidate>
+      <section class="painel">
+        <h2>Cliente e evento</h2>
+        <div class="grelha-2">
+          <div class="form-row"><label for="ev-nome">Cliente / nome do evento</label><input type="text" id="ev-nome" maxlength="120" required></div>
+          <div class="form-row"><label for="ev-nomeFestejado">Aniversariante / noivos / empresa</label><input type="text" id="ev-nomeFestejado" maxlength="120"></div>
+          <div class="form-row"><label for="ev-email">Email</label><input type="email" id="ev-email" maxlength="120"></div>
+          <div class="form-row"><label for="ev-telefone">Telefone</label><input type="text" id="ev-telefone" maxlength="40"></div>
+          <div class="form-row">
+            <label for="ev-tipoEvento">Tipo de evento</label>
+            <select id="ev-tipoEvento">
+              <option value="">—</option><option>Casamento</option><option>Aniversário</option><option>Batizado</option>
+              <option>Evento corporativo</option><option>Baby shower</option><option>Outro</option>
+            </select>
+          </div>
+          <div class="form-row"><label for="ev-numeroConvidados">Nº de convidados</label><input type="number" id="ev-numeroConvidados" min="0"></div>
+          <div class="form-row"><label for="ev-valorTotal">Valor total (€)</label><input type="number" id="ev-valorTotal" min="0" step="0.01"></div>
+        </div>
+      </section>
+
+      <section class="painel">
+        <h2>Data e horários</h2>
+        <p class="sub">Com horários definidos, o painel consegue distinguir dois eventos no mesmo dia que chocam dos que são compatíveis.</p>
+        <div class="grelha-2" style="margin-bottom: 0;">
+          <div class="form-row"><label for="ev-dataEvento">Data do evento</label><input type="date" id="ev-dataEvento"></div>
+          <div></div>
+        </div>
+        <div class="grelha-3">
+          <div class="form-row"><label for="ev-horaMontagem">Início da montagem</label><input type="time" id="ev-horaMontagem"></div>
+          <div class="form-row"><label for="ev-horaInicio">Início do evento</label><input type="time" id="ev-horaInicio"></div>
+          <div class="form-row"><label for="ev-horaFim">Fim do evento</label><input type="time" id="ev-horaFim"></div>
+        </div>
+      </section>
+
+      <section class="painel">
+        <h2>Localização</h2>
+        <div class="form-row"><label for="ev-localEvento">Local</label><input type="text" id="ev-localEvento" maxlength="200" placeholder="ex: Quinta da Boavista"></div>
+        <div class="form-row"><label for="ev-morada">Morada</label><input type="text" id="ev-morada" maxlength="300"></div>
+        <div class="form-row"><label for="ev-linkMapa">Link do mapa (opcional)</label><input type="url" id="ev-linkMapa" maxlength="500" placeholder="https://maps.google.com/..."></div>
+      </section>
+
+      <section class="painel">
+        <h2>Equipa</h2>
+        <p class="sub">Quem trabalha neste evento. Se a mesma pessoa estiver em dois eventos no mesmo dia, o painel avisa.</p>
+        <div id="equipa-lista"></div>
+        <button type="button" class="btn-pequeno" id="btn-add-equipa">+ Adicionar pessoa</button>
+      </section>
+
+      <section class="painel">
+        <h2>Materiais</h2>
+        <p class="sub">O que é preciso levar para este evento.</p>
+        <div id="materiais-lista"></div>
+        <button type="button" class="btn-pequeno" id="btn-add-material">+ Adicionar material</button>
+      </section>
+
+      <section class="painel">
+        <h2>Notas</h2>
+        <div class="form-row" style="margin:0;"><textarea id="ev-notas" rows="4" maxlength="4000" placeholder="Detalhes importantes, pedidos especiais, contactos no local..."></textarea></div>
+      </section>
+
+      <div class="barra-guardar">
+        <button type="submit" class="btn btn-primary" id="btn-guardar">Guardar evento</button>
+        <span class="form-feedback" id="guardar-feedback" role="status" aria-live="polite" style="margin:0;"></span>
+      </div>
+    </form>
+
+    <section class="painel" id="painel-checklist">
+      <h2>Checklist de preparação <span id="check-contagem" style="font-family:var(--font-body); font-size:0.85rem; color:var(--taupe); font-weight:600;"></span></h2>
+      <p class="sub" id="check-sub">As alterações guardam-se logo, sem carregar em "Guardar evento".</p>
+      <div class="check-barra" id="check-barra" hidden><span id="check-barra-cheia"></span></div>
+      <ul class="check-lista" id="check-lista"></ul>
+      <p class="lista-vazia" id="check-vazia" hidden>Ainda não há tarefas neste evento.</p>
+      <button type="button" class="btn-pequeno" id="btn-check-base" hidden style="margin-bottom: 12px;">Criar lista base para este tipo de evento</button>
+      <form class="check-form" id="check-form">
+        <input type="text" id="check-texto" maxlength="200" placeholder="Nova tarefa (ex: confirmar o carro da montagem)" aria-label="Nova tarefa">
+        <button type="submit" class="btn btn-primary">Adicionar</button>
+      </form>
+      <p class="form-feedback" id="check-feedback" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="zona-perigo" id="zona-perigo" hidden>
+      <button type="button" class="link-perigo" id="btn-apagar">Apagar este evento</button>
+    </div>
+  </div>
+</main>
+<script>
+window.adminAtual = null;
+async function protegerPaginaAdmin() {
+  try {
+    const resposta = await fetch('/api/admin/auth/me');
+    if (!resposta.ok) { window.location.href = '/admin/login.html'; return null; }
+    const dados = await resposta.json();
+    window.adminAtual = dados.admin;
+    document.querySelectorAll('.admin-so-owner').forEach((el) => { el.hidden = dados.admin.role !== 'owner'; });
+    return dados.admin;
+  } catch (erro) {
+    window.location.href = '/admin/login.html';
+    return null;
+  }
+}
+document.getElementById('btn-sair')?.addEventListener('click', async () => {
+  await fetch('/api/admin/auth/logout', { method: 'POST' });
+  window.location.href = '/admin/login.html';
+});
+function esc(texto) {
+  const div = document.createElement('div');
+  div.textContent = texto == null ? '' : String(texto);
+  return div.innerHTML;
+}
+</script>
+<script>
+
+const params = new URLSearchParams(window.location.search);
+const idEvento = params.get('id');
+const $ = (id) => document.getElementById(id);
+
+const CAMPOS = ['nome', 'nomeFestejado', 'email', 'telefone', 'tipoEvento', 'numeroConvidados', 'valorTotal', 'dataEvento', 'horaMontagem', 'horaInicio', 'horaFim', 'localEvento', 'morada', 'linkMapa', 'notas'];
+let eventoAtual = null;
+let checklistAtual = [];
+
+function adicionarLinhaEquipa(m = {}) {
+  const linha = document.createElement('div');
+  linha.className = 'linha-lista linha-equipa';
+  linha.innerHTML = `<input type="text" class="eq-nome" maxlength="80" placeholder="Nome" aria-label="Nome da pessoa" value="${esc(m.nome || '')}">
+    <input type="text" class="eq-funcao" maxlength="80" placeholder="Função (ex: montagem)" aria-label="Função" value="${esc(m.funcao || '')}">
+    <button type="button" class="btn-x" aria-label="Remover pessoa" title="Remover">&times;</button>`;
+  $('equipa-lista').appendChild(linha);
+}
+
+function adicionarLinhaMaterial(m = {}) {
+  const linha = document.createElement('div');
+  linha.className = 'linha-lista linha-material';
+  linha.innerHTML = `<input type="text" class="mt-nome" maxlength="120" placeholder="Material" aria-label="Material" value="${esc(m.nome || '')}">
+    <input type="number" class="mt-qtd" min="0" step="1" aria-label="Quantidade" value="${m.quantidade == null ? 1 : esc(m.quantidade)}">
+    <input type="text" class="mt-nota" maxlength="200" placeholder="Nota (opcional)" aria-label="Nota" value="${esc(m.nota || '')}">
+    <button type="button" class="btn-x" aria-label="Remover material" title="Remover">&times;</button>`;
+  $('materiais-lista').appendChild(linha);
+}
+
+$('btn-add-equipa').addEventListener('click', () => { adicionarLinhaEquipa(); $('equipa-lista').lastElementChild.querySelector('input').focus(); });
+$('btn-add-material').addEventListener('click', () => { adicionarLinhaMaterial(); $('materiais-lista').lastElementChild.querySelector('input').focus(); });
+document.addEventListener('click', (evento) => {
+  const botao = evento.target.closest('.btn-x');
+  if (botao && botao.closest('.linha-lista')) botao.closest('.linha-lista').remove();
+});
+
+function lerEquipa() {
+  return [...document.querySelectorAll('#equipa-lista .linha-equipa')]
+    .map((l) => ({ nome: l.querySelector('.eq-nome').value.trim(), funcao: l.querySelector('.eq-funcao').value.trim() }))
+    .filter((m) => m.nome);
+}
+function lerMateriais() {
+  return [...document.querySelectorAll('#materiais-lista .linha-material')]
+    .map((l) => ({ nome: l.querySelector('.mt-nome').value.trim(), quantidade: Number(l.querySelector('.mt-qtd').value) || 0, nota: l.querySelector('.mt-nota').value.trim() }))
+    .filter((m) => m.nome);
+}
+
+function linkGoogleCalendar(e) {
+  const dia = String(e.dataEvento).slice(0, 10).replace(/-/g, '');
+  let datas;
+  if (e.horaInicio && e.horaFim) {
+    datas = `${dia}T${e.horaInicio.replace(':', '')}00/${dia}T${e.horaFim.replace(':', '')}00`;
+  } else {
+    const fim = new Date(String(e.dataEvento).slice(0, 10) + 'T00:00:00Z');
+    fim.setUTCDate(fim.getUTCDate() + 1);
+    datas = `${dia}/${fim.toISOString().slice(0, 10).replace(/-/g, '')}`;
+  }
+  const detalhes = [e.numeroConvidados ? `${e.numeroConvidados} convidados` : null, e.notas || null, e.email ? `Contacto: ${e.email}${e.telefone ? ' · ' + e.telefone : ''}` : null].filter(Boolean).join('\n');
+  return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+    action: 'TEMPLATE', text: `${e.tipoEvento || 'Evento'} — ${e.nome}`, dates: datas, details: detalhes, location: [e.localEvento, e.morada].filter(Boolean).join(', '),
+  }).toString();
+}
+
+function renderizarConflitos(lista) {
+  const el = $('conflitos-ficha');
+  if (!lista || !lista.length || $('ev-estado').value === 'cancelado') { el.innerHTML = ''; return; }
+  el.innerHTML = lista.map((c) => `<div class="aviso-conflito${c.nivel === 'aviso' ? ' leve' : ''}">
+    <strong>${c.nivel === 'aviso' ? 'Atenção' : '⚠ Conflito de datas'}</strong> com <a href="/admin/evento.html?id=${esc(c.eventoId)}">${esc(c.nome)}</a> — ${esc(c.motivo)}</div>`).join('');
+}
+
+function renderizarLigacoes(e) {
+  const links = [];
+  if (e.orcamentoId) links.push(`<a class="btn-pequeno" href="/admin/orcamento.html?id=${esc(e.orcamentoId)}">Ver orçamento</a>`);
+  if (e.quoteRequestId) links.push(`<a class="btn-pequeno" href="/admin/chat.html?id=${esc(e.quoteRequestId)}">Ver conversa do pedido</a>`);
+  if (e.linkMapa) links.push(`<a class="btn-pequeno" href="${esc(e.linkMapa)}" target="_blank" rel="noopener">Abrir mapa</a>`);
+  if (e.dataEvento) links.push(`<a class="btn-pequeno" href="${esc(linkGoogleCalendar(e))}" target="_blank" rel="noopener">Adicionar ao Google Calendar</a>`);
+  if (e.dataEvento) links.push(`<a class="btn-pequeno" href="/admin/agenda.html?vista=dia&data=${esc(String(e.dataEvento).slice(0, 10))}">Ver o dia na agenda</a>`);
+  $('ficha-ligacoes').innerHTML = links.join('');
+}
+
+function preencher(e) {
+  eventoAtual = e;
+  CAMPOS.forEach((c) => {
+    const el = $(`ev-${c}`);
+    if (!el) return;
+    let valor = e[c];
+    if (c === 'dataEvento') valor = valor ? String(valor).slice(0, 10) : '';
+    el.value = valor == null ? '' : valor;
+  });
+  $('ev-estado').value = e.estado || 'agendado';
+
+  $('equipa-lista').innerHTML = '';
+  (e.equipa || []).forEach(adicionarLinhaEquipa);
+  $('materiais-lista').innerHTML = '';
+  (e.materiais || []).forEach(adicionarLinhaMaterial);
+
+  $('ficha-titulo').textContent = e.nome || 'Novo evento';
+  document.title = `${e.nome || 'Novo evento'} — Admin — De Cheio`;
+  const etiqueta = $('ficha-estado');
+  etiqueta.hidden = false;
+  etiqueta.className = `etiqueta-estado ${e.estado || 'agendado'}`;
+  etiqueta.textContent = { agendado: 'Agendado', realizado: 'Realizado', cancelado: 'Cancelado' }[e.estado || 'agendado'];
+
+  renderizarLigacoes(e);
+  renderizarConflitos(e.conflitos);
+  renderizarChecklist(e.checklist || []);
+  $('zona-perigo').hidden = false;
+}
+
+function renderizarChecklist(itens) {
+  checklistAtual = itens;
+  const feitas = itens.filter((t) => t.feito).length;
+  const pct = itens.length ? Math.round((feitas / itens.length) * 100) : 0;
+  $('check-contagem').textContent = itens.length ? `· ${feitas} de ${itens.length}` : '';
+  $('check-barra').hidden = itens.length === 0;
+  $('check-barra-cheia').style.width = `${pct}%`;
+  $('check-vazia').hidden = itens.length > 0;
+  $('btn-check-base').hidden = itens.length > 0;
+  $('check-lista').innerHTML = itens.map((t) => {
+    const quando = t.feitoEm ? ' · ' + new Date(t.feitoEm).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' }) : '';
+    return `<li class="check-item${t.feito ? ' feita' : ''}">
+      <label><input type="checkbox" data-id="${esc(t._id)}"${t.feito ? ' checked' : ''}><span class="texto">${esc(t.texto)}</span></label>
+      ${t.feito && t.feitoPor ? `<small>${esc(t.feitoPor)}${quando}</small>` : ''}
+      <button type="button" class="btn-x check-apagar" data-id="${esc(t._id)}" aria-label="Apagar a tarefa: ${esc(t.texto)}" title="Apagar">&times;</button>
+    </li>`;
+  }).join('');
+}
+
+async function pedirChecklist(caminho, opcoes) {
+  const feedback = $('check-feedback');
+  feedback.textContent = '';
+  feedback.className = 'form-feedback';
+  try {
+    const resposta = await fetch(`/api/eventos/${idEvento}/checklist${caminho}`, { headers: { 'Content-Type': 'application/json' }, ...opcoes });
+    const dados = await resposta.json().catch(() => ({}));
+    if (!resposta.ok) throw new Error(dados.erro || 'Não foi possível guardar. Tenta novamente.');
+    renderizarChecklist(dados.checklist);
+    return true;
+  } catch (erro) {
+    feedback.textContent = erro.message;
+    feedback.classList.add('erro');
+    renderizarChecklist(checklistAtual);
+    return false;
+  }
+}
+
+$('check-lista').addEventListener('change', (evento) => {
+  const caixa = evento.target.closest('input[type="checkbox"]');
+  if (!caixa) return;
+  caixa.closest('.check-item').classList.toggle('feita', caixa.checked);
+  pedirChecklist(`/${caixa.dataset.id}`, { method: 'PATCH', body: JSON.stringify({ feito: caixa.checked }) });
+});
+$('check-lista').addEventListener('click', (evento) => {
+  const botao = evento.target.closest('.check-apagar');
+  if (botao) pedirChecklist(`/${botao.dataset.id}`, { method: 'DELETE' });
+});
+$('check-form').addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  const texto = $('check-texto').value.trim();
+  if (!texto || !idEvento) return;
+  if (await pedirChecklist('', { method: 'POST', body: JSON.stringify({ texto }) })) { $('check-texto').value = ''; $('check-texto').focus(); }
+});
+$('btn-check-base').addEventListener('click', () => pedirChecklist('/base', { method: 'POST', body: '{}' }));
+
+function lerFormulario() {
+  const dados = {};
+  CAMPOS.forEach((c) => { dados[c] = $(`ev-${c}`).value; });
+  dados.estado = $('ev-estado').value;
+  dados.equipa = lerEquipa();
+  dados.materiais = lerMateriais();
+  return dados;
+}
+
+function feedbackGuardar(texto, erro) {
+  const el = $('guardar-feedback');
+  el.textContent = texto;
+  el.className = 'form-feedback' + (texto ? (erro ? ' erro' : ' sucesso') : '');
+}
+
+$('form-evento').addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  const dados = lerFormulario();
+  if (!dados.nome.trim()) { feedbackGuardar('Indica o nome do cliente ou do evento.', true); $('ev-nome').focus(); return; }
+
+  $('btn-guardar').disabled = true;
+  feedbackGuardar('', false);
+  try {
+    const resposta = await fetch(idEvento ? `/api/eventos/${idEvento}` : '/api/eventos', {
+      method: idEvento ? 'PATCH' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dados),
+    });
+    const guardado = await resposta.json().catch(() => ({}));
+    if (!resposta.ok) { feedbackGuardar(guardado.erro || 'Não foi possível guardar.', true); return; }
+
+    if (!idEvento) { window.location.href = `/admin/evento.html?id=${guardado._id}`; return; }
+    guardado.checklist = checklistAtual;
+    preencher(guardado);
+    feedbackGuardar(guardado.conflitos && guardado.conflitos.some((c) => c.nivel === 'conflito') ? 'Guardado, mas há um conflito de datas (ver acima).' : 'Guardado.', false);
+  } catch (erro) {
+    feedbackGuardar('Não foi possível guardar. Tenta novamente.', true);
+  } finally {
+    $('btn-guardar').disabled = false;
+  }
+});
+
+$('ev-estado').addEventListener('change', () => renderizarConflitos(eventoAtual && eventoAtual.conflitos));
+
+$('btn-apagar').addEventListener('click', async () => {
+  if (!confirm('Apagar este evento para sempre? O orçamento de origem, se existir, fica livre para ser convertido outra vez.')) return;
+  const resposta = await fetch(`/api/eventos/${idEvento}`, { method: 'DELETE' });
+  if (!resposta.ok) { feedbackGuardar('Não foi possível apagar o evento.', true); return; }
+  window.location.href = '/admin/agenda.html';
+});
+
+async function iniciar() {
+  $('estado-carregamento').hidden = true;
+  if (!idEvento) {
+    // Evento novo (feito à mão). A data pode vir da agenda (?data=AAAA-MM-DD).
+    $('conteudo').hidden = false;
+    $('ficha-titulo').textContent = 'Novo evento';
+    $('painel-checklist').hidden = true;
+    const data = params.get('data');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(data || '')) $('ev-dataEvento').value = data;
+    return;
+  }
+  const resposta = await fetch(`/api/eventos/${idEvento}`);
+  if (!resposta.ok) { $('estado-erro').hidden = false; return; }
+  $('conteudo').hidden = false;
+  preencher(await resposta.json());
+}
+
+$('estado-carregamento').hidden = false;
+protegerPaginaAdmin().then((admin) => { if (admin) iniciar(); });
+
+</script>
+</body>
+</html>

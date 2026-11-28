@@ -1190,7 +1190,7 @@ textarea { resize: vertical; }
 
 <main class="wrap chat-page">
   <p style="display:flex; justify-content:space-between; align-items:center;">
-    <a href="/admin/">&larr; Voltar à lista</a>
+    <a href="/admin/pedidos.html">&larr; Voltar aos pedidos</a>
     <span style="display:flex; gap:18px;">
       <a href="/admin/conta.html" class="admin-sair" style="text-decoration:none;">A minha conta</a>
       <button class="admin-sair" id="btn-sair">Sair</button>
@@ -1922,7 +1922,7 @@ btnConfirmarApagar?.addEventListener('click', async () => {
       return;
     }
 
-    window.location.href = '/admin/';
+    window.location.href = '/admin/pedidos.html';
   } catch (erro) {
     feedbackApagar.textContent = 'Não foi possível apagar. Tenta novamente.';
     feedbackApagar.classList.add('erro');

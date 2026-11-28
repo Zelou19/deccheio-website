@@ -824,13 +824,8 @@ textarea { resize: vertical; }
 
     <div class="admin-header">
       <h1>Parceiros</h1>
-      <div style="display:flex; align-items:center; gap:18px;">
-        <a href="/admin/orcamentos.html" class="admin-sair" style="text-decoration:none;">Orçamentos</a>
-        <a href="/admin/eventos.html" class="admin-sair" style="text-decoration:none;">Os nossos eventos</a>
-        <a href="/admin/reviews.html" class="admin-sair admin-so-owner" hidden style="text-decoration:none;">Avaliações</a>
-        <a href="/admin/conta.html" class="admin-sair" style="text-decoration:none;">A minha conta</a>
-        <a href="/admin/index.html" class="admin-sair" style="text-decoration:none;">&larr; Pedidos de orçamento</a>
-      </div>
+      <nav id="admin-nav" data-ativo="parceiros" aria-label="Secções do painel"></nav>
+    <script src="/admin/admin-nav.js"></script>
     </div>
 
     <p style="color: var(--taupe); font-size: 0.9rem; max-width: 60ch;">

@@ -2079,7 +2079,7 @@ function atualizarMeta(orc) {
     : 'Ainda não foi enviado por email.';
 
   if (orc.eventoId) {
-    elEventoInfo.textContent = 'Já foi criado um evento a partir deste orçamento.';
+    elEventoInfo.innerHTML = `Já foi criado um evento a partir deste orçamento. <a href="/admin/evento.html?id=${escaparAtributo(String(orc.eventoId))}">Abrir evento</a>`;
     btnConverterEvento.disabled = true;
   } else if (estado === 'aceite' || estado === 'concluido') {
     elEventoInfo.textContent = 'Cria o evento com os dados do cliente, a data, o local e o valor deste orçamento.';
@@ -2148,7 +2148,13 @@ btnConverterEvento.addEventListener('click', async () => {
       return;
     }
     atualizarMeta(dados.orcamento);
-    mostrarFeedbackAcoes('Evento criado a partir deste orçamento.', false);
+    const choques = (dados.conflitos || []).filter((c) => c.nivel === 'conflito');
+    mostrarFeedbackAcoes(
+      choques.length
+        ? `Evento criado, mas atenção: ${choques[0].nome} está no mesmo dia (${choques[0].motivo}).`
+        : 'Evento criado a partir deste orçamento.',
+      choques.length > 0
+    );
   } catch (erro) {
     mostrarFeedbackAcoes('Não foi possível converter. Tenta novamente.', true);
     btnConverterEvento.disabled = false;

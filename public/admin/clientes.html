@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Clientes — Admin — De Cheio</title>
+<style>
+/* ---------- Tipos de letra (alojados no próprio site — não se pede nada à Google) ---------- */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/fraunces-opsz.woff2) format('woff2-variations'), url(/fonts/fraunces-opsz.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Work Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/work-sans.woff2) format('woff2-variations'), url(/fonts/work-sans.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #FAF6EF;
+  --bg-alt: #F1E9DC;
+  --ink: #322D28;
+  --taupe: #8C8175;
+  --gold: #B08B4F;
+  --wine: #6B2A34;
+
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Work Sans', sans-serif;
+
+  --wrap: 1120px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0 0 0.4em;
+}
+
+h1 { font-size: clamp(2.4rem, 5vw, 3.8rem); line-height: 1.08; font-weight: 500; }
+h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+h3 { font-size: 1.15rem; }
+
+p { margin: 0 0 1em; color: var(--ink); }
+
+a { color: inherit; }
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 0.9em;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.9em 1.8em;
+  border-radius: 2px;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--wine);
+  color: var(--bg);
+}
+.btn-primary:hover { background: #591f28; }
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(250, 246, 239, 0.92);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(50, 45, 40, 0.08);
+}
+
+.header-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.brand-word { font-weight: 500; }
+.brand-heart { width: 20px; height: 18px; object-fit: contain; }
+.brand-small { font-size: 1.05rem; }
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 0.92rem;
+}
+
+.site-nav a { text-decoration: none; color: var(--ink); }
+.site-nav a:hover { color: var(--wine); }
+
+.nav-cta {
+  background: var(--ink);
+  color: var(--bg) !important;
+  padding: 0.55em 1.3em;
+  border-radius: 2px;
+  font-weight: 600;
+}
+.nav-cta:hover { background: var(--wine) !important; }
+
+/* ---------- Menu hambúrguer (só aparece em mobile) ---------- */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.nav-toggle span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--ink);
+  border-radius: 2px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 90px 0 110px;
+}
+
+.hero-motif {
+  position: absolute;
+  top: -60px;
+  right: -140px;
+  width: 620px;
+  height: 580px;
+  color: var(--gold);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.hero-inner { position: relative; max-width: 680px; }
+
+.hero-lede {
+  font-size: 1.1rem;
+  color: var(--ink);
+  max-width: 540px;
+}
+
+/* ---------- Serviços ---------- */
+.servicos { padding: 90px 0; background: var(--bg-alt); }
+
+.servicos-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-top: 40px;
+}
+
+.servico-card {
+  background: var(--bg);
+  padding: 28px 24px;
+  border-top: 2px solid var(--gold);
+}
+
+.servico-card p { color: var(--taupe); font-size: 0.95rem; margin-bottom: 0; }
+
+/* ---------- Como funciona ---------- */
+.como-funciona { padding: 90px 0; }
+
+.passos {
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+}
+
+.passos li { border-left: 1px solid rgba(50,45,40,0.15); padding-left: 24px; }
+
+.passo-num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--gold);
+  margin-bottom: 0.3em;
+}
+
+.passos p { color: var(--taupe); font-size: 0.95rem; }
+
+/* ---------- Orçamento (form) ---------- */
+.orcamento { padding: 90px 0 120px; background: var(--bg-alt); }
+
+.orcamento-inner {
+  display: grid;
+  grid-template-columns: 0.9fr 1.3fr;
+  gap: 64px;
+  align-items: start;
+}
+
+.orcamento-intro p:not(.eyebrow) { color: var(--taupe); max-width: 380px; }
+
+.orcamento-gate {
+  background: var(--bg);
+  padding: 36px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.orcamento-gate p {
+  color: var(--taupe);
+  max-width: 420px;
+  margin: 0 auto 20px;
+}
+
+.quote-form {
+  background: var(--bg);
+  padding: 36px;
+  border-radius: 4px;
+}
+
+.form-row { margin-bottom: 18px; }
+
+.form-row-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.opcional { font-weight: 400; color: var(--taupe); }
+
+.imagens-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.imagem-preview-item {
+  position: relative;
+  width: 76px;
+  height: 76px;
+}
+
+.imagem-preview-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid rgba(50,45,40,0.15);
+}
+
+.imagem-preview-remover {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: var(--wine);
+  color: var(--bg);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.imagem-preview-remover:hover { background: #4d1a21; }
+
+input[type="file"] {
+  padding: 10px 0;
+  border: none;
+  font-size: 0.85rem;
+}
+
+input, select, textarea {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  padding: 0.7em 0.8em;
+  border: 1px solid rgba(50,45,40,0.25);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+  border-color: var(--gold);
+}
+
+textarea { resize: vertical; }
+
+.btn-submit { width: 100%; margin-top: 8px; }
+
+.form-feedback {
+  margin: 14px 0 0;
+  font-size: 0.9rem;
+  min-height: 1.2em;
+}
+
+.form-feedback.sucesso { color: #2E6B4F; }
+.form-feedback.erro { color: var(--wine); }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  padding: 40px 0;
+  border-top: 1px solid rgba(50,45,40,0.1);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--taupe);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .servicos-grid { grid-template-columns: repeat(2, 1fr); }
+  .passos { grid-template-columns: 1fr; gap: 28px; }
+  .orcamento-inner { grid-template-columns: 1fr; }
+  .hero-motif { opacity: 0.22; right: -220px; }
+}
+
+@media (max-width: 760px) {
+  .nav-toggle { display: flex; }
+
+  .site-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    font-size: 0.92rem;
+    background: var(--bg);
+    border-bottom: 1px solid rgba(50, 45, 40, 0.08);
+    padding: 0 20px;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: max-height 0.25s ease, opacity 0.2s ease, padding 0.25s ease;
+  }
+
+  .site-nav.nav-aberto {
+    max-height: 60vh;
+    opacity: 1;
+    pointer-events: auto;
+    padding: 8px 20px 18px;
+  }
+
+  .site-nav a,
+  .site-nav span,
+  .site-nav button {
+    width: 100%;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(50, 45, 40, 0.06);
+  }
+
+  .site-nav .nav-cta {
+    text-align: center;
+    margin-top: 6px;
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .servicos-grid { grid-template-columns: 1fr; }
+  .form-row-split { grid-template-columns: 1fr; }
+  .footer-inner { flex-direction: column; gap: 10px; text-align: center; }
+  .hero { padding: 60px 0 80px; }
+}
+</style>
+<style>
+/* ---------- Painel: cabeçalho, navegação e cartões ---------- */
+.admin-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 30px 0 22px; margin-bottom: 26px; border-bottom: 1px solid rgba(50,45,40,0.1); }
+.admin-header h1 { font-size: clamp(1.7rem, 3vw, 2.2rem); margin: 0; }
+.admin-header .eyebrow { margin-bottom: 0.5em; }
+.admin-ola { margin: 6px 0 0; color: var(--taupe); font-size: 0.95rem; }
+
+[hidden] { display: none !important; }
+.painel { background: #FFFDF9; border: 1px solid rgba(50,45,40,0.08); border-radius: 12px; padding: 20px 22px; box-shadow: 0 2px 14px rgba(50,45,40,0.05); margin-bottom: 18px; min-width: 0; }
+.painel h2 { font-size: 1.1rem; margin: 0 0 4px; }
+.painel .sub { margin: 0 0 14px; font-size: 0.82rem; color: var(--taupe); }
+.btn-pequeno { font-family: var(--font-body); font-size: 0.82rem; background: transparent; color: var(--ink); border: 1px solid rgba(50,45,40,0.2); border-radius: 999px; padding: 0.45em 1.1em; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn-pequeno:hover { background: var(--bg-alt); }
+.link-perigo { background: none; border: none; color: var(--wine); font-family: var(--font-body); font-size: 0.85rem; text-decoration: underline; cursor: pointer; padding: 0; }
+.erro { color: var(--wine); } .sucesso { color: #2E6B4F; }
+.etiqueta-estado { display: inline-block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.2em 0.75em; border-radius: 999px; color: var(--bg); background: var(--gold); }
+.etiqueta-estado.realizado { background: #2E6B4F; } .etiqueta-estado.cancelado { background: var(--taupe); }
+.aviso-conflito { border-left: 4px solid var(--wine); background: rgba(107,42,52,0.08); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; }
+.aviso-conflito.leve { border-left-color: var(--gold); background: rgba(176,139,79,0.12); }
+@media (max-width: 860px) { }
+@media (max-width: 640px) { main.wrap { padding-left: 20px; padding-right: 20px; } }
+</style>
+<style>
+
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+.kpi { background: #FFFDF9; border: 1px solid rgba(50,45,40,0.08); border-top: 4px solid var(--ink); border-radius: 12px; padding: 16px 20px; box-shadow: 0 2px 14px rgba(50,45,40,0.05); }
+.kpi.falta { border-top-color: var(--gold); } .kpi.fat { border-top-color: #2E6B4F; }
+.kpi .num { display: block; font-family: var(--font-display); font-size: 1.9rem; line-height: 1; }
+.kpi .rot { display: block; font-size: 0.82rem; font-weight: 600; margin-top: 6px; }
+.kpi .sub { display: block; font-size: 0.78rem; color: var(--taupe); }
+.barra-filtros { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+.barra-filtros input[type="search"] { flex: 1; min-width: 220px; width: auto; }
+.barra-filtros select { width: auto; }
+.resumo-lista { color: var(--taupe); font-size: 0.85rem; margin: 0 0 12px; }
+.cliente-card { display: flex; align-items: center; gap: 16px; background: #FFFDF9; border: 1px solid rgba(50,45,40,0.08); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; text-decoration: none; color: var(--ink); box-shadow: 0 1px 8px rgba(50,45,40,0.04); transition: box-shadow 0.15s ease, transform 0.15s ease; }
+.cliente-card:hover { box-shadow: 0 6px 20px rgba(50,45,40,0.09); transform: translateY(-1px); }
+.avatar { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #E4D8C4; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 1.15rem; }
+.cliente-info { flex: 1; min-width: 0; }
+.cliente-info strong { display: block; font-weight: 600; font-size: 1rem; overflow-wrap: anywhere; }
+.cliente-info small { display: block; color: var(--taupe); font-size: 0.82rem; overflow-wrap: anywhere; }
+.cliente-info .contagens { margin-top: 4px; }
+.mini { display: inline-block; font-size: 0.72rem; background: var(--bg-alt); border-radius: 999px; padding: 0.15em 0.7em; margin-right: 6px; color: var(--ink); }
+.cliente-valores { flex: none; text-align: right; font-size: 0.85rem; }
+.cliente-valores b { display: block; font-family: var(--font-display); font-size: 1.1rem; font-weight: 500; }
+.cliente-valores .em-falta { color: #8a6b2e; font-weight: 600; }
+.vazio { text-align: center; color: var(--taupe); padding: 40px 0; }
+@media (max-width: 700px) {
+  .kpis { grid-template-columns: 1fr; }
+  .cliente-card { flex-wrap: wrap; }
+  .cliente-valores { width: 100%; text-align: left; display: flex; gap: 14px; align-items: baseline; }
+}
+
+</style>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+</head>
+<body>
+<main class="wrap" style="padding-bottom: 80px;">
+  <div class="admin-header">
+    <div>
+      <p class="eyebrow">Painel de administração</p>
+      <h1>Clientes</h1>
+      <p class="admin-ola">Todos os clientes, com o histórico de pedidos, orçamentos e eventos.</p>
+    </div>
+      <nav id="admin-nav" data-ativo="clientes" aria-label="Secções do painel"></nav>
+      <script src="/admin/admin-nav.js"></script>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><span class="num" id="kpi-total">—</span><span class="rot">Clientes</span><span class="sub" id="kpi-total-sub"></span></div>
+    <div class="kpi fat"><span class="num" id="kpi-fat">—</span><span class="rot">Faturado</span><span class="sub">orçamentos aceites ou com pagamento</span></div>
+    <div class="kpi falta"><span class="num" id="kpi-falta">—</span><span class="rot">Em falta</span><span class="sub" id="kpi-falta-sub"></span></div>
+  </div>
+
+  <div class="barra-filtros">
+    <input type="search" id="busca" placeholder="Procurar por nome, email, telefone ou morada..." aria-label="Procurar clientes">
+    <select id="ordem" aria-label="Ordenar por">
+      <option value="recente">Atividade recente</option>
+      <option value="nome">Nome (A–Z)</option>
+      <option value="faturado">Mais faturado</option>
+      <option value="falta">Mais em falta</option>
+    </select>
+    <a class="btn btn-primary" href="/admin/cliente.html" style="width:auto; padding: 0.6em 1.3em;">+ Novo cliente</a>
+  </div>
+
+  <p class="resumo-lista" id="resumo"></p>
+  <p class="form-feedback erro" id="erro" hidden></p>
+  <div id="lista"><p>A carregar...</p></div>
+</main>
+<script>
+window.adminAtual = null;
+async function protegerPaginaAdmin() {
+  try {
+    const resposta = await fetch('/api/admin/auth/me');
+    if (!resposta.ok) { window.location.href = '/admin/login.html'; return null; }
+    const dados = await resposta.json();
+    window.adminAtual = dados.admin;
+    document.querySelectorAll('.admin-so-owner').forEach((el) => { el.hidden = dados.admin.role !== 'owner'; });
+    return dados.admin;
+  } catch (erro) {
+    window.location.href = '/admin/login.html';
+    return null;
+  }
+}
+document.getElementById('btn-sair')?.addEventListener('click', async () => {
+  await fetch('/api/admin/auth/logout', { method: 'POST' });
+  window.location.href = '/admin/login.html';
+});
+function esc(texto) {
+  const div = document.createElement('div');
+  div.textContent = texto == null ? '' : String(texto);
+  return div.innerHTML;
+}
+</script>
+<script>
+
+const eur = (n) => Number(n || 0).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' });
+const soDigitos = (t) => String(t || '').replace(/\D/g, '');
+let clientes = [];
+
+function plural(n, um, varios) { return `${n} ${n === 1 ? um : varios}`; }
+
+function renderizarKpis() {
+  const fat = clientes.reduce((t, c) => t + c.totais.faturado, 0);
+  const falta = clientes.reduce((t, c) => t + c.totais.falta, 0);
+  const comFalta = clientes.filter((c) => c.totais.falta > 0).length;
+  const recorrentes = clientes.filter((c) => c.totais.eventos + c.totais.orcamentos >= 3 || c.totais.eventos >= 2).length;
+  document.getElementById('kpi-total').textContent = clientes.length;
+  document.getElementById('kpi-total-sub').textContent = recorrentes ? `${plural(recorrentes, 'cliente repete', 'clientes repetem')}` : '';
+  document.getElementById('kpi-fat').textContent = eur(fat);
+  document.getElementById('kpi-falta').textContent = eur(falta);
+  document.getElementById('kpi-falta-sub').textContent = comFalta ? plural(comFalta, 'cliente com valor por receber', 'clientes com valor por receber') : 'tudo recebido';
+}
+
+function filtrados() {
+  const q = document.getElementById('busca').value.trim().toLowerCase();
+  const qd = soDigitos(q);
+  let lista = clientes.filter((c) => !q
+    || [c.nome, c.email, c.telefone, c.morada].some((v) => String(v || '').toLowerCase().includes(q))
+    || (qd.length >= 3 && soDigitos(c.telefone).includes(qd)));
+  const ordem = document.getElementById('ordem').value;
+  if (ordem === 'nome') lista = [...lista].sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
+  else if (ordem === 'faturado') lista = [...lista].sort((a, b) => b.totais.faturado - a.totais.faturado);
+  else if (ordem === 'falta') lista = [...lista].sort((a, b) => b.totais.falta - a.totais.falta);
+  return lista;
+}
+
+function renderizar() {
+  const lista = filtrados();
+  document.getElementById('resumo').textContent = clientes.length ? `${plural(lista.length, 'cliente', 'clientes')}` : '';
+  if (!clientes.length) { document.getElementById('lista').innerHTML = '<p class="vazio">Ainda não há clientes. Aparecem aqui sozinhos quando chega um pedido de orçamento.</p>'; return; }
+  if (!lista.length) { document.getElementById('lista').innerHTML = '<p class="vazio">Nenhum cliente corresponde à pesquisa.</p>'; return; }
+  document.getElementById('lista').innerHTML = lista.map((c) => {
+    const contactos = [c.email, c.telefone].filter(Boolean).join(' · ');
+    const t = c.totais;
+    return `<a class="cliente-card" href="/admin/cliente.html?id=${esc(c._id)}">
+      <span class="avatar" aria-hidden="true">${esc((c.nome || '?').trim().charAt(0).toUpperCase())}</span>
+      <span class="cliente-info">
+        <strong>${esc(c.nome)}</strong>
+        <small>${esc(contactos || 'Sem contactos')}</small>
+        <span class="contagens"><span class="mini">${plural(t.pedidos, 'pedido', 'pedidos')}</span><span class="mini">${plural(t.orcamentos, 'orçamento', 'orçamentos')}</span><span class="mini">${plural(t.eventos, 'evento', 'eventos')}</span></span>
+      </span>
+      <span class="cliente-valores">
+        <b>${t.faturado ? eur(t.faturado) : '—'}</b>
+        ${t.falta > 0 ? `<span class="em-falta">${eur(t.falta)} em falta</span>` : (t.faturado ? '<span style="color:#2E6B4F">tudo pago</span>' : '')}
+      </span>
+    </a>`;
+  }).join('');
+}
+
+document.getElementById('busca').addEventListener('input', renderizar);
+document.getElementById('ordem').addEventListener('change', renderizar);
+
+async function carregar() {
+  try {
+    const resposta = await fetch('/api/clientes');
+    if (resposta.status === 401) { window.location.href = '/admin/login.html'; return; }
+    if (!resposta.ok) throw new Error('falhou');
+    clientes = await resposta.json();
+  } catch (erro) {
+    const el = document.getElementById('erro');
+    el.textContent = 'Não foi possível carregar os clientes. Tenta atualizar a página.';
+    el.hidden = false;
+    document.getElementById('lista').innerHTML = '';
+    return;
+  }
+  renderizarKpis();
+  renderizar();
+}
+
+protegerPaginaAdmin().then((admin) => { if (admin) carregar(); });
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Pedidos — Admin — De Cheio</title>
+<style>
+/* ---------- Tipos de letra (alojados no próprio site — não se pede nada à Google) ---------- */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/fraunces-opsz.woff2) format('woff2-variations'), url(/fonts/fraunces-opsz.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Work Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/work-sans.woff2) format('woff2-variations'), url(/fonts/work-sans.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #FAF6EF;
+  --bg-alt: #F1E9DC;
+  --ink: #322D28;
+  --taupe: #8C8175;
+  --gold: #B08B4F;
+  --wine: #6B2A34;
+
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Work Sans', sans-serif;
+
+  --wrap: 1120px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0 0 0.4em;
+}
+
+h1 { font-size: clamp(2.4rem, 5vw, 3.8rem); line-height: 1.08; font-weight: 500; }
+h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+h3 { font-size: 1.15rem; }
+
+p { margin: 0 0 1em; color: var(--ink); }
+
+a { color: inherit; }
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 0.9em;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.9em 1.8em;
+  border-radius: 2px;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--wine);
+  color: var(--bg);
+}
+.btn-primary:hover { background: #591f28; }
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(250, 246, 239, 0.92);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(50, 45, 40, 0.08);
+}
+
+.header-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.brand-word { font-weight: 500; }
+.brand-heart { width: 20px; height: 18px; object-fit: contain; }
+.brand-small { font-size: 1.05rem; }
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 0.92rem;
+}
+
+.site-nav a { text-decoration: none; color: var(--ink); }
+.site-nav a:hover { color: var(--wine); }
+
+.nav-cta {
+  background: var(--ink);
+  color: var(--bg) !important;
+  padding: 0.55em 1.3em;
+  border-radius: 2px;
+  font-weight: 600;
+}
+.nav-cta:hover { background: var(--wine) !important; }
+
+/* ---------- Menu hambúrguer (só aparece em mobile) ---------- */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.nav-toggle span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--ink);
+  border-radius: 2px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 90px 0 110px;
+}
+
+.hero-motif {
+  position: absolute;
+  top: -60px;
+  right: -140px;
+  width: 620px;
+  height: 580px;
+  color: var(--gold);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.hero-inner { position: relative; max-width: 680px; }
+
+.hero-lede {
+  font-size: 1.1rem;
+  color: var(--ink);
+  max-width: 540px;
+}
+
+/* ---------- Serviços ---------- */
+.servicos { padding: 90px 0; background: var(--bg-alt); }
+
+.servicos-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-top: 40px;
+}
+
+.servico-card {
+  background: var(--bg);
+  padding: 28px 24px;
+  border-top: 2px solid var(--gold);
+}
+
+.servico-card p { color: var(--taupe); font-size: 0.95rem; margin-bottom: 0; }
+
+/* ---------- Como funciona ---------- */
+.como-funciona { padding: 90px 0; }
+
+.passos {
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+}
+
+.passos li { border-left: 1px solid rgba(50,45,40,0.15); padding-left: 24px; }
+
+.passo-num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--gold);
+  margin-bottom: 0.3em;
+}
+
+.passos p { color: var(--taupe); font-size: 0.95rem; }
+
+/* ---------- Orçamento (form) ---------- */
+.orcamento { padding: 90px 0 120px; background: var(--bg-alt); }
+
+.orcamento-inner {
+  display: grid;
+  grid-template-columns: 0.9fr 1.3fr;
+  gap: 64px;
+  align-items: start;
+}
+
+.orcamento-intro p:not(.eyebrow) { color: var(--taupe); max-width: 380px; }
+
+.orcamento-gate {
+  background: var(--bg);
+  padding: 36px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.orcamento-gate p {
+  color: var(--taupe);
+  max-width: 420px;
+  margin: 0 auto 20px;
+}
+
+.quote-form {
+  background: var(--bg);
+  padding: 36px;
+  border-radius: 4px;
+}
+
+.form-row { margin-bottom: 18px; }
+
+.form-row-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.opcional { font-weight: 400; color: var(--taupe); }
+
+.imagens-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.imagem-preview-item {
+  position: relative;
+  width: 76px;
+  height: 76px;
+}
+
+.imagem-preview-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid rgba(50,45,40,0.15);
+}
+
+.imagem-preview-remover {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: var(--wine);
+  color: var(--bg);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.imagem-preview-remover:hover { background: #4d1a21; }
+
+input[type="file"] {
+  padding: 10px 0;
+  border: none;
+  font-size: 0.85rem;
+}
+
+input, select, textarea {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  padding: 0.7em 0.8em;
+  border: 1px solid rgba(50,45,40,0.25);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+  border-color: var(--gold);
+}
+
+textarea { resize: vertical; }
+
+.btn-submit { width: 100%; margin-top: 8px; }
+
+.form-feedback {
+  margin: 14px 0 0;
+  font-size: 0.9rem;
+  min-height: 1.2em;
+}
+
+.form-feedback.sucesso { color: #2E6B4F; }
+.form-feedback.erro { color: var(--wine); }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  padding: 40px 0;
+  border-top: 1px solid rgba(50,45,40,0.1);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--taupe);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .servicos-grid { grid-template-columns: repeat(2, 1fr); }
+  .passos { grid-template-columns: 1fr; gap: 28px; }
+  .orcamento-inner { grid-template-columns: 1fr; }
+  .hero-motif { opacity: 0.22; right: -220px; }
+}
+
+@media (max-width: 760px) {
+  .nav-toggle { display: flex; }
+
+  .site-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    font-size: 0.92rem;
+    background: var(--bg);
+    border-bottom: 1px solid rgba(50, 45, 40, 0.08);
+    padding: 0 20px;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: max-height 0.25s ease, opacity 0.2s ease, padding 0.25s ease;
+  }
+
+  .site-nav.nav-aberto {
+    max-height: 60vh;
+    opacity: 1;
+    pointer-events: auto;
+    padding: 8px 20px 18px;
+  }
+
+  .site-nav a,
+  .site-nav span,
+  .site-nav button {
+    width: 100%;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(50, 45, 40, 0.06);
+  }
+
+  .site-nav .nav-cta {
+    text-align: center;
+    margin-top: 6px;
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .servicos-grid { grid-template-columns: 1fr; }
+  .form-row-split { grid-template-columns: 1fr; }
+  .footer-inner { flex-direction: column; gap: 10px; text-align: center; }
+  .hero { padding: 60px 0 80px; }
+}
+</style>
+<style>
+.chat-page {
+  padding: 60px 0 100px;
+  max-width: 680px;
+}
+
+.pedido-resumo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 10px;
+  color: var(--taupe);
+  font-size: 0.9rem;
+}
+
+.status-pill {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.3em 0.9em;
+  border-radius: 999px;
+  color: var(--bg);
+}
+
+.status-pill[data-status="nao_respondido"] { background: var(--wine); }
+.status-pill[data-status="em_andamento"] { background: var(--gold); }
+.status-pill[data-status="concluido"] { background: #2E6B4F; }
+
+.chat-hint {
+  color: var(--taupe);
+  font-size: 0.88rem;
+}
+
+.chat-box {
+  margin-top: 24px;
+  background: var(--bg-alt);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.chat-mensagens {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 4px 6px 4px 4px;
+  margin-bottom: 16px;
+}
+
+.msg {
+  max-width: 78%;
+  padding: 0.75em 1.05em;
+  border-radius: 14px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  box-shadow: 0 1px 3px rgba(50, 45, 40, 0.06);
+}
+
+.msg-cliente {
+  align-self: flex-start;
+  background: var(--bg);
+  border: 1px solid rgba(50,45,40,0.1);
+  border-bottom-left-radius: 4px;
+}
+
+.msg-admin {
+  align-self: flex-end;
+  background: var(--wine);
+  color: var(--bg);
+  border-bottom-right-radius: 4px;
+}
+
+.msg-meta {
+  display: block;
+  font-size: 0.72rem;
+  opacity: 0.7;
+  margin-top: 6px;
+}
+
+.msg-autor {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  opacity: 0.85;
+  margin-top: 1px;
+}
+
+.msg-imagem {
+  display: block;
+  max-width: 100%;
+  max-height: 260px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  cursor: zoom-in;
+}
+
+.chat-vazio {
+  color: var(--taupe);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.chat-form {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.chat-form textarea {
+  flex: 1;
+  font-family: var(--font-body);
+}
+
+.chat-form-principal {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chat-form-principal textarea { width: 100%; }
+
+.chat-anexo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chat-anexo-btn {
+  cursor: pointer;
+  font-size: 0.78rem;
+  color: var(--taupe);
+  border: 1px dashed rgba(50,45,40,0.3);
+  padding: 4px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.chat-anexo-btn:hover { border-color: var(--wine); color: var(--wine); }
+
+.chat-anexo-nome {
+  font-size: 0.78rem;
+  color: var(--taupe);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-anexo-remover {
+  background: none;
+  border: none;
+  color: var(--wine);
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 0 4px;
+}
+
+/* ---------- Imagens de inspiração do pedido ---------- */
+.imagens-galeria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.imagens-galeria img {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid rgba(50,45,40,0.15);
+  cursor: zoom-in;
+}
+
+.erro-pedido { padding-top: 20px; }
+.erro-pedido p { color: var(--taupe); }
+
+/* ---------- Admin extras ---------- */
+.admin-gate {
+  max-width: 380px;
+  margin: 120px auto;
+  text-align: center;
+}
+
+.admin-gate input {
+  margin: 16px 0;
+}
+
+.admin-lista {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-lista li {
+  background: var(--bg-alt);
+  border-radius: 6px;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-lista a { text-decoration: none; }
+.admin-lista .pedido-nome { font-weight: 600; }
+.admin-lista .pedido-meta { color: var(--taupe); font-size: 0.85rem; }
+
+.status-select {
+  width: auto;
+  font-size: 0.85rem;
+  padding: 0.4em 0.6em;
+}
+
+/* ---------- Zona perigosa (apagar conversa) ---------- */
+.zona-perigo {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(107, 42, 52, 0.2);
+}
+
+.link-perigo {
+  background: none;
+  border: none;
+  color: var(--wine);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+.link-perigo:hover { opacity: 0.8; }
+
+#painel-apagar {
+  margin-top: 14px;
+  background: rgba(107, 42, 52, 0.06);
+  border: 1px solid rgba(107, 42, 52, 0.25);
+  border-radius: 6px;
+  padding: 16px 18px;
+}
+
+#painel-apagar p { font-size: 0.88rem; color: var(--ink); }
+
+.btn-perigo {
+  background: var(--wine);
+  color: var(--bg);
+  white-space: nowrap;
+}
+.btn-perigo:hover { background: #4d1a21; }
+
+.btn-cancelar {
+  background: none;
+  border: 1px solid rgba(50,45,40,0.25);
+  color: var(--ink);
+  padding: 0.9em 1.2em;
+  border-radius: 2px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.btn-cancelar:hover { background: var(--bg-alt); }
+
+/* ---------- Separadores: Abertas / Fechadas ---------- */
+.abas-bar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid rgba(50,45,40,0.12);
+}
+
+.aba-btn {
+  background: none;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: var(--taupe);
+  padding: 10px 18px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.aba-btn:hover { color: var(--ink); }
+
+.aba-btn.ativa {
+  color: var(--wine);
+  border-bottom-color: var(--wine);
+  font-weight: 600;
+}
+
+.sem-resultados {
+  text-align: center;
+  color: var(--taupe);
+  padding: 40px 0;
+}
+
+/* ---------- Fechar / reabrir conversa ---------- */
+.btn-toggle-fechar {
+  background: none;
+  border: 1px solid rgba(50,45,40,0.25);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  padding: 0.45em 1.1em;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-toggle-fechar:hover { background: var(--bg-alt); border-color: rgba(50,45,40,0.4); }
+
+.aviso-fechada {
+  background: rgba(140, 129, 117, 0.14);
+  border: 1px solid rgba(140, 129, 117, 0.35);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 0.88rem;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.aviso-fechada .link-perigo { font-size: 0.88rem; }
+
+.pedido-card-fechada {
+  color: var(--taupe);
+  font-style: italic;
+}
+
+/* ---------- Editar dados do pedido (admin) ---------- */
+.pedido-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.painel-edicao {
+  margin: 20px 0 28px;
+  background: var(--bg-alt);
+  border-radius: 6px;
+  padding: 20px 22px;
+}
+
+.painel-edicao .form-row-split { margin-bottom: 0; }
+.painel-edicao input,
+.painel-edicao select,
+.painel-edicao textarea { font-family: var(--font-body); }
+
+/* ---------- Chat maior e mais espaçoso em ecrãs de computador ---------- */
+@media (min-width: 860px) {
+  .chat-page { max-width: 820px; }
+
+  .chat-box {
+    padding: 32px 36px;
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(50, 45, 40, 0.06);
+  }
+
+  .chat-mensagens {
+    max-height: 580px;
+    gap: 18px;
+  }
+
+  .msg {
+    max-width: 62%;
+    font-size: 1rem;
+    padding: 0.9em 1.3em;
+    border-radius: 18px;
+  }
+
+  .msg-cliente { border-bottom-left-radius: 5px; }
+  .msg-admin { border-bottom-right-radius: 5px; }
+
+  .msg-meta,
+  .msg-autor { font-size: 0.76rem; }
+
+  .msg-imagem {
+    max-height: 340px;
+  }
+
+  .chat-form textarea {
+    min-height: 60px;
+    font-size: 0.98rem;
+    padding: 0.8em 1em;
+  }
+
+  .chat-hint { font-size: 0.92rem; }
+}
+</style>
+<style>
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0;
+  border-bottom: 1px solid rgba(50,45,40,0.1);
+  margin-bottom: 32px;
+}
+
+.admin-header h1 {
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+.admin-sair {
+  font-size: 0.85rem;
+  color: var(--taupe);
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: var(--font-body);
+}
+.admin-sair:hover { color: var(--wine); }
+
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: var(--bg-alt);
+  border-radius: 6px;
+  padding: 18px 20px;
+  text-align: left;
+}
+
+.stat-card .stat-num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.stat-card .stat-label {
+  font-size: 0.78rem;
+  color: var(--taupe);
+  letter-spacing: 0.02em;
+}
+
+.stat-card.total { border-top: 3px solid var(--ink); }
+.stat-card.nao_respondido { border-top: 3px solid var(--wine); }
+.stat-card.em_andamento { border-top: 3px solid var(--gold); }
+.stat-card.concluido { border-top: 3px solid #2E6B4F; }
+
+.filtros-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.filtros-bar select,
+.filtros-bar input {
+  width: auto;
+  min-width: 160px;
+  font-size: 0.88rem;
+}
+
+.filtros-bar input[type="search"] { flex: 1; min-width: 200px; }
+
+.pedido-card {
+  position: relative;
+  background: var(--bg-alt);
+  border-radius: 6px;
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.status-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.status-dot[data-status="nao_respondido"] { background: var(--wine); }
+.status-dot[data-status="em_andamento"] { background: var(--gold); }
+.status-dot[data-status="concluido"] { background: #2E6B4F; }
+
+.pedido-card-info { flex: 1; min-width: 0; }
+
+.pedido-card-nome {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.pedido-card-meta {
+  font-size: 0.82rem;
+  color: var(--taupe);
+  margin-top: 2px;
+}
+
+.pedido-card-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--taupe);
+  background: var(--bg);
+  padding: 0.2em 0.7em;
+  border-radius: 999px;
+  margin-right: 8px;
+}
+
+.pedido-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.sem-resultados {
+  text-align: center;
+  color: var(--taupe);
+  padding: 40px 0;
+}
+
+@media (max-width: 700px) {
+  .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  .pedido-card { flex-direction: column; align-items: flex-start; }
+  .pedido-card-actions { width: 100%; justify-content: space-between; }
+}
+</style>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/img/logo512.png">
+<style>
+/* ---------- Telemóvel: nada deve passar da largura do ecrã ---------- */
+.wrap p, .review-texto, .review-admin-texto, .review-admin-autor, .msg-texto { overflow-wrap: anywhere; }
+.review-admin-item > div { min-width: 0; }
+@media (max-width: 640px) {
+  .admin-header { flex-wrap: wrap; gap: 12px; }
+  .admin-header > div { flex-wrap: wrap; gap: 4px 16px !important; }
+  .admin-sair { padding: 8px 0; }
+  .pedido-cabecalho { flex-wrap: wrap; gap: 12px; }
+  .wrap [style*="display:flex"] { flex-wrap: wrap; }
+  .wrap [style*="display: flex"] { flex-wrap: wrap; }
+  .pedido-resumo > * { max-width: 100%; }
+  .status-select { max-width: 100%; }
+  .btn-toggle-fechar { white-space: normal; text-align: center; }
+  .review-admin-item { flex-wrap: wrap; gap: 10px; }
+}
+</style>
+<style>
+/* ---------- Telemóvel: margem lateral nas páginas centradas ---------- */
+@media (max-width: 880px) {
+  main.wrap { padding-left: 22px; padding-right: 22px; }
+  .pedido-card-actions { flex-wrap: wrap; }
+}
+</style>
+<style>
+/* ---------- Painel renovado: cabeçalho, resumo, gráficos e lista ---------- */
+.admin-header { align-items: flex-start; gap: 20px; padding: 30px 0 22px; margin-bottom: 26px; }
+.admin-header h1 { font-size: clamp(1.7rem, 3vw, 2.2rem); margin: 0; }
+.admin-header .eyebrow { margin-bottom: 0.5em; }
+.admin-ola { margin: 6px 0 0; color: var(--taupe); font-size: 0.95rem; }
+
+.admin-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; padding-top: 4px; }
+.admin-nav a, .admin-nav button {
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  color: var(--ink);
+  text-decoration: none;
+  background: transparent;
+  border: 1px solid rgba(50, 45, 40, 0.14);
+  border-radius: 999px;
+  padding: 0.45em 1.05em;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.admin-nav a:hover, .admin-nav button:hover { background: var(--bg-alt); border-color: rgba(50, 45, 40, 0.3); }
+.admin-nav a[aria-current="page"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.admin-nav .admin-nav-sair { color: var(--wine); border-color: rgba(107, 42, 52, 0.3); }
+.admin-nav .admin-nav-sair:hover { background: rgba(107, 42, 52, 0.08); }
+.admin-nav [hidden] { display: none; }
+
+/* Cartões de resumo (clicáveis: filtram a lista) */
+.stats-bar { gap: 14px; margin-bottom: 18px; }
+.stats-bar .stat-card {
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  background: #FFFDF9;
+  border-style: solid;
+  border-width: 1px;
+  border-top-width: 4px;
+  border-color: rgba(50, 45, 40, 0.08);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 2px 14px rgba(50, 45, 40, 0.05);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.stats-bar .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(50, 45, 40, 0.09); }
+.stats-bar .stat-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.stats-bar .stat-card.ativo { box-shadow: 0 0 0 2px var(--gold), 0 6px 20px rgba(50, 45, 40, 0.09); }
+.stats-bar .stat-card.total { border-top-color: var(--ink); }
+.stats-bar .stat-card.nao_respondido { border-top-color: var(--wine); }
+.stats-bar .stat-card.em_andamento { border-top-color: var(--gold); }
+.stats-bar .stat-card.concluido { border-top-color: #2E6B4F; }
+.stats-bar .stat-num { font-size: 2.4rem; }
+.stats-bar .stat-label { font-size: 0.82rem; font-weight: 600; letter-spacing: 0.01em; color: var(--ink); }
+.stat-sub { font-size: 0.78rem; color: var(--taupe); }
+.stat-card.nao_respondido.urgente .stat-num { color: var(--wine); }
+
+/* Gráficos */
+.graficos { display: grid; gap: 18px; margin-bottom: 18px; }
+.graficos-1 { grid-template-columns: 1.6fr 1fr; }
+.graficos-2 { grid-template-columns: 1fr 1fr; margin-bottom: 34px; }
+.painel-grafico {
+  background: #FFFDF9;
+  border: 1px solid rgba(50, 45, 40, 0.08);
+  border-radius: 12px;
+  padding: 20px 22px 18px;
+  box-shadow: 0 2px 14px rgba(50, 45, 40, 0.05);
+  min-width: 0;
+}
+.painel-grafico h2 { font-size: 1.05rem; margin: 0 0 2px; }
+.painel-grafico .grafico-sub { margin: 0 0 14px; font-size: 0.8rem; color: var(--taupe); }
+
+.grafico-svg { display: block; width: 100%; height: auto; }
+.grafico-svg text { font-family: var(--font-body); fill: var(--taupe); font-size: 11px; }
+.grafico-svg .valor { fill: var(--ink); font-weight: 600; font-size: 12px; }
+.grafico-svg .eixo { stroke: rgba(50, 45, 40, 0.15); stroke-width: 1; }
+.grafico-svg .barra { fill: var(--gold); transform-box: fill-box; transform-origin: 50% 100%; animation: crescer 0.6s ease both; }
+.grafico-svg .barra.atual { fill: var(--wine); }
+@keyframes crescer { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+.donut-area { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.donut-area svg { width: 150px; height: 150px; flex: none; }
+.grafico-svg .donut-centro-num { font-family: var(--font-display); font-size: 28px; fill: var(--ink); font-weight: 500; }
+.grafico-svg .donut-centro-txt { font-size: 10px; }
+.legenda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.86rem; flex: 1; min-width: 150px; }
+.legenda li { display: flex; align-items: center; gap: 8px; }
+.legenda i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.legenda b { margin-left: auto; font-weight: 600; }
+
+.tipos-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.tipo-linha { display: grid; grid-template-columns: 130px 1fr 28px; align-items: center; gap: 10px; font-size: 0.86rem; }
+.tipo-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tipo-barra { height: 10px; background: rgba(50, 45, 40, 0.08); border-radius: 999px; overflow: hidden; }
+.tipo-barra span { display: block; height: 100%; background: var(--gold); border-radius: 999px; transition: width 0.5s ease; }
+.tipo-num { text-align: right; font-weight: 600; }
+
+.proximos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.proximo-item { display: flex; align-items: center; gap: 14px; padding: 8px 6px; border-radius: 8px; text-decoration: none; color: var(--ink); }
+.proximo-item:hover { background: var(--bg-alt); }
+.proximo-data { flex: none; width: 46px; text-align: center; background: var(--bg-alt); border-radius: 8px; padding: 5px 0; line-height: 1.1; }
+.proximo-data b { display: block; font-family: var(--font-display); font-size: 1.25rem; font-weight: 500; }
+.proximo-data span { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--taupe); }
+.proximo-info { min-width: 0; font-size: 0.9rem; }
+.proximo-info strong { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proximo-info small { color: var(--taupe); font-size: 0.78rem; }
+.grafico-vazio { color: var(--taupe); font-size: 0.88rem; font-style: italic; margin: 0; }
+
+/* Lista de pedidos */
+.lista-titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.lista-titulo h2 { font-size: 1.15rem; margin: 0; }
+.lista-contagem { font-size: 0.82rem; color: var(--taupe); }
+.pedido-card {
+  background: #FFFDF9;
+  border: 1px solid rgba(50, 45, 40, 0.08);
+  border-radius: 12px;
+  box-shadow: 0 1px 8px rgba(50, 45, 40, 0.04);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.pedido-card:hover { box-shadow: 0 6px 20px rgba(50, 45, 40, 0.09); transform: translateY(-1px); }
+.pedido-card-link { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; text-decoration: none; color: inherit; }
+.pedido-avatar {
+  flex: none;
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #E4D8C4;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+.pedido-avatar[data-status="nao_respondido"] { background: var(--wine); color: #E3C98F; }
+.pedido-avatar[data-status="em_andamento"] { background: #E9D9B4; }
+.pedido-avatar[data-status="concluido"] { background: #CFE3D8; }
+.pedido-card-corpo { min-width: 0; }
+.pedido-card-nome { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pedido-card-nome .status-pill { font-size: 0.66rem; padding: 0.2em 0.7em; }
+.pedido-card-meta { overflow-wrap: anywhere; }
+
+@media (max-width: 860px) {
+  .graficos-1, .graficos-2 { grid-template-columns: 1fr; }
+ 
+ 
+}
+@media (max-width: 700px) {
+  .stats-bar .stat-num { font-size: 2rem; }
+  .tipo-linha { grid-template-columns: 100px 1fr 24px; }
+  .pedido-card-link { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+
+  <div id="admin-conteudo" style="padding-bottom: 60px;">
+
+    <div class="admin-header">
+      <div>
+        <p class="eyebrow">Painel de administração</p>
+        <h1>Pedidos</h1>
+        <p class="admin-ola" id="admin-ola"></p>
+      </div>
+      <nav id="admin-nav" data-ativo="pedidos" aria-label="Secções do painel"></nav>
+      <script src="/admin/admin-nav.js"></script>
+    </div>
+
+    <div class="stats-bar">
+      <button type="button" class="stat-card total ativo" data-filtro="">
+        <span class="stat-num" id="stat-total">0</span>
+        <span class="stat-label">Total de pedidos</span>
+        <span class="stat-sub" id="stat-total-sub"></span>
+      </button>
+      <button type="button" class="stat-card nao_respondido" data-filtro="nao_respondido">
+        <span class="stat-num" id="stat-nao_respondido">0</span>
+        <span class="stat-label">Não respondidos</span>
+        <span class="stat-sub" id="stat-nao_respondido-sub"></span>
+      </button>
+      <button type="button" class="stat-card em_andamento" data-filtro="em_andamento">
+        <span class="stat-num" id="stat-em_andamento">0</span>
+        <span class="stat-label">Em andamento</span>
+        <span class="stat-sub" id="stat-em_andamento-sub"></span>
+      </button>
+      <button type="button" class="stat-card concluido" data-filtro="concluido">
+        <span class="stat-num" id="stat-concluido">0</span>
+        <span class="stat-label">Concluídos</span>
+        <span class="stat-sub" id="stat-concluido-sub"></span>
+      </button>
+    </div>
+
+    <div class="graficos graficos-1">
+      <section class="painel-grafico" aria-labelledby="g-meses-t">
+        <h2 id="g-meses-t">Pedidos por mês</h2>
+        <p class="grafico-sub">Últimos 6 meses</p>
+        <div id="grafico-meses"></div>
+      </section>
+      <section class="painel-grafico" aria-labelledby="g-estado-t">
+        <h2 id="g-estado-t">Estado dos pedidos</h2>
+        <p class="grafico-sub">Todas as conversas</p>
+        <div id="grafico-estado"></div>
+      </section>
+    </div>
+
+    <div class="graficos graficos-2" style="grid-template-columns: 1fr;">
+      <section class="painel-grafico" aria-labelledby="g-tipos-t">
+        <h2 id="g-tipos-t">Tipos de evento</h2>
+        <p class="grafico-sub">O que mais nos pedem</p>
+        <div id="grafico-tipos"></div>
+      </section>
+    </div>
+
+    <div class="lista-titulo">
+      <h2>Conversas</h2>
+      <span class="lista-contagem" id="lista-contagem"></span>
+    </div>
+
+    <div class="abas-bar">
+      <button type="button" class="aba-btn ativa" id="aba-abertas" data-aba="abertas">Abertas</button>
+      <button type="button" class="aba-btn" id="aba-fechadas" data-aba="fechadas">Fechadas</button>
+    </div>
+
+    <div class="filtros-bar">
+      <select id="filtro-status">
+        <option value="">Todos os estados</option>
+        <option value="nao_respondido">Não respondido</option>
+        <option value="em_andamento">Em andamento</option>
+        <option value="concluido">Concluído</option>
+      </select>
+      <select id="filtro-tipo">
+        <option value="">Todos os tipos de evento</option>
+        <option value="Casamento">Casamento</option>
+        <option value="Aniversário">Aniversário</option>
+        <option value="Batizado">Batizado</option>
+        <option value="Evento corporativo">Evento corporativo</option>
+        <option value="Baby shower">Baby shower</option>
+        <option value="Outro">Outro</option>
+      </select>
+      <input type="search" id="filtro-busca" placeholder="Procurar por nome ou email...">
+    </div>
+
+    <div id="lista-pedidos"></div>
+  </div>
+
+</main>
+
+<script>
+// Script partilhado por todas as páginas do painel de admin.
+// Substitui o antigo sistema de "chave de admin" por uma sessão a sério (cookie + login).
+// Tem de ser incluído ANTES do script próprio de cada página (admin.js, admin-chat.js, etc.).
+
+window.adminAtual = null;
+
+// Verifica se há sessão válida. Se não houver, manda logo para o login.
+// Devolve os dados do admin (username, role) quando a sessão é válida, ou null.
+async function protegerPaginaAdmin() {
+  try {
+    const resposta = await fetch('/api/admin/auth/me');
+    if (!resposta.ok) {
+      window.location.href = '/admin/login.html';
+      return null;
+    }
+    const dados = await resposta.json();
+    window.adminAtual = dados.admin;
+
+    // Elementos marcados com esta classe só aparecem para o dono da conta (ex: link "Utilizadores")
+    document.querySelectorAll('.admin-so-owner').forEach((el) => {
+      el.hidden = dados.admin.role !== 'owner';
+    });
+
+    return dados.admin;
+  } catch (erro) {
+    window.location.href = '/admin/login.html';
+    return null;
+  }
+}
+
+document.getElementById('btn-sair')?.addEventListener('click', async () => {
+  await fetch('/api/admin/auth/logout', { method: 'POST' });
+  window.location.href = '/admin/login.html';
+});
+</script>
+<script>
+const filtroStatus = document.getElementById('filtro-status');
+const filtroTipo = document.getElementById('filtro-tipo');
+const filtroBusca = document.getElementById('filtro-busca');
+const botoesAba = document.querySelectorAll('.aba-btn');
+
+let todosPedidos = [];
+let abaAtual = 'abertas';
+
+const ROTULOS_STATUS = {
+  nao_respondido: 'Não respondido',
+  em_andamento: 'Em andamento',
+  concluido: 'Concluído',
+};
+
+async function carregarPedidos() {
+  const resposta = await fetch('/api/quotes');
+
+  if (resposta.status === 401) {
+    window.location.href = '/admin/login.html';
+    return;
+  }
+
+  todosPedidos = await resposta.json();
+
+  renderizarStats();
+  renderizarGraficos();
+  renderizarLista();
+}
+
+function esc(texto) {
+  const div = document.createElement('div');
+  div.textContent = texto == null ? '' : String(texto);
+  return div.innerHTML;
+}
+
+function haQuanto(iso) {
+  const dias = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  if (dias <= 0) return 'hoje';
+  if (dias === 1) return 'ontem';
+  if (dias < 31) return `há ${dias} dias`;
+  return new Date(iso).toLocaleDateString('pt-PT');
+}
+
+function renderizarStats() {
+  const contagens = { nao_respondido: 0, em_andamento: 0, concluido: 0 };
+  todosPedidos.forEach((p) => { contagens[p.status] = (contagens[p.status] || 0) + 1; });
+
+  const agora = new Date();
+  const esteMes = todosPedidos.filter((p) => {
+    const d = new Date(p.createdAt);
+    return d.getFullYear() === agora.getFullYear() && d.getMonth() === agora.getMonth();
+  }).length;
+  const taxa = todosPedidos.length ? Math.round((contagens.concluido / todosPedidos.length) * 100) : 0;
+
+  document.getElementById('stat-total').textContent = todosPedidos.length;
+  document.getElementById('stat-nao_respondido').textContent = contagens.nao_respondido;
+  document.getElementById('stat-em_andamento').textContent = contagens.em_andamento;
+  document.getElementById('stat-concluido').textContent = contagens.concluido;
+
+  document.getElementById('stat-total-sub').textContent = esteMes === 1 ? '1 novo este mês' : `${esteMes} novos este mês`;
+  document.getElementById('stat-nao_respondido-sub').textContent = contagens.nao_respondido ? 'precisam de resposta' : 'tudo em dia';
+  document.getElementById('stat-em_andamento-sub').textContent = 'a decorrer';
+  document.getElementById('stat-concluido-sub').textContent = `${taxa}% do total`;
+  document.querySelector('.stat-card.nao_respondido').classList.toggle('urgente', contagens.nao_respondido > 0);
+}
+
+// ---------- Gráficos (SVG simples, sem bibliotecas) ----------
+function graficoMeses() {
+  const agora = new Date();
+  const meses = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(agora.getFullYear(), agora.getMonth() - i, 1);
+    meses.push({
+      ano: d.getFullYear(),
+      mes: d.getMonth(),
+      total: 0,
+      rotulo: d.toLocaleDateString('pt-PT', { month: 'short' }).replace('.', ''),
+    });
+  }
+  todosPedidos.forEach((p) => {
+    const d = new Date(p.createdAt);
+    const m = meses.find((x) => x.ano === d.getFullYear() && x.mes === d.getMonth());
+    if (m) m.total += 1;
+  });
+
+  const max = Math.max(1, ...meses.map((m) => m.total));
+  const largura = 480, base = 176, topo = 28, larguraBarra = 44, passo = largura / meses.length;
+
+  const barras = meses.map((m, i) => {
+    const altura = Math.max(m.total ? 4 : 0, (m.total / max) * (base - topo));
+    const x = passo * i + (passo - larguraBarra) / 2;
+    const y = base - altura;
+    const atual = i === meses.length - 1 ? ' atual' : '';
+    const titulo = `${m.rotulo} ${m.ano}: ${m.total} ${m.total === 1 ? 'pedido' : 'pedidos'}`;
+    return `<g>
+      <title>${esc(titulo)}</title>
+      <rect class="barra${atual}" x="${x}" y="${y}" width="${larguraBarra}" height="${altura}" rx="6" style="animation-delay:${i * 60}ms"></rect>
+      <text class="valor" x="${x + larguraBarra / 2}" y="${y - 7}" text-anchor="middle">${m.total}</text>
+      <text x="${x + larguraBarra / 2}" y="196" text-anchor="middle">${esc(m.rotulo)}</text>
+    </g>`;
+  }).join('');
+
+  const resumo = meses.map((m) => `${m.rotulo}: ${m.total}`).join(', ');
+  document.getElementById('grafico-meses').innerHTML = `
+    <svg class="grafico-svg" viewBox="0 0 ${largura} 204" role="img" aria-label="Pedidos por mês. ${esc(resumo)}">
+      <line class="eixo" x1="0" y1="${base}" x2="${largura}" y2="${base}"></line>
+      ${barras}
+    </svg>`;
+}
+
+function graficoEstado() {
+  const dados = [
+    { chave: 'nao_respondido', cor: '#6B2A34' },
+    { chave: 'em_andamento', cor: '#B08B4F' },
+    { chave: 'concluido', cor: '#2E6B4F' },
+  ].map((d) => ({ ...d, total: todosPedidos.filter((p) => p.status === d.chave).length }));
+
+  const total = todosPedidos.length;
+  const raio = 54, circ = 2 * Math.PI * raio;
+  let acumulado = 0;
+
+  const arcos = total === 0
+    ? `<circle cx="70" cy="70" r="${raio}" fill="none" stroke="rgba(50,45,40,0.1)" stroke-width="18"></circle>`
+    : dados.filter((d) => d.total > 0).map((d) => {
+        const comp = (d.total / total) * circ;
+        const arco = `<circle cx="70" cy="70" r="${raio}" fill="none" stroke="${d.cor}" stroke-width="18"
+          stroke-dasharray="${comp} ${circ - comp}" stroke-dashoffset="${-acumulado}" transform="rotate(-90 70 70)">
+          <title>${esc(ROTULOS_STATUS[d.chave])}: ${d.total}</title></circle>`;
+        acumulado += comp;
+        return arco;
+      }).join('');
+
+  const legenda = dados.map((d) => {
+    const pct = total ? Math.round((d.total / total) * 100) : 0;
+    return `<li><i style="background:${d.cor}"></i>${esc(ROTULOS_STATUS[d.chave])}<b>${d.total} <span style="font-weight:400;color:var(--taupe)">(${pct}%)</span></b></li>`;
+  }).join('');
+
+  document.getElementById('grafico-estado').innerHTML = `
+    <div class="donut-area">
+      <svg class="grafico-svg" viewBox="0 0 140 140" role="img" aria-label="Estado dos pedidos: ${dados.map((d) => `${ROTULOS_STATUS[d.chave]} ${d.total}`).join(', ')}">
+        ${arcos}
+        <text class="donut-centro-num" x="70" y="72" text-anchor="middle">${total}</text>
+        <text class="donut-centro-txt" x="70" y="88" text-anchor="middle">pedidos</text>
+      </svg>
+      <ul class="legenda">${legenda}</ul>
+    </div>`;
+}
+
+function graficoTipos() {
+  const contagem = {};
+  todosPedidos.forEach((p) => {
+    const tipo = p.tipoEvento || 'Outro';
+    contagem[tipo] = (contagem[tipo] || 0) + 1;
+  });
+  const linhas = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
+  const el = document.getElementById('grafico-tipos');
+
+  if (!linhas.length) {
+    el.innerHTML = '<p class="grafico-vazio">Ainda não há pedidos.</p>';
+    return;
+  }
+  const max = linhas[0][1];
+  el.innerHTML = '<ul class="tipos-lista">' + linhas.map(([tipo, n]) => `
+    <li class="tipo-linha">
+      <span class="tipo-nome" title="${esc(tipo)}">${esc(tipo)}</span>
+      <span class="tipo-barra"><span style="width:${(n / max) * 100}%"></span></span>
+      <span class="tipo-num">${n}</span>
+    </li>`).join('') + '</ul>';
+}
+
+function renderizarGraficos() {
+  graficoMeses();
+  graficoEstado();
+  graficoTipos();
+}
+
+function marcarCardAtivo() {
+  document.querySelectorAll('.stats-bar .stat-card').forEach((c) => {
+    c.classList.toggle('ativo', c.dataset.filtro === filtroStatus.value);
+  });
+}
+
+function renderizarLista() {
+  const lista = document.getElementById('lista-pedidos');
+
+  const termoBusca = filtroBusca.value.trim().toLowerCase();
+  const filtrados = todosPedidos.filter((p) => {
+    if (abaAtual === 'abertas' && p.fechado) return false;
+    if (abaAtual === 'fechadas' && !p.fechado) return false;
+    if (filtroStatus.value && p.status !== filtroStatus.value) return false;
+    if (filtroTipo.value && p.tipoEvento !== filtroTipo.value) return false;
+    if (termoBusca && !`${p.nome} ${p.email}`.toLowerCase().includes(termoBusca)) return false;
+    return true;
+  });
+
+  document.getElementById('lista-contagem').textContent =
+    `${filtrados.length} ${filtrados.length === 1 ? 'conversa' : 'conversas'}`;
+
+  if (filtrados.length === 0) {
+    lista.innerHTML = `<p class="sem-resultados">${abaAtual === 'fechadas' ? 'Ainda não há conversas fechadas.' : 'Nenhum pedido corresponde a este filtro.'}</p>`;
+    return;
+  }
+
+  lista.innerHTML = filtrados
+    .map((p) => `
+      <div class="pedido-card" style="margin-bottom: 10px;">
+        <a href="/admin/chat.html?id=${esc(p._id)}" class="pedido-card-link">
+          <span class="pedido-avatar" data-status="${esc(p.status)}" aria-hidden="true">${esc((p.nome || '?').trim().charAt(0).toUpperCase())}</span>
+          <span class="pedido-card-corpo">
+            <span class="pedido-card-nome">
+              ${esc(p.nome)}
+              <span class="status-pill" data-status="${esc(p.status)}">${esc(ROTULOS_STATUS[p.status] || p.status)}</span>
+            </span>
+            <span class="pedido-card-meta" style="display:block;">
+              <span class="pedido-card-tag">${esc(p.tipoEvento)}</span>
+              ${esc(p.email)} · pedido ${esc(haQuanto(p.createdAt))}
+              ${p.fechado ? ' · <span class="pedido-card-fechada">fechada</span>' : ''}
+            </span>
+          </span>
+        </a>
+        <div class="pedido-card-actions">
+          <select class="status-select" data-id="${esc(p._id)}" aria-label="Estado do pedido de ${esc(p.nome)}">
+            <option value="nao_respondido" ${p.status === 'nao_respondido' ? 'selected' : ''}>Não respondido</option>
+            <option value="em_andamento" ${p.status === 'em_andamento' ? 'selected' : ''}>Em andamento</option>
+            <option value="concluido" ${p.status === 'concluido' ? 'selected' : ''}>Concluído</option>
+          </select>
+          <button type="button" class="btn-toggle-fechar" data-id="${esc(p._id)}" data-fechado="${p.fechado}">
+            ${p.fechado ? 'Reabrir' : 'Fechar'}
+          </button>
+          <a href="/admin/chat.html?id=${esc(p._id)}" class="btn btn-primary" style="padding: 0.5em 1em; font-size: 0.82rem;">Abrir</a>
+        </div>
+      </div>
+    `)
+    .join('');
+
+  lista.querySelectorAll('.status-select').forEach((select) => {
+    select.addEventListener('change', async () => {
+      await fetch(`/api/quotes/${select.dataset.id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: select.value }),
+      });
+      carregarPedidos();
+    });
+  });
+
+  lista.querySelectorAll('.btn-toggle-fechar').forEach((botao) => {
+    botao.addEventListener('click', async () => {
+      const fechadoAtualmente = botao.dataset.fechado === 'true';
+      const acao = fechadoAtualmente ? 'reabrir' : 'fechar';
+      await fetch(`/api/quotes/${botao.dataset.id}/${acao}`, {
+        method: 'PATCH',
+      });
+      carregarPedidos();
+    });
+  });
+}
+
+[filtroStatus, filtroTipo, filtroBusca].forEach((el) => el.addEventListener('input', () => {
+  marcarCardAtivo();
+  renderizarLista();
+}));
+
+document.querySelectorAll('.stats-bar .stat-card').forEach((card) => {
+  card.addEventListener('click', () => {
+    filtroStatus.value = card.dataset.filtro;
+    marcarCardAtivo();
+    renderizarLista();
+    document.querySelector('.lista-titulo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+botoesAba.forEach((botao) => {
+  botao.addEventListener('click', () => {
+    abaAtual = botao.dataset.aba;
+    botoesAba.forEach((b) => b.classList.toggle('ativa', b === botao));
+    renderizarLista();
+  });
+});
+
+protegerPaginaAdmin().then((admin) => {
+  if (!admin) return;
+  if (admin.username) document.getElementById('admin-ola').textContent = `Olá, ${admin.username} — aqui estão os pedidos de clientes.`;
+  carregarPedidos();
+});
+</script>
+</body>
+</html>
