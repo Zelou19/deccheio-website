@@ -3,14 +3,58 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>De Cheio — Decoração e Organização de Eventos</title>
-<meta name="description" content="Cada evento tem uma impressão digital própria. Peça o seu orçamento e conte-nos a sua história.">
+<title>Decoração de Casamentos e Eventos na Guarda | De Cheio</title>
+<meta name="description" content="Decoração e organização de eventos na Guarda: casamentos, batizados, aniversários e eventos corporativos. Peça o seu orçamento, gratuito e sem compromisso.">
+<meta name="keywords" content="decoração de eventos, decoração de casamentos, decoração de batizados, decoração de aniversários, decoração de festas, eventos corporativos, organização de eventos, orçamento decoração, Guarda, DecoraçãoCheio, De Cheio">
+<link rel="canonical" href="__SITE__/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_PT">
 <meta property="og:site_name" content="DecoraçãoCheio">
-<meta property="og:title" content="De Cheio — Decoração e Organização de Eventos">
-<meta property="og:description" content="Cada evento tem uma impressão digital própria. Peça o seu orçamento e conte-nos a sua história.">
+<meta property="og:url" content="__SITE__/">
+<meta property="og:title" content="Decoração de Casamentos e Eventos na Guarda | De Cheio">
+<meta property="og:description" content="Decoração e organização de eventos na Guarda: casamentos, batizados, aniversários e eventos corporativos. Peça o seu orçamento, gratuito e sem compromisso.">
+<meta property="og:image" content="__SITE__/img/partilha.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="De Cheio — Cada festa tem uma impressão digital. Decoração e organização de eventos.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Decoração de Casamentos e Eventos na Guarda | De Cheio">
+<meta name="twitter:description" content="Decoração e organização de eventos na Guarda: casamentos, batizados, aniversários e eventos corporativos. Peça o seu orçamento, gratuito e sem compromisso.">
+<meta name="twitter:image" content="__SITE__/img/partilha.jpg">
 <meta name="theme-color" content="#FAF6EF">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "LocalBusiness",
+ "name": "DecoraçãoCheio",
+ "alternateName": "De Cheio",
+ "description": "Decoração e organização de eventos na Guarda: casamentos, batizados, aniversários e eventos corporativos. Peça o seu orçamento, gratuito e sem compromisso.",
+ "slogan": "Cada festa tem uma impressão digital.",
+ "url": "__SITE__/",
+ "image": "__SITE__/img/partilha.jpg",
+ "logo": "__SITE__/img/logo512.png",
+ "telephone": "+351936814781",
+ "email": "decoracao.fcheio@gmail.com",
+ "founder": {
+  "@type": "Person",
+  "name": "Filipa Couceiro"
+ },
+ "areaServed": {
+  "@type": "AdministrativeArea",
+  "name": "Guarda"
+ },
+ "sameAs": [
+  "https://www.instagram.com/de_coracaocheio"
+ ],
+ "knowsAbout": [
+  "decoração de casamentos",
+  "decoração de batizados",
+  "decoração de aniversários",
+  "eventos corporativos",
+  "organização de eventos"
+ ]
+}
+</script>
 <style>
 /* ---------- Tipos de letra (alojados no próprio site — não se pede nada à Google) ---------- */
 @font-face {
@@ -432,6 +476,73 @@ textarea { resize: vertical; }
 .form-feedback.sucesso { color: #2E6B4F; }
 .form-feedback.erro { color: var(--wine); }
 
+/* ---------- Formulário em 3 passos ---------- */
+.quote-form { scroll-margin-top: 80px; }
+
+.form-passos {
+  list-style: none;
+  display: flex;
+  gap: 8px;
+  margin: 0 0 26px;
+  padding: 0;
+}
+
+.form-passos li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 2px solid rgba(50,45,40,0.15);
+  font-size: 0.78rem;
+  color: var(--taupe);
+}
+
+.fp-num {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: rgba(50,45,40,0.1);
+  color: var(--ink);
+}
+
+.form-passos li.ativo { color: var(--ink); font-weight: 600; border-top-color: var(--gold); }
+.form-passos li.ativo .fp-num { background: var(--gold); }
+.form-passos li.feito { border-top-color: var(--gold); }
+.form-passos li.feito .fp-num { background: var(--wine); color: var(--bg); }
+
+.form-passo[hidden] { display: none; }
+.form-passo:focus { outline: none; }
+
+.form-nav { display: flex; gap: 12px; margin-top: 8px; }
+.form-nav .btn { flex: 1; }
+.form-nav .btn-submit { margin-top: 0; }
+.form-nav [hidden] { display: none !important; }
+
+.btn-voltar {
+  background: none;
+  border: 1px solid rgba(50,45,40,0.25);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.9em 1.4em;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.btn-voltar:hover { background: var(--bg-alt); }
+
+@media (max-width: 600px) {
+  .form-passos li:not(.ativo) .fp-rotulo { display: none; }
+  .form-passos li:not(.ativo) { flex: 0 0 auto; min-width: 46px; }
+}
+
 /* ---------- Footer ---------- */
 .site-footer {
   padding: 40px 0;
@@ -660,6 +771,41 @@ textarea { resize: vertical; }
   font-style: italic;
 }
 
+.eventos-grid .foto-item { cursor: zoom-in; }
+.eventos-grid .foto-item:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* ---------- Foto ampliada (lightbox) ---------- */
+.lightbox {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(24, 20, 17, 0.92);
+  padding: 56px 64px;
+  box-sizing: border-box;
+}
+.lightbox[hidden] { display: none; }
+.lightbox-figura { margin: 0; max-width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.lightbox-figura img { max-width: 100%; max-height: calc(100vh - 150px); object-fit: contain; border-radius: 4px; user-select: none; -webkit-user-drag: none; }
+.lightbox-legenda { color: #f1e9dc; font-size: 0.95rem; text-align: center; max-width: 70ch; min-height: 1.4em; }
+.lightbox-contagem { color: rgba(241,233,220,0.6); font-size: 0.8rem; }
+.lightbox-btn {
+  position: absolute; display: flex; align-items: center; justify-content: center;
+  width: 46px; height: 46px; border-radius: 50%; border: none; cursor: pointer;
+  background: rgba(255,255,255,0.14); color: #fff; font-size: 0;
+}
+.lightbox-btn:hover { background: rgba(255,255,255,0.26); }
+.lightbox-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.lightbox-btn svg { width: 22px; height: 22px; }
+.lightbox-fechar { top: 14px; right: 14px; }
+.lightbox-ant { left: 12px; top: 50%; transform: translateY(-50%); }
+.lightbox-seg { right: 12px; top: 50%; transform: translateY(-50%); }
+.lightbox-btn[hidden] { display: none; }
+@media (max-width: 600px) {
+  .lightbox { padding: 60px 10px 40px; }
+  .lightbox-ant, .lightbox-seg { top: auto; bottom: 10px; transform: none; }
+  .lightbox-ant { left: 14px; } .lightbox-seg { right: 14px; }
+  .lightbox-figura img { max-height: calc(100vh - 190px); }
+}
+
 @media (max-width: 900px) {
   .eventos-grid { grid-template-columns: repeat(2, 1fr); }
 }
@@ -673,11 +819,61 @@ textarea { resize: vertical; }
 .reviews { padding: 90px 0; background: var(--bg); }
 
 .reviews-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  display: flex;
+  align-items: flex-start;
   gap: 22px;
   margin-top: 40px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
+.reviews-grid::-webkit-scrollbar { display: none; }
+
+/* 3 avaliações visíveis no PC, 1 no telemóvel */
+.review-card { flex: 0 0 calc((100% - 44px) / 3); scroll-snap-align: start; box-sizing: border-box; }
+@media (max-width: 900px) {
+  .review-card { flex-basis: 100%; }
+}
+
+.reviews-setas {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 26px;
+}
+.reviews-setas[hidden] { display: none; }
+.review-seta {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: transparent;
+  color: var(--gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.review-seta:hover:not(:disabled) { background: var(--gold); color: var(--ink); }
+.review-seta:disabled { opacity: 0.3; cursor: default; }
+
+.review-mais {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  margin: -4px 0 0 -4px;
+  color: var(--gold);
+  cursor: pointer;
+  display: inline-flex;
+}
+.review-mais svg { transition: transform 0.2s ease; }
+.review-mais[aria-expanded="true"] svg { transform: rotate(180deg); }
+.review-texto .rt-completo { display: none; }
+.review-card.aberta .rt-curto { display: none; }
+.review-card.aberta .rt-completo { display: inline; }
 
 .review-card {
   background: var(--bg-alt);
@@ -724,6 +920,82 @@ textarea { resize: vertical; }
   main.wrap { padding-left: 22px; padding-right: 22px; }
   .pedido-card-actions { flex-wrap: wrap; }
 }
+/* ---------- Parceiros (carrossel contínuo de logótipos) ---------- */
+.parceiros { padding: 80px 0; background: var(--bg-alt); overflow: hidden; }
+.parceiros[hidden] { display: none; }
+.parceiros-faixa {
+  margin-top: 40px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.parceiros-pista {
+  display: flex;
+  width: max-content;
+  animation: parceiros-passar var(--parceiros-duracao, 40s) linear infinite;
+}
+.parceiros-faixa:hover .parceiros-pista,
+.parceiros-faixa:focus-within .parceiros-pista { animation-play-state: paused; }
+.parceiros-grupo { display: flex; flex: none; }
+.parceiro-item {
+  flex: none;
+  width: 200px;
+  height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 20px;
+  box-sizing: border-box;
+  color: var(--ink);
+  text-decoration: none;
+}
+.parceiro-item img {
+  max-width: 100%;
+  max-height: 56px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.85;
+  transition: opacity 0.2s;
+}
+.parceiro-nome {
+  max-width: 100%;
+  font-size: 0.82rem;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--taupe);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+a.parceiro-item:hover img, a.parceiro-item:focus-visible img { opacity: 1; }
+@keyframes parceiros-passar {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+/* Sem animações (preferência do sistema): mostra os logótipos parados, em grelha */
+@media (prefers-reduced-motion: reduce) {
+  .parceiros-faixa { -webkit-mask-image: none; mask-image: none; }
+  .parceiros-pista { animation: none; width: auto; justify-content: center; }
+  .parceiros-grupo { flex-wrap: wrap; justify-content: center; }
+  .parceiros-grupo[aria-hidden="true"] { display: none; }
+}
+/* ---------- Perguntas frequentes ---------- */
+.faq { padding: 90px 0; background: var(--bg); border-top: 1px solid rgba(50,45,40,0.08); }
+.faq-lista { max-width: 780px; margin-top: 34px; }
+.faq-item { border-bottom: 1px solid rgba(50,45,40,0.14); }
+.faq-item summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 2px; font-family: var(--font-display); font-size: 1.08rem; line-height: 1.35; color: var(--ink); }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: '+'; flex-shrink: 0; font-family: var(--font-body); font-size: 1.5rem; font-weight: 300; line-height: 1; color: var(--gold); transition: transform 0.2s; }
+.faq-item[open] summary::after { transform: rotate(45deg); }
+.faq-item summary:hover { color: var(--wine); }
+.faq-item summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+.faq-item p { margin: 0 0 20px; padding: 0 2px; max-width: 680px; line-height: 1.65; color: var(--ink); font-size: 0.97rem; }
+.faq-final { margin: 28px 0 0; color: var(--taupe); font-size: 0.95rem; }
+.faq-final a { color: var(--wine); }
 </style>
 </head>
 <body>
@@ -773,15 +1045,15 @@ textarea { resize: vertical; }
         </article>
         <article class="servico-card">
           <h3>Aniversários</h3>
-          <p>De festas infantis a celebrações redondas, com temas pensados à medida de quem os vive.</p>
+          <p>Decoração personalizada de festas para todas as faixas etárias.</p>
         </article>
         <article class="servico-card">
           <h3>Batizados</h3>
-          <p>Ambientes suaves e acolhedores para um dia em família, com atenção a cada laço e cada flor.</p>
+          <p>Decoração de ambientes suaves e harmoniosos para a celebração de um dia especial.</p>
         </article>
         <article class="servico-card">
           <h3>Eventos corporativos</h3>
-          <p>Lançamentos, jantares de equipa e conferências com uma imagem cuidada do início ao fim.</p>
+          <p>Transformamos espaços para celebrar e elevar a imagem da sua marca.</p>
         </article>
       </div>
     </div>
@@ -802,7 +1074,26 @@ textarea { resize: vertical; }
     <div class="wrap">
       <p class="eyebrow">Testemunhos</p>
       <h2>O que dizem os nossos clientes</h2>
-      <div id="reviews-grid" class="reviews-grid"></div>
+      <div class="reviews-carrossel">
+        <div id="reviews-grid" class="reviews-grid"></div>
+        <div id="reviews-setas" class="reviews-setas" hidden>
+          <button type="button" class="review-seta" id="reviews-anterior" aria-label="Avaliações anteriores">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+          <button type="button" class="review-seta" id="reviews-seguinte" aria-label="Avaliações seguintes">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARCEIROS -->
+  <section id="parceiros" class="parceiros" hidden>
+    <div class="wrap">
+      <p class="eyebrow">Parceiros</p>
+      <h2>Espaços e profissionais com quem já trabalhámos</h2>
+      <div class="parceiros-faixa"><div id="parceiros-pista" class="parceiros-pista"></div></div>
     </div>
   </section>
 
@@ -814,22 +1105,23 @@ textarea { resize: vertical; }
       <ol class="passos">
         <li>
           <span class="passo-num">01</span>
-          <h3>Pedido de orçamento</h3>
+          <h3>Pedido de orçamento / Envio de proposta</h3>
           <p>Preencha o formulário abaixo com o essencial sobre o seu evento.</p>
         </li>
         <li>
           <span class="passo-num">02</span>
-          <h3>Conversa direta</h3>
-          <p>Respondemos e afinamos os detalhes consigo, por chat, até tudo estar bem desenhado.</p>
+          <h3>Reunião / Adjudicação</h3>
+          <p>Definimos e alinhamos em conjunto todos os detalhes do seu evento.</p>
         </li>
         <li>
           <span class="passo-num">03</span>
-          <h3>O evento acontece</h3>
-          <p>Tratamos da decoração para que só precise de aparecer e aproveitar.</p>
+          <h3>Organização / Preparação</h3>
+          <p>Estruturamos todo o processo para a sua máxima tranquilidade.</p>
         </li>
       </ol>
     </div>
   </section>
+
 
   <!-- FORMULÁRIO DE ORÇAMENTO -->
   <section id="orcamento" class="orcamento">
@@ -848,71 +1140,142 @@ textarea { resize: vertical; }
       </div>
 
       <form id="quote-form" class="quote-form" novalidate hidden>
-        <div class="form-row">
-          <label for="nome">Nome do cliente</label>
-          <input type="text" id="nome" name="nome" required>
-        </div>
+        <ol class="form-passos" id="form-passos" aria-label="Passos do pedido">
+          <li class="ativo" aria-current="step"><span class="fp-num">1</span><span class="fp-rotulo">Os seus dados</span></li>
+          <li><span class="fp-num">2</span><span class="fp-rotulo">O evento</span></li>
+          <li><span class="fp-num">3</span><span class="fp-rotulo">A sua ideia</span></li>
+        </ol>
 
-        <div class="form-row">
-          <label for="nomeFestejado">Nome do aniversariante, noivos, empresa, etc. <span class="opcional">(se aplicável)</span></label>
-          <input type="text" id="nomeFestejado" name="nomeFestejado">
-        </div>
+        <!-- Passo 1: quem pede -->
+        <div class="form-passo" data-passo="1" tabindex="-1">
+          <div class="form-row">
+            <label for="nome">Nome do cliente</label>
+            <input type="text" id="nome" name="nome" required>
+          </div>
 
-        <div class="form-row form-row-split">
-          <div>
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" required>
-          </div>
-          <div>
-            <label for="telefone">Telefone <span class="opcional">(opcional)</span></label>
-            <input type="tel" id="telefone" name="telefone">
-          </div>
-        </div>
-
-        <div class="form-row form-row-split">
-          <div>
-            <label for="tipoEvento">Tipo de evento</label>
-            <select id="tipoEvento" name="tipoEvento" required>
-              <option value="" disabled selected>Escolha uma opção</option>
-              <option value="Casamento">Casamento</option>
-              <option value="Aniversário">Aniversário</option>
-              <option value="Batizado">Batizado</option>
-              <option value="Evento corporativo">Evento corporativo</option>
-              <option value="Baby shower">Baby shower</option>
-              <option value="Outro">Outro</option>
-            </select>
-          </div>
-          <div>
-            <label for="dataEvento">Data prevista <span class="opcional">(opcional)</span></label>
-            <input type="date" id="dataEvento" name="dataEvento">
+          <div class="form-row form-row-split">
+            <div>
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" required>
+            </div>
+            <div>
+              <label for="telefone">Telefone <span class="opcional">(opcional)</span></label>
+              <input type="tel" id="telefone" name="telefone">
+            </div>
           </div>
         </div>
 
-        <div class="form-row">
-          <label for="numeroConvidados">Nº de convidados <span class="opcional">(opcional)</span></label>
-          <input type="number" id="numeroConvidados" name="numeroConvidados" min="1">
+        <!-- Passo 2: o evento -->
+        <div class="form-passo" data-passo="2" tabindex="-1" hidden>
+          <div class="form-row form-row-split">
+            <div>
+              <label for="tipoEvento">Tipo de evento</label>
+              <select id="tipoEvento" name="tipoEvento" required>
+                <option value="" disabled selected>Escolha uma opção</option>
+                <option value="Casamento">Casamento</option>
+                <option value="Aniversário">Aniversário</option>
+                <option value="Batizado">Batizado</option>
+                <option value="Evento corporativo">Evento corporativo</option>
+                <option value="Baby shower">Baby shower</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+            <div>
+              <label for="dataEvento">Data prevista <span class="opcional">(opcional)</span></label>
+              <input type="date" id="dataEvento" name="dataEvento">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="nomeFestejado">Nome do aniversariante, noivos, empresa, etc. <span class="opcional">(se aplicável)</span></label>
+            <input type="text" id="nomeFestejado" name="nomeFestejado">
+          </div>
+
+          <div class="form-row form-row-split">
+            <div>
+              <label for="numeroConvidados">Nº de convidados <span class="opcional">(opcional)</span></label>
+              <input type="number" id="numeroConvidados" name="numeroConvidados" min="1">
+            </div>
+            <div>
+              <label for="localEvento">Local do evento <span class="opcional">(opcional)</span></label>
+              <input type="text" id="localEvento" name="localEvento" placeholder="ex: Quinta da Boavista, Porto">
+            </div>
+          </div>
         </div>
 
-        <div class="form-row">
-          <label for="localEvento">Local do evento <span class="opcional">(opcional)</span></label>
-          <input type="text" id="localEvento" name="localEvento" placeholder="ex: Quinta da Boavista, Porto">
+        <!-- Passo 3: a ideia -->
+        <div class="form-passo" data-passo="3" tabindex="-1" hidden>
+          <div class="form-row">
+            <label for="imagens">Imagens de inspiração <span class="opcional">(opcional, até 5)</span></label>
+            <input type="file" id="imagens" accept="image/*" multiple>
+            <div id="imagens-preview" class="imagens-preview"></div>
+          </div>
+
+          <div class="form-row">
+            <label for="mensagem">A sua ideia</label>
+            <textarea id="mensagem" name="mensagem" rows="4" placeholder="Conte-nos o que imagina para o seu evento..." required></textarea>
+          </div>
+
+          <p class="aviso-legal">Ao enviar o pedido, aceita os <a href="/legal.html#termos">Termos e Condições</a> e a <a href="/legal.html#privacidade">Política de Privacidade</a>.</p>
         </div>
 
-        <div class="form-row">
-          <label for="imagens">Imagens de inspiração <span class="opcional">(opcional, até 5)</span></label>
-          <input type="file" id="imagens" accept="image/*" multiple>
-          <div id="imagens-preview" class="imagens-preview"></div>
+        <div class="form-nav">
+          <button type="button" class="btn-voltar" id="btn-passo-voltar" hidden>Voltar</button>
+          <button type="button" class="btn btn-primary" id="btn-passo-seguinte">Seguinte</button>
+          <button type="submit" class="btn btn-primary btn-submit" hidden>Enviar pedido</button>
         </div>
-
-        <div class="form-row">
-          <label for="mensagem">A sua ideia</label>
-          <textarea id="mensagem" name="mensagem" rows="4" placeholder="Conte-nos o que imagina para o seu evento..." required></textarea>
-        </div>
-
-        <p class="aviso-legal">Ao enviar o pedido, aceita os <a href="/legal.html#termos">Termos e Condições</a> e a <a href="/legal.html#privacidade">Política de Privacidade</a>.</p>
-        <button type="submit" class="btn btn-primary btn-submit">Enviar pedido</button>
         <p id="form-feedback" class="form-feedback" role="status" aria-live="polite"></p>
       </form>
+    </div>
+  </section>
+
+  <section id="faq" class="faq">
+    <div class="wrap">
+      <p class="eyebrow">Perguntas frequentes</p>
+      <h2>Tem dúvidas? Talvez já tenhamos a resposta</h2>
+      <div class="faq-lista">
+        <details class="faq-item">
+          <summary>Com quanto tempo de antecedência devo contactar-vos?</summary>
+          <p>Quanto mais cedo, melhor: a data só fica reservada quando aprova a proposta e paga o sinal, por ordem de chegada. Contacte-nos assim que tiver a data e o espaço definidos. Se o evento já estiver próximo, peça o orçamento na mesma — dizemos-lhe com franqueza se ainda temos disponibilidade.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Fazem eventos fora da zona da Guarda?</summary>
+          <p>Sim. As deslocações da equipa estão incluídas no valor base de cada orçamento. Indique o local do evento no pedido de orçamento.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Posso escolher as cores e o estilo?</summary>
+          <p>Sim. Cada evento é pensado à sua medida: definimos consigo o tema, as palavras-chave e a paleta de cores, a partir das suas ideias e das imagens de inspiração que nos enviar. Pode juntar imagens no pedido de orçamento ou na conversa connosco.</p>
+        </details>
+        <details class="faq-item">
+          <summary>O pedido de orçamento tem algum custo?</summary>
+          <p>Não. O pedido é gratuito e sem compromisso.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Posso escolher só alguns elementos da proposta?</summary>
+          <p>Pode. O orçamento é discriminado para que escolha os elementos que mais lhe convêm. Se escolher apenas alguns, o valor base de recursos humanos e deslocações mantém-se.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Como se reserva a data?</summary>
+          <p>Depois de aprovar a proposta, a data fica reservada com o pagamento de um sinal de 300 €. O restante é pago na semana anterior ao evento, em numerário ou por transferência bancária.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Quanto tempo tenho para responder à proposta?</summary>
+          <p>A proposta é válida durante 5 dias após o envio. Depois disso fica sem efeito e a data volta a ficar disponível na agenda.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Posso pedir alterações à proposta?</summary>
+          <p>Claro. A proposta é um documento vivo: ajustamos, acrescentamos ou alteramos o que for preciso para que se sinta 100% seguro.</p>
+        </details>
+        <details class="faq-item">
+          <summary>A equipa fica no evento até ao fim?</summary>
+          <p>A equipa permanece no local parcialmente: nas montagens, até ao final da cerimónia e na altura do corte do bolo. Se quiser acompanhamento total, peça-nos um orçamento.</p>
+        </details>
+        <details class="faq-item">
+          <summary>O material de decoração fica connosco?</summary>
+          <p>Não. Todo o material é fornecido em regime de aluguer e é recolhido pela nossa equipa no final do evento.</p>
+        </details>
+      </div>
+      <p class="faq-final">Não encontrou o que procura? <a href="#orcamento">Escreva-nos no pedido de orçamento</a> e respondemos-lhe.</p>
     </div>
   </section>
 
@@ -1058,8 +1421,70 @@ previewImagens.addEventListener('click', (event) => {
   }
 })();
 
+// ---------- Formulário em 3 passos ----------
+// Os campos são os mesmos de sempre, só estão repartidos por 3 ecrãs (dados -> evento -> ideia).
+// "Seguinte" só avança se os campos do passo atual estiverem válidos; "Enviar pedido" só aparece no último.
+const passosEls = Array.from(form.querySelectorAll('.form-passo'));
+const indicadoresPassos = Array.from(form.querySelectorAll('#form-passos li'));
+const btnPassoVoltar = document.getElementById('btn-passo-voltar');
+const btnPassoSeguinte = document.getElementById('btn-passo-seguinte');
+const btnEnviarPedido = form.querySelector('.btn-submit');
+const TOTAL_PASSOS = passosEls.length;
+const TIPOS_DE_TEXTO = ['text', 'email', 'tel', 'textarea'];
+let passoAtual = 1;
+
+function irParaPasso(n) {
+  passoAtual = n;
+  passosEls.forEach((el, i) => { el.hidden = i + 1 !== n; });
+  indicadoresPassos.forEach((li, i) => {
+    li.classList.toggle('ativo', i + 1 === n);
+    li.classList.toggle('feito', i + 1 < n);
+    if (i + 1 === n) li.setAttribute('aria-current', 'step');
+    else li.removeAttribute('aria-current');
+  });
+  btnPassoVoltar.hidden = n === 1;
+  btnPassoSeguinte.hidden = n === TOTAL_PASSOS;
+  btnEnviarPedido.hidden = n !== TOTAL_PASSOS;
+  feedback.textContent = '';
+  feedback.className = 'form-feedback';
+  // Se o topo do formulário já saiu do ecrã (telemóvel), volta a mostrá-lo
+  if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ block: 'start' });
+  passosEls[n - 1].focus({ preventScroll: true });
+}
+
+// Valida só os campos do passo visível; mostra a mensagem do navegador no primeiro que falhar
+function validarPasso(n) {
+  const campos = passosEls[n - 1].querySelectorAll('input:not([type="file"]), select, textarea');
+  for (const campo of campos) {
+    if (TIPOS_DE_TEXTO.includes(campo.type)) campo.value = campo.value.trim();
+    if (!campo.checkValidity()) {
+      campo.reportValidity();
+      campo.focus();
+      return false;
+    }
+  }
+  return true;
+}
+
+btnPassoSeguinte.addEventListener('click', () => {
+  if (validarPasso(passoAtual)) irParaPasso(passoAtual + 1);
+});
+btnPassoVoltar.addEventListener('click', () => irParaPasso(passoAtual - 1));
+
+// Enter num campo dos primeiros passos avança em vez de tentar enviar o pedido
+form.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || event.target.tagName !== 'INPUT' || passoAtual >= TOTAL_PASSOS) return;
+  event.preventDefault();
+  if (validarPasso(passoAtual)) irParaPasso(passoAtual + 1);
+});
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (passoAtual < TOTAL_PASSOS) {
+    if (validarPasso(passoAtual)) irParaPasso(passoAtual + 1);
+    return;
+  }
+  if (!validarPasso(passoAtual)) return;
   feedback.textContent = '';
   feedback.className = 'form-feedback';
 
@@ -1161,12 +1586,113 @@ function renderizarGrid() {
     return;
   }
 
-  elGrid.innerHTML = categoria.fotos.map((foto) => `
-    <div class="foto-item">
+  elGrid.innerHTML = categoria.fotos.map((foto, i) => `
+    <div class="foto-item" data-i="${i}" role="button" tabindex="0" aria-label="Ampliar foto ${i + 1} de ${categoria.fotos.length}">
       <img src="${foto.dataUrl}" alt="${escaparHtml(foto.legenda) || escaparHtml(categoria.nome)}" loading="lazy">
     </div>
   `).join('');
 }
+
+// ---------- Foto ampliada ----------
+// Clicar (ou Enter) numa foto abre-a em grande. Setas do teclado / botões / deslizar no telemóvel
+// passam à seguinte; Esc, o X ou clicar fora fecham. Ao fechar, o foco volta à foto de onde se abriu.
+const lightbox = document.createElement('div');
+lightbox.className = 'lightbox';
+lightbox.hidden = true;
+lightbox.setAttribute('role', 'dialog');
+lightbox.setAttribute('aria-modal', 'true');
+lightbox.setAttribute('aria-label', 'Foto ampliada');
+lightbox.innerHTML = `
+  <button type="button" class="lightbox-btn lightbox-fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button type="button" class="lightbox-btn lightbox-ant" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button type="button" class="lightbox-btn lightbox-seg" aria-label="Foto seguinte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <figure class="lightbox-figura">
+    <img alt="">
+    <figcaption class="lightbox-legenda"></figcaption>
+    <span class="lightbox-contagem" aria-live="polite"></span>
+  </figure>`;
+document.body.appendChild(lightbox);
+
+const lbImg = lightbox.querySelector('img');
+const lbLegenda = lightbox.querySelector('.lightbox-legenda');
+const lbContagem = lightbox.querySelector('.lightbox-contagem');
+const lbAnt = lightbox.querySelector('.lightbox-ant');
+const lbSeg = lightbox.querySelector('.lightbox-seg');
+let lbIndice = 0;
+let lbOrigem = null;
+
+function lbFotos() {
+  const cat = categorias.find((c) => c._id === categoriaAtiva);
+  return cat ? cat.fotos : [];
+}
+
+function lbMostrar(i) {
+  const fotos = lbFotos();
+  if (!fotos.length) return;
+  lbIndice = (i + fotos.length) % fotos.length;
+  const foto = fotos[lbIndice];
+  const cat = categorias.find((c) => c._id === categoriaAtiva);
+  lbImg.src = foto.dataUrl;
+  lbImg.alt = foto.legenda || (cat ? cat.nome : '');
+  lbLegenda.textContent = foto.legenda || '';
+  lbContagem.textContent = `${lbIndice + 1} / ${fotos.length}`;
+  lbAnt.hidden = lbSeg.hidden = fotos.length < 2;
+}
+
+function lbAbrir(i, origem) {
+  lbOrigem = origem || null;
+  lbMostrar(i);
+  lightbox.hidden = false;
+  document.body.style.overflow = 'hidden';
+  lightbox.querySelector('.lightbox-fechar').focus();
+}
+
+function lbFechar() {
+  lightbox.hidden = true;
+  lbImg.removeAttribute('src');
+  document.body.style.overflow = '';
+  if (lbOrigem && document.contains(lbOrigem)) lbOrigem.focus();
+  lbOrigem = null;
+}
+
+elGrid.addEventListener('click', (event) => {
+  const item = event.target.closest('.foto-item');
+  if (item) lbAbrir(Number(item.dataset.i), item);
+});
+elGrid.addEventListener('keydown', (event) => {
+  const item = event.target.closest('.foto-item');
+  if (item && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); lbAbrir(Number(item.dataset.i), item); }
+});
+
+lightbox.addEventListener('click', (event) => {
+  if (event.target.closest('.lightbox-fechar') || event.target === lightbox) lbFechar();
+  else if (event.target.closest('.lightbox-ant')) lbMostrar(lbIndice - 1);
+  else if (event.target.closest('.lightbox-seg')) lbMostrar(lbIndice + 1);
+});
+
+document.addEventListener('keydown', (event) => {
+  if (lightbox.hidden) return;
+  if (event.key === 'Escape') lbFechar();
+  else if (event.key === 'ArrowLeft') lbMostrar(lbIndice - 1);
+  else if (event.key === 'ArrowRight') lbMostrar(lbIndice + 1);
+  else if (event.key === 'Tab') {
+    // mantém o foco dentro da foto ampliada
+    const botoes = [...lightbox.querySelectorAll('.lightbox-btn:not([hidden])')];
+    const atual = botoes.indexOf(document.activeElement);
+    event.preventDefault();
+    botoes[(atual + (event.shiftKey ? -1 : 1) + botoes.length) % botoes.length].focus();
+  }
+});
+
+// Deslizar com o dedo para mudar de foto
+let lbToqueX = null;
+lightbox.addEventListener('touchstart', (e) => { lbToqueX = e.touches[0].clientX; }, { passive: true });
+lightbox.addEventListener('touchend', (e) => {
+  if (lbToqueX === null) return;
+  const dx = e.changedTouches[0].clientX - lbToqueX;
+  lbToqueX = null;
+  if (Math.abs(dx) > 50) lbMostrar(lbIndice + (dx < 0 ? 1 : -1));
+}, { passive: true });
 
 elAbas.addEventListener('click', (event) => {
   const id = event.target.dataset.id;
@@ -1199,6 +1725,7 @@ carregarEventos();
 </script>
 <script>
 const elReviewsGrid = document.getElementById('reviews-grid');
+const LIMITE_REVIEW = 100; // nº de letras mostradas antes de "…"
 
 function escaparHtml(texto) {
   const div = document.createElement('div');
@@ -1225,22 +1752,213 @@ async function carregarReviews() {
       return;
     }
 
-    elReviewsGrid.innerHTML = reviews.map((review) => `
+    elReviewsGrid.innerHTML = reviews.map((review) => {
+      const completo = (review.texto || '').trim();
+      const longo = completo.length > LIMITE_REVIEW;
+      const curto = longo ? completo.slice(0, LIMITE_REVIEW).trimEnd() + '…' : completo;
+      const textoHtml = longo
+        ? `<span class="rt-curto">${escaparHtml(curto)}</span><span class="rt-completo">${escaparHtml(completo)}</span>`
+        : escaparHtml(completo);
+      const botaoMais = longo
+        ? `<button type="button" class="review-mais" aria-expanded="false" aria-label="Ler avaliação completa"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`
+        : '';
+      return `
       <article class="review-card">
         <div class="review-estrelas">${renderizarEstrelas(review.classificacao)}</div>
-        <p class="review-texto">${escaparHtml(review.texto)}</p>
+        <p class="review-texto">${textoHtml}</p>
+        ${botaoMais}
         <div>
           <div class="review-autor">${escaparHtml(review.nomeCliente)}</div>
           ${review.tipoEvento ? `<div class="review-tipo-evento">${escaparHtml(review.tipoEvento)}</div>` : ''}
         </div>
       </article>
-    `).join('');
+    `;
+    }).join('');
+    atualizarSetasReviews();
   } catch (erro) {
     // secção fica simplesmente vazia se algo correr mal
   }
 }
 
+// ----- Carrossel: setas, abrir/fechar texto completo -----
+const elReviewsSetas = document.getElementById('reviews-setas');
+const btnReviewAnterior = document.getElementById('reviews-anterior');
+const btnReviewSeguinte = document.getElementById('reviews-seguinte');
+
+function atualizarSetasReviews() {
+  const sobra = elReviewsGrid.scrollWidth - elReviewsGrid.clientWidth;
+  elReviewsSetas.hidden = sobra <= 2;
+  btnReviewAnterior.disabled = elReviewsGrid.scrollLeft <= 2;
+  btnReviewSeguinte.disabled = elReviewsGrid.scrollLeft >= sobra - 2;
+}
+
+function moverReviews(direcao) {
+  const card = elReviewsGrid.querySelector('.review-card');
+  if (!card) return;
+  const passo = card.offsetWidth + 22;
+  const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  elReviewsGrid.scrollBy({ left: direcao * passo, behavior: reduzir ? 'auto' : 'smooth' });
+}
+
+btnReviewAnterior.addEventListener('click', () => moverReviews(-1));
+btnReviewSeguinte.addEventListener('click', () => moverReviews(1));
+elReviewsGrid.addEventListener('scroll', atualizarSetasReviews, { passive: true });
+window.addEventListener('resize', atualizarSetasReviews);
+
+elReviewsGrid.addEventListener('click', (event) => {
+  const botao = event.target.closest('.review-mais');
+  if (!botao) return;
+  const card = botao.closest('.review-card');
+  const aberta = card.classList.toggle('aberta');
+  botao.setAttribute('aria-expanded', aberta ? 'true' : 'false');
+  botao.setAttribute('aria-label', aberta ? 'Fechar avaliação' : 'Ler avaliação completa');
+});
+
 carregarReviews();
+</script>
+<script>
+// ---------- Parceiros ----------
+// Os logótipos vêm do painel de admin (Parceiros). Passam da direita para a esquerda, sem parar;
+// o rato por cima pausa. Sem parceiros, a secção fica escondida.
+(function () {
+  const secao = document.getElementById('parceiros');
+  const pista = document.getElementById('parceiros-pista');
+  if (!secao || !pista) return;
+
+  const LARGURA_ITEM = 200;   // px — igual a .parceiro-item
+  const MIN_POR_GRUPO = 12;   // o grupo tem de ser mais largo que qualquer ecrã, para não haver buracos
+  const VELOCIDADE = 45;      // px por segundo
+
+  function criarItem(p, copia) {
+    const el = document.createElement(p.link ? 'a' : 'div');
+    el.className = 'parceiro-item';
+    if (p.link) {
+      el.href = p.link; el.target = '_blank'; el.rel = 'noopener noreferrer';
+      el.setAttribute('aria-label', p.nome);
+      if (copia) el.tabIndex = -1;
+    }
+    const img = document.createElement('img');
+    img.src = p.logo; img.alt = ''; img.loading = 'lazy'; img.draggable = false;
+    el.appendChild(img);
+    const nome = document.createElement('span');
+    nome.className = 'parceiro-nome'; nome.textContent = p.nome;
+    el.appendChild(nome);
+    return el;
+  }
+
+  fetch('/api/parceiros')
+    .then((r) => (r.ok ? r.json() : []))
+    .then((parceiros) => {
+      parceiros = (parceiros || []).filter((p) => p && p.logo && /^data:image\//.test(p.logo));
+      if (!parceiros.length) return;
+
+      const voltas = Math.max(1, Math.ceil(MIN_POR_GRUPO / parceiros.length));
+      const total = voltas * parceiros.length;
+
+      // Dois grupos iguais: quando o primeiro sai todo do ecrã, a animação recomeça sem se notar o salto.
+      [false, true].forEach((copia) => {
+        const grupo = document.createElement('div');
+        grupo.className = 'parceiros-grupo';
+        if (copia) grupo.setAttribute('aria-hidden', 'true');
+        for (let v = 0; v < voltas; v++) {
+          parceiros.forEach((p) => grupo.appendChild(criarItem(p, copia || v > 0)));
+        }
+        pista.appendChild(grupo);
+      });
+
+      pista.style.setProperty('--parceiros-duracao', Math.round((total * LARGURA_ITEM) / VELOCIDADE) + 's');
+      secao.hidden = false;
+    })
+    .catch(() => {});
+})();
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Com quanto tempo de antecedência devo contactar-vos?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Quanto mais cedo, melhor: a data só fica reservada quando aprova a proposta e paga o sinal, por ordem de chegada. Contacte-nos assim que tiver a data e o espaço definidos. Se o evento já estiver próximo, peça o orçamento na mesma — dizemos-lhe com franqueza se ainda temos disponibilidade."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Fazem eventos fora da zona da Guarda?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Sim. As deslocações da equipa estão incluídas no valor base de cada orçamento. Indique o local do evento no pedido de orçamento."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Posso escolher as cores e o estilo?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Sim. Cada evento é pensado à sua medida: definimos consigo o tema, as palavras-chave e a paleta de cores, a partir das suas ideias e das imagens de inspiração que nos enviar. Pode juntar imagens no pedido de orçamento ou na conversa connosco."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "O pedido de orçamento tem algum custo?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Não. O pedido é gratuito e sem compromisso."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Posso escolher só alguns elementos da proposta?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Pode. O orçamento é discriminado para que escolha os elementos que mais lhe convêm. Se escolher apenas alguns, o valor base de recursos humanos e deslocações mantém-se."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Como se reserva a data?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Depois de aprovar a proposta, a data fica reservada com o pagamento de um sinal de 300 €. O restante é pago na semana anterior ao evento, em numerário ou por transferência bancária."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Quanto tempo tenho para responder à proposta?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "A proposta é válida durante 5 dias após o envio. Depois disso fica sem efeito e a data volta a ficar disponível na agenda."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Posso pedir alterações à proposta?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Claro. A proposta é um documento vivo: ajustamos, acrescentamos ou alteramos o que for preciso para que se sinta 100% seguro."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "A equipa fica no evento até ao fim?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "A equipa permanece no local parcialmente: nas montagens, até ao final da cerimónia e na altura do corte do bolo. Se quiser acompanhamento total, peça-nos um orçamento."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "O material de decoração fica connosco?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Não. Todo o material é fornecido em regime de aluguer e é recolhido pela nossa equipa no final do evento."
+   }
+  }
+ ]
+}
 </script>
 </body>
 </html>
