@@ -826,6 +826,7 @@ textarea { resize: vertical; }
       <h1>Parceiros</h1>
       <nav id="admin-nav" data-ativo="parceiros" aria-label="Secções do painel"></nav>
     <script src="/admin/admin-nav.js"></script>
+    <script src="/logo-dourado.js"></script>
     </div>
 
     <p style="color: var(--taupe); font-size: 0.9rem; max-width: 60ch;">
@@ -932,7 +933,8 @@ inputLogo.addEventListener('change', async () => {
     logoPronto = await reduzirImagem(ficheiro);
     previa.innerHTML = '';
     const img = document.createElement('img');
-    img.src = logoPronto; img.alt = 'Pré-visualização';
+    img.alt = 'Pré-visualização';
+    img.src = await window.logoDourado(logoPronto); // como vai aparecer no site
     previa.appendChild(img);
   } catch (erro) {
     previa.textContent = 'Sem imagem escolhida';
@@ -952,11 +954,17 @@ async function carregarParceiros() {
 
   listaParceiros.innerHTML = parceiros.map((p) => `
     <div class="parceiro-admin-item">
-      <img src="${p.logo}" alt="${escaparHtml(p.nome)}">
+      <img src="${p.logo}" data-original="1" alt="${escaparHtml(p.nome)}">
       <div class="parceiro-admin-nome">${escaparHtml(p.nome)}</div>
       <button class="parceiro-admin-apagar" data-id="${p._id}">Apagar</button>
     </div>
   `).join('');
+
+  // Mostra os logótipos como aparecem no site: dourados e sem fundo
+  const dourado = getComputedStyle(document.documentElement).getPropertyValue('--gold').trim();
+  listaParceiros.querySelectorAll('img[data-original]').forEach(async (img) => {
+    img.src = await window.logoDourado(img.src, dourado);
+  });
 }
 
 form.addEventListener('submit', async (event) => {

@@ -957,7 +957,6 @@ textarea { resize: vertical; }
   width: auto;
   height: auto;
   object-fit: contain;
-  opacity: 0.85;
   transition: opacity 0.2s;
 }
 .parceiro-nome {
@@ -971,7 +970,7 @@ textarea { resize: vertical; }
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-a.parceiro-item:hover img, a.parceiro-item:focus-visible img { opacity: 1; }
+a.parceiro-item:hover img, a.parceiro-item:focus-visible img { opacity: 0.75; }
 @keyframes parceiros-passar {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
@@ -1816,6 +1815,7 @@ elReviewsGrid.addEventListener('click', (event) => {
 
 carregarReviews();
 </script>
+<script src="/logo-dourado.js"></script>
 <script>
 // ---------- Parceiros ----------
 // Os logótipos vêm do painel de admin (Parceiros). Passam da direita para a esquerda, sem parar;
@@ -1848,9 +1848,13 @@ carregarReviews();
 
   fetch('/api/parceiros')
     .then((r) => (r.ok ? r.json() : []))
-    .then((parceiros) => {
+    .then(async (parceiros) => {
       parceiros = (parceiros || []).filter((p) => p && p.logo && /^data:image\//.test(p.logo));
       if (!parceiros.length) return;
+
+      // Todos os logótipos passam a silhuetas douradas, sem fundo (o original fica guardado como foi enviado)
+      const dourado = getComputedStyle(document.documentElement).getPropertyValue('--gold').trim();
+      parceiros = await Promise.all(parceiros.map(async (p) => ({ ...p, logo: await window.logoDourado(p.logo, dourado) })));
 
       const voltas = Math.max(1, Math.ceil(MIN_POR_GRUPO / parceiros.length));
       const total = voltas * parceiros.length;
