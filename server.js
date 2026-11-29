@@ -521,6 +521,32 @@ module.exports = mongoose.model('Despesa', despesaSchema);
 module.exports.CATEGORIAS_DESPESA = CATEGORIAS_DESPESA;
 });
 
+// ===== models/Tarefa ===================================================================
+__define('models/Tarefa', function (module, exports, require, __dirname, __filename) {
+const mongoose = require('mongoose');
+
+// Uma tarefa da equipa (ex: "Encomendar as flores"), com prazo e prioridade.
+// Pode estar ligada a um evento (para aparecer na ficha do evento) ou ser solta.
+const PRIORIDADES = ['baixa', 'media', 'alta'];
+
+const tarefaSchema = new mongoose.Schema(
+  {
+    titulo: { type: String, required: true, trim: true, maxlength: 200 },
+    prazo: { type: Date, index: true }, // só o dia conta (guardado à meia-noite UTC, como a data dos eventos)
+    prioridade: { type: String, enum: PRIORIDADES, default: 'media' },
+    eventoId: { type: mongoose.Schema.Types.ObjectId, ref: 'Evento', index: true },
+    feita: { type: Boolean, default: false, index: true },
+    feitaEm: { type: Date },
+    feitaPor: { type: String, trim: true },
+    criadoPor: { type: String, trim: true },
+  },
+  { timestamps: true }
+);
+
+module.exports = mongoose.model('Tarefa', tarefaSchema);
+module.exports.PRIORIDADES = PRIORIDADES;
+});
+
 // ===== routes/financas =================================================================
 __define('routes/financas', function (module, exports, require, __dirname, __filename) {
 const express = require('express');
@@ -531,6 +557,7 @@ const QuoteRequest = require('../models/QuoteRequest');
 const Pagamento = require('../models/Pagamento');
 const Despesa = require('../models/Despesa');
 const Evento = require('../models/Evento');
+const Tarefa = require('../models/Tarefa');
 const { calcularConflitos } = require('../services/conflitosEventos');
 const { requireAdmin } = require('./adminAuth');
 
@@ -612,6 +639,147 @@ function lerIntervalo(query) {
 }
 const dentroDe = (data, { de, ate }) => (!de || new Date(data) >= de) && (!ate || new Date(data) <= ate);
 
+// Avisos do negócio (pedidos à espera de resposta, pagamentos, orçamentos parados, conflitos de
+// datas e eventos próximos), do mais urgente para o menos. Usado pelo resumo financeiro e pelo
+// sino do menu (/avisos). Cada aviso tem um `id` estável, para o sino saber quais já foram vistos.
+function construirAlertas({ agora, hoje, porResponder, lista, eventosFuturos }) {
+  const alertas = [];
+  porResponder
+    .filter((p) => agora - new Date(p.createdAt) > 2 * DIA)
+    .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+    .slice(0, 4)
+    .forEach((p) => alertas.push({
+      nivel: 'urgente',
+      id: `pedido-espera:${p._id}`,
+      titulo: `${p.nome} espera resposta há ${dias(new Date(p.createdAt), agora)} dias`,
+      detalhe: `Pedido de ${p.tipoEvento}`,
+      href: `/admin/chat.html?id=${p._id}`,
+    }));
+
+  lista.filter((o) => o.atrasado).forEach((o) => alertas.push({
+    nivel: 'urgente',
+    id: `pagamento-atraso:${o._id}`,
+    titulo: `Pagamento em atraso: ${o.nome}`,
+    detalhe: `Falta receber ${fmt(o.falta)} € e o evento já passou`,
+    href: `/admin/orcamento.html?id=${o._id}`,
+  }));
+
+  lista.filter((o) => o.devido && !o.atrasado).forEach((o) => alertas.push({
+    nivel: 'aviso',
+    id: `pagamento-restante:${o._id}`,
+    titulo: `Falta receber o restante de ${o.nome}`,
+    detalhe: `${fmt(o.falta)} € por receber · evento em ${Math.max(0, dias(hoje, new Date(o.dataEvento)))} dias`,
+    href: `/admin/orcamento.html?id=${o._id}`,
+  }));
+
+  lista
+    .filter((o) => o.status === 'enviado' && o.pago === 0 && agora - new Date(o.updatedAt) > 7 * DIA)
+    .slice(0, 4)
+    .forEach((o) => alertas.push({
+      nivel: 'aviso',
+      id: `orcamento-parado:${o._id}`,
+      titulo: `Orçamento de ${o.nome} sem resposta`,
+      detalhe: `Enviado há ${dias(new Date(o.updatedAt), agora)} dias`,
+      href: `/admin/orcamento.html?id=${o._id}`,
+    }));
+
+  // Conflitos de datas entre eventos (cada par aparece uma só vez)
+  const conflitosEventos = calcularConflitos(eventosFuturos);
+  const vistos = new Set();
+  eventosFuturos.forEach((e) => {
+    (conflitosEventos.get(String(e._id)) || []).filter((c) => c.nivel === 'conflito').forEach((c) => {
+      const par = [String(e._id), c.eventoId].sort().join('-');
+      if (vistos.has(par)) return;
+      vistos.add(par);
+      alertas.push({
+        nivel: 'urgente',
+        id: `conflito:${par}`,
+        titulo: `Conflito de datas: ${e.nome} e ${c.nome}`,
+        detalhe: `${new Date(e.dataEvento).toLocaleDateString('pt-PT', { timeZone: 'UTC' })} · ${c.motivo}`,
+        href: `/admin/evento.html?id=${e._id}`,
+      });
+    });
+  });
+
+  // Eventos nos próximos 7 dias (os já convertidos vêm da lista de eventos; os outros, dos orçamentos)
+  eventosFuturos
+    .filter((e) => e.estado === 'agendado' && new Date(e.dataEvento) - hoje <= 7 * DIA)
+    .forEach((e) => alertas.push({
+      nivel: 'info',
+      id: `evento-proximo:${e._id}`,
+      titulo: `Evento próximo: ${e.nome}`,
+      detalhe: `Dentro de ${Math.max(0, dias(hoje, new Date(e.dataEvento)))} dias`,
+      href: `/admin/evento.html?id=${e._id}`,
+    }));
+  lista
+    .filter((o) => o.contratado && !o.convertido && o.dataEvento && new Date(o.dataEvento) >= hoje && new Date(o.dataEvento) - hoje <= 7 * DIA)
+    .forEach((o) => alertas.push({
+      nivel: 'info',
+      id: `evento-proximo:${o._id}`,
+      titulo: `Evento próximo: ${o.nome}`,
+      detalhe: `Dentro de ${Math.max(0, dias(hoje, new Date(o.dataEvento)))} dias`,
+      href: `/admin/orcamento.html?id=${o._id}`,
+    }));
+
+  const ordemNivel = { urgente: 0, aviso: 1, info: 2 };
+  alertas.sort((a, b) => ordemNivel[a.nivel] - ordemNivel[b.nivel]);
+  return alertas;
+}
+
+// GET /api/financas/avisos — o que o sino do menu do painel mostra: tudo o que pede atenção agora.
+// Junta os avisos do resumo financeiro com os pedidos novos (ainda sem 2 dias) e as tarefas com prazo.
+router.get('/avisos', async (req, res) => {
+  try {
+    const agora = new Date();
+    const hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+    const [orcamentos, pagamentos, porResponder, eventosFuturos, tarefas] = await Promise.all([
+      Orcamento.find().select('-imagens -imagensFlores').lean(),
+      Pagamento.find().lean(),
+      QuoteRequest.find({ status: 'nao_respondido', fechado: false }).select('nome tipoEvento createdAt').lean(),
+      Evento.find({ estado: { $ne: 'cancelado' }, dataEvento: { $gte: hoje } })
+        .select('nome dataEvento horaMontagem horaInicio horaFim estado equipa tipoEvento localEvento').lean(),
+      Tarefa.find({ feita: false, prazo: { $ne: null } }).select('titulo prazo prioridade').lean(),
+    ]);
+
+    const lista = construirLista(orcamentos, pagamentos, agora, hoje);
+    const avisos = construirAlertas({ agora, hoje, porResponder, lista, eventosFuturos });
+
+    // Pedidos novos (os que esperam há mais de 2 dias já vêm acima, como urgentes)
+    porResponder
+      .filter((p) => agora - new Date(p.createdAt) <= 2 * DIA)
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .forEach((p) => avisos.push({
+        id: `pedido-novo:${p._id}`,
+        nivel: 'aviso',
+        titulo: `Novo pedido de ${p.nome}`,
+        detalhe: `Pedido de ${p.tipoEvento}`,
+        href: `/admin/chat.html?id=${p._id}`,
+      }));
+
+    // Tarefas atrasadas ou para hoje (o prazo é um dia guardado à meia-noite UTC)
+    const hojeUTC = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+    tarefas.forEach((t) => {
+      const prazo = new Date(t.prazo).getTime();
+      if (prazo > hojeUTC) return;
+      const data = new Date(t.prazo).toLocaleDateString('pt-PT', { timeZone: 'UTC' });
+      avisos.push({
+        id: `tarefa:${t._id}`,
+        nivel: prazo < hojeUTC && t.prioridade === 'alta' ? 'urgente' : 'aviso',
+        titulo: `${prazo < hojeUTC ? 'Tarefa atrasada' : 'Tarefa para hoje'}: ${t.titulo}`,
+        detalhe: `Prazo ${data}`,
+        href: '/admin/tarefas.html',
+      });
+    });
+
+    const ordemNivel = { urgente: 0, aviso: 1, info: 2 };
+    avisos.sort((a, b) => ordemNivel[a.nivel] - ordemNivel[b.nivel]);
+    res.json({ total: avisos.length, urgentes: avisos.filter((a) => a.nivel === 'urgente').length, avisos: avisos.slice(0, 40) });
+  } catch (erro) {
+    console.error('Erro ao calcular avisos:', erro);
+    res.status(500).json({ erro: 'Não foi possível carregar os avisos.' });
+  }
+});
+
 // GET /api/financas/resumo?periodo=mes|ano|tudo — tudo o que o dashboard precisa, numa só resposta.
 router.get('/resumo', async (req, res) => {
   try {
@@ -672,79 +840,8 @@ router.get('/resumo', async (req, res) => {
       .slice(0, 6);
 
     // ----- Alertas -----
-    const alertas = [];
-    porResponder
-      .filter((p) => agora - new Date(p.createdAt) > 2 * DIA)
-      .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
-      .slice(0, 4)
-      .forEach((p) => alertas.push({
-        nivel: 'urgente',
-        titulo: `${p.nome} espera resposta há ${dias(new Date(p.createdAt), agora)} dias`,
-        detalhe: `Pedido de ${p.tipoEvento}`,
-        href: `/admin/chat.html?id=${p._id}`,
-      }));
-
-    lista.filter((o) => o.atrasado).forEach((o) => alertas.push({
-      nivel: 'urgente',
-      titulo: `Pagamento em atraso: ${o.nome}`,
-      detalhe: `Falta receber ${fmt(o.falta)} € e o evento já passou`,
-      href: `/admin/orcamento.html?id=${o._id}`,
-    }));
-
-    lista.filter((o) => o.devido && !o.atrasado).forEach((o) => alertas.push({
-      nivel: 'aviso',
-      titulo: `Falta receber o restante de ${o.nome}`,
-      detalhe: `${fmt(o.falta)} € por receber · evento em ${Math.max(0, dias(hoje, new Date(o.dataEvento)))} dias`,
-      href: `/admin/orcamento.html?id=${o._id}`,
-    }));
-
-    lista
-      .filter((o) => o.status === 'enviado' && o.pago === 0 && agora - new Date(o.updatedAt) > 7 * DIA)
-      .slice(0, 4)
-      .forEach((o) => alertas.push({
-        nivel: 'aviso',
-        titulo: `Orçamento de ${o.nome} sem resposta`,
-        detalhe: `Enviado há ${dias(new Date(o.updatedAt), agora)} dias`,
-        href: `/admin/orcamento.html?id=${o._id}`,
-      }));
-
-    // Conflitos de datas entre eventos (cada par aparece uma só vez)
-    const conflitosEventos = calcularConflitos(eventosFuturos);
-    const vistos = new Set();
-    eventosFuturos.forEach((e) => {
-      (conflitosEventos.get(String(e._id)) || []).filter((c) => c.nivel === 'conflito').forEach((c) => {
-        const par = [String(e._id), c.eventoId].sort().join('-');
-        if (vistos.has(par)) return;
-        vistos.add(par);
-        alertas.push({
-          nivel: 'urgente',
-          titulo: `Conflito de datas: ${e.nome} e ${c.nome}`,
-          detalhe: `${new Date(e.dataEvento).toLocaleDateString('pt-PT', { timeZone: 'UTC' })} · ${c.motivo}`,
-          href: `/admin/evento.html?id=${e._id}`,
-        });
-      });
-    });
-
-    // Eventos nos próximos 7 dias (os já convertidos vêm da lista de eventos; os outros, dos orçamentos)
-    eventosFuturos
-      .filter((e) => e.estado === 'agendado' && new Date(e.dataEvento) - hoje <= 7 * DIA)
-      .forEach((e) => alertas.push({
-        nivel: 'info',
-        titulo: `Evento próximo: ${e.nome}`,
-        detalhe: `Dentro de ${Math.max(0, dias(hoje, new Date(e.dataEvento)))} dias`,
-        href: `/admin/evento.html?id=${e._id}`,
-      }));
-    lista
-      .filter((o) => o.contratado && !o.convertido && o.dataEvento && new Date(o.dataEvento) >= hoje && new Date(o.dataEvento) - hoje <= 7 * DIA)
-      .forEach((o) => alertas.push({
-        nivel: 'info',
-        titulo: `Evento próximo: ${o.nome}`,
-        detalhe: `Dentro de ${Math.max(0, dias(hoje, new Date(o.dataEvento)))} dias`,
-        href: `/admin/orcamento.html?id=${o._id}`,
-      }));
-
-    const ordemNivel = { urgente: 0, aviso: 1, info: 2 };
-    alertas.sort((a, b) => ordemNivel[a.nivel] - ordemNivel[b.nivel]);
+    const alertas = construirAlertas({ agora, hoje, porResponder, lista, eventosFuturos });
+    const conflitosEventos = calcularConflitos(eventosFuturos); // também usado mais abaixo, nos próximos eventos
 
     // ----- Últimos movimentos (pagamentos + despesas juntos) -----
     const movimentos = [
@@ -3728,6 +3825,132 @@ router.delete('/:id', requireAdmin, async (req, res) => {
 module.exports = router;
 });
 
+// ===== routes/tarefas ==================================================================
+__define('routes/tarefas', function (module, exports, require, __dirname, __filename) {
+const express = require('express');
+const mongoose = require('mongoose');
+const router = express.Router();
+const Tarefa = require('../models/Tarefa');
+const Evento = require('../models/Evento');
+const { PRIORIDADES } = Tarefa;
+const { requireAdmin } = require('./adminAuth');
+
+router.use(requireAdmin);
+
+const texto = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
+const CAMPOS_EVENTO = 'nome tipoEvento dataEvento estado';
+
+// Devolve a tarefa com os dados básicos do evento (evento: null se não tiver ou se foi apagado)
+function formatar(t) {
+  const { eventoId, ...resto } = t;
+  return { ...resto, eventoId: eventoId ? eventoId._id : null, evento: eventoId && eventoId.nome ? eventoId : null };
+}
+const carregar = (id) => Tarefa.findById(id).populate('eventoId', CAMPOS_EVENTO).lean();
+
+// Converte o corpo do pedido nos campos da tarefa (só os que vieram). Devolve { dados } ou { erro }.
+async function lerCampos(corpo) {
+  const tem = (campo) => Object.prototype.hasOwnProperty.call(corpo, campo);
+  const dados = {};
+
+  if (tem('titulo')) {
+    dados.titulo = texto(corpo.titulo, 200);
+    if (!dados.titulo) return { erro: 'Escreve o que é preciso fazer.' };
+  }
+  if (tem('prazo')) {
+    if (!corpo.prazo) dados.prazo = null;
+    else {
+      const d = new Date(corpo.prazo);
+      if (Number.isNaN(d.getTime())) return { erro: 'O prazo não é uma data válida.' };
+      dados.prazo = d;
+    }
+  }
+  if (tem('prioridade')) {
+    if (!PRIORIDADES.includes(corpo.prioridade)) return { erro: 'Prioridade inválida.' };
+    dados.prioridade = corpo.prioridade;
+  }
+  if (tem('eventoId')) {
+    if (!corpo.eventoId) dados.eventoId = null;
+    else {
+      if (!mongoose.isValidObjectId(corpo.eventoId) || !(await Evento.exists({ _id: corpo.eventoId }))) {
+        return { erro: 'O evento escolhido já não existe.' };
+      }
+      dados.eventoId = corpo.eventoId;
+    }
+  }
+  return { dados };
+}
+
+// GET /api/tarefas — todas as tarefas (a página filtra e ordena). ?eventoId= limita a um evento.
+router.get('/', async (req, res) => {
+  try {
+    const filtro = {};
+    if (req.query.eventoId) {
+      if (!mongoose.isValidObjectId(req.query.eventoId)) return res.json([]);
+      filtro.eventoId = req.query.eventoId;
+    }
+    const tarefas = await Tarefa.find(filtro).sort({ createdAt: -1 }).limit(1000).populate('eventoId', CAMPOS_EVENTO).lean();
+    res.json(tarefas.map(formatar));
+  } catch (erro) {
+    console.error('Erro ao listar tarefas:', erro);
+    res.status(500).json({ erro: 'Não foi possível carregar as tarefas.' });
+  }
+});
+
+// POST /api/tarefas — cria uma tarefa
+router.post('/', async (req, res) => {
+  try {
+    const { dados, erro } = await lerCampos(req.body || {});
+    if (erro) return res.status(400).json({ erro });
+    if (!dados.titulo) return res.status(400).json({ erro: 'Escreve o que é preciso fazer.' });
+
+    const nova = await Tarefa.create({ ...dados, criadoPor: req.admin && req.admin.username });
+    res.status(201).json(formatar(await carregar(nova._id)));
+  } catch (erro) {
+    console.error('Erro ao criar tarefa:', erro);
+    res.status(400).json({ erro: 'Não foi possível criar a tarefa.' });
+  }
+});
+
+// PATCH /api/tarefas/:id — edita campos e/ou marca como feita ({ feita: true|false })
+router.patch('/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Tarefa não encontrada.' });
+    const corpo = req.body || {};
+    const { dados, erro } = await lerCampos(corpo);
+    if (erro) return res.status(400).json({ erro });
+
+    if (typeof corpo.feita === 'boolean') {
+      dados.feita = corpo.feita;
+      dados.feitaEm = corpo.feita ? new Date() : null;
+      dados.feitaPor = corpo.feita ? (req.admin && req.admin.username) || null : null;
+    }
+    if (!Object.keys(dados).length) return res.status(400).json({ erro: 'Nada para atualizar.' });
+
+    const atualizada = await Tarefa.findByIdAndUpdate(req.params.id, { $set: dados }, { new: true, runValidators: true });
+    if (!atualizada) return res.status(404).json({ erro: 'Tarefa não encontrada.' });
+    res.json(formatar(await carregar(atualizada._id)));
+  } catch (erro) {
+    console.error('Erro ao atualizar tarefa:', erro);
+    res.status(400).json({ erro: 'Não foi possível atualizar a tarefa.' });
+  }
+});
+
+// DELETE /api/tarefas/:id
+router.delete('/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Tarefa não encontrada.' });
+    const apagada = await Tarefa.findByIdAndDelete(req.params.id);
+    if (!apagada) return res.status(404).json({ erro: 'Tarefa não encontrada.' });
+    res.json({ ok: true });
+  } catch (erro) {
+    console.error('Erro ao apagar tarefa:', erro);
+    res.status(400).json({ erro: 'Não foi possível apagar a tarefa.' });
+  }
+});
+
+module.exports = router;
+});
+
 // ===== routes/reviews ==================================================================
 __define('routes/reviews', function (module, exports, require, __dirname, __filename) {
 const express = require('express');
@@ -4193,6 +4416,7 @@ const financasRouter = require('./routes/financas');
 const eventosRouter = require('./routes/eventos');
 const clientesRouter = require('./routes/clientes');
 const decoracoesRouter = require('./routes/decoracoes');
+const tarefasRouter = require('./routes/tarefas');
 const { router: authRouter } = require('./routes/auth');
 const { router: adminAuthRouter } = require('./routes/adminAuth');
 const AdminUser = require('./models/AdminUser');
@@ -4239,6 +4463,7 @@ app.use('/api/financas', financasRouter);
 app.use('/api/eventos', eventosRouter);
 app.use('/api/clientes', clientesRouter);
 app.use('/api/decoracoes', decoracoesRouter);
+app.use('/api/tarefas', tarefasRouter);
 
 // ---------- robots.txt, sitemap.xml e página 404 ----------
 
