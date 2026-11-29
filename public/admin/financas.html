@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Finanças — Admin — De Cheio</title>
+<title>Resumo financeiro — Admin — De Cheio</title>
 <style>
 /* ---------- Tipos de letra (alojados no próprio site — não se pede nada à Google) ---------- */
 @font-face {
@@ -880,8 +880,8 @@ textarea { resize: vertical; }
   <div class="admin-header">
     <div>
       <p class="eyebrow">Painel de administração</p>
-      <h1>Finanças</h1>
-      <p class="admin-ola">Pagamentos, despesas e lucro.</p>
+      <h1>Resumo financeiro</h1>
+      <p class="admin-ola">Visão geral do dinheiro que entra e sai.</p>
     </div>
       <nav id="admin-nav" data-ativo="financas" aria-label="Secções do painel"></nav>
       <script src="/admin/admin-nav.js"></script>
@@ -947,71 +947,7 @@ textarea { resize: vertical; }
       </section>
     </div>
 
-    <section class="painel-grafico mov-form-painel" aria-labelledby="g-reg-t">
-      <h2 id="g-reg-t">Registar movimento</h2>
-      <p class="grafico-sub">Regista o que recebeste ou gastaste para os totais ficarem sempre certos</p>
-      <div class="mov-form-tabs" role="group" aria-label="Tipo de movimento">
-        <button type="button" data-form="pagamento" aria-pressed="true">Pagamento recebido</button>
-        <button type="button" data-form="despesa" aria-pressed="false">Despesa</button>
-      </div>
-
-      <form class="mov-form" id="form-pagamento">
-        <div class="campo largo">
-          <label for="pg-orcamento">Orçamento</label>
-          <select id="pg-orcamento" required></select>
-        </div>
-        <div class="campo">
-          <label for="pg-valor">Valor (€)</label>
-          <input type="number" id="pg-valor" min="0.01" step="0.01" required>
-        </div>
-        <div class="campo">
-          <label for="pg-tipo">Tipo</label>
-          <select id="pg-tipo"><option value="sinal">Sinal</option><option value="pagamento">Pagamento</option></select>
-        </div>
-        <div class="campo">
-          <label for="pg-data">Data</label>
-          <input type="date" id="pg-data" required>
-        </div>
-        <div class="campo">
-          <label for="pg-metodo">Método</label>
-          <select id="pg-metodo"><option>Transferência</option><option>Numerário</option><option>MB Way</option><option>Outro</option></select>
-        </div>
-        <div class="campo largo">
-          <label for="pg-nota">Nota (opcional)</label>
-          <input type="text" id="pg-nota" maxlength="300">
-        </div>
-        <button type="submit" class="btn btn-primary">Guardar pagamento</button>
-      </form>
-
-      <form class="mov-form" id="form-despesa" hidden>
-        <div class="campo largo">
-          <label for="dp-descricao">Descrição</label>
-          <input type="text" id="dp-descricao" maxlength="120" required placeholder="ex: Rosas e eucalipto">
-        </div>
-        <div class="campo">
-          <label for="dp-valor">Valor (€)</label>
-          <input type="number" id="dp-valor" min="0.01" step="0.01" required>
-        </div>
-        <div class="campo">
-          <label for="dp-categoria">Categoria</label>
-          <select id="dp-categoria"></select>
-        </div>
-        <div class="campo">
-          <label for="dp-data">Data</label>
-          <input type="date" id="dp-data" required>
-        </div>
-        <div class="campo largo">
-          <label for="dp-orcamento">Evento / orçamento (opcional)</label>
-          <select id="dp-orcamento"></select>
-        </div>
-        <div class="campo largo">
-          <label for="dp-nota">Nota (opcional)</label>
-          <input type="text" id="dp-nota" maxlength="300">
-        </div>
-        <button type="submit" class="btn btn-primary">Guardar despesa</button>
-      </form>
-      <p class="form-feedback" id="mov-feedback" role="status" aria-live="polite"></p>
-    </section>
+    
 
 
 </main>
@@ -1095,7 +1031,6 @@ function renderizarFinancas() {
   listaFalta();
   graficoOrcamentos();
   listaMovimentos();
-  preencherSelects();
 }
 
 function graficoReceitas() {
@@ -1177,57 +1112,7 @@ function listaMovimentos() {
       <span class="mov-icone ${esc(m.kind)}" aria-hidden="true">${m.kind === 'pagamento' ? '+' : '−'}</span>
       <span class="mov-info"><strong>${esc(m.titulo)}</strong><small>${new Date(m.data).toLocaleDateString('pt-PT')}${m.detalhe ? ' · ' + esc(m.detalhe) : ''}</small></span>
       <span class="mov-valor ${esc(m.kind)}">${m.kind === 'pagamento' ? '+' : '−'}${eur(m.valor)}</span>
-      <button type="button" class="mov-apagar" data-kind="${esc(m.kind)}" data-id="${esc(m._id)}" aria-label="Apagar este movimento" title="Apagar">&times;</button>
     </li>`).join('') + '</ul>';
-}
-
-function preencherSelects() {
-  const orcs = dadosFin.orcamentos || [];
-  const selPg = document.getElementById('pg-orcamento');
-  const selDp = document.getElementById('dp-orcamento');
-  const valorAnterior = selPg.value;
-  const valorAnteriorDp = selDp.value;
-
-  selPg.innerHTML = orcs.length
-    ? orcs.map((o) => `<option value="${esc(o._id)}">${esc(o.nome)} — ${esc(o.tipoEvento || '')} · total ${eur(o.total)} · falta ${eur(o.total - o.pago)}</option>`).join('')
-    : '<option value="">Ainda não há orçamentos</option>';
-  selDp.innerHTML = '<option value="">Sem orçamento (despesa geral)</option>'
-    + orcs.map((o) => `<option value="${esc(o._id)}">${esc(o.nome)} — ${esc(o.tipoEvento || '')}</option>`).join('');
-  if (valorAnterior) selPg.value = valorAnterior;
-  if (valorAnteriorDp) selDp.value = valorAnteriorDp;
-
-  const selCat = document.getElementById('dp-categoria');
-  if (!selCat.options.length) {
-    selCat.innerHTML = (dadosFin.categoriasDespesa || ['Outro']).map((c) => `<option>${esc(c)}</option>`).join('');
-  }
-}
-
-function mostrarFeedbackMov(texto, erro) {
-  const el = document.getElementById('mov-feedback');
-  el.textContent = texto;
-  el.className = 'form-feedback ' + (erro ? 'erro' : 'sucesso');
-}
-
-async function enviarMovimento(caminho, corpo, formulario) {
-  const botao = formulario.querySelector('button[type="submit"]');
-  botao.disabled = true;
-  mostrarFeedbackMov('', false);
-  try {
-    const resposta = await fetch(`/api/financas/${caminho}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(corpo),
-    });
-    const dados = await resposta.json().catch(() => ({}));
-    if (!resposta.ok) { mostrarFeedbackMov(dados.erro || 'Não foi possível guardar.', true); return; }
-    mostrarFeedbackMov('Guardado.', false);
-    formulario.querySelectorAll('input[type="number"], input[type="text"]').forEach((i) => { i.value = ''; });
-    await carregarFinancas();
-  } catch (erro) {
-    mostrarFeedbackMov('Não foi possível guardar. Tenta novamente.', true);
-  } finally {
-    botao.disabled = false;
-  }
 }
 
 document.querySelectorAll('.periodo-tabs button').forEach((botao) => {
@@ -1237,53 +1122,6 @@ document.querySelectorAll('.periodo-tabs button').forEach((botao) => {
     carregarFinancas();
   });
 });
-
-document.querySelectorAll('.mov-form-tabs button').forEach((botao) => {
-  botao.addEventListener('click', () => {
-    document.querySelectorAll('.mov-form-tabs button').forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
-    document.getElementById('form-pagamento').hidden = botao.dataset.form !== 'pagamento';
-    document.getElementById('form-despesa').hidden = botao.dataset.form !== 'despesa';
-    mostrarFeedbackMov('', false);
-  });
-});
-
-document.getElementById('form-pagamento').addEventListener('submit', (evento) => {
-  evento.preventDefault();
-  enviarMovimento('pagamentos', {
-    orcamentoId: document.getElementById('pg-orcamento').value,
-    valor: document.getElementById('pg-valor').value,
-    tipo: document.getElementById('pg-tipo').value,
-    data: document.getElementById('pg-data').value,
-    metodo: document.getElementById('pg-metodo').value,
-    nota: document.getElementById('pg-nota').value,
-  }, evento.target);
-});
-
-document.getElementById('form-despesa').addEventListener('submit', (evento) => {
-  evento.preventDefault();
-  enviarMovimento('despesas', {
-    descricao: document.getElementById('dp-descricao').value,
-    valor: document.getElementById('dp-valor').value,
-    categoria: document.getElementById('dp-categoria').value,
-    data: document.getElementById('dp-data').value,
-    orcamentoId: document.getElementById('dp-orcamento').value,
-    nota: document.getElementById('dp-nota').value,
-  }, evento.target);
-});
-
-document.getElementById('lista-movimentos').addEventListener('click', async (evento) => {
-  const botao = evento.target.closest('.mov-apagar');
-  if (!botao) return;
-  if (!confirm('Apagar este movimento? Os totais vão ser recalculados.')) return;
-  const caminho = botao.dataset.kind === 'pagamento' ? 'pagamentos' : 'despesas';
-  const resposta = await fetch(`/api/financas/${caminho}/${botao.dataset.id}`, { method: 'DELETE' });
-  if (!resposta.ok) { mostrarFeedbackMov('Não foi possível apagar.', true); return; }
-  carregarFinancas();
-});
-
-document.getElementById('pg-data').value = hojeLocalISO();
-document.getElementById('dp-data').value = hojeLocalISO();
-
 
 protegerPaginaAdmin().then((admin) => { if (admin) carregarFinancas(); });
 

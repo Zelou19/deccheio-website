@@ -455,275 +455,169 @@ textarea { resize: vertical; }
 }
 </style>
 <style>
-.admin-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 0;
-  border-bottom: 1px solid rgba(50,45,40,0.1);
-  margin-bottom: 32px;
-}
+/* ---------- Painel: cabeçalho, navegação e cartões ---------- */
+.admin-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 30px 0 22px; margin-bottom: 26px; border-bottom: 1px solid rgba(50,45,40,0.1); }
+.admin-header h1 { font-size: clamp(1.7rem, 3vw, 2.2rem); margin: 0; }
+.admin-header .eyebrow { margin-bottom: 0.5em; }
+.admin-ola { margin: 6px 0 0; color: var(--taupe); font-size: 0.95rem; }
 
-.admin-header h1 {
-  font-size: 1.4rem;
-  margin: 0;
-}
-
-.admin-sair {
-  font-size: 0.85rem;
-  color: var(--taupe);
-  text-decoration: none;
-  cursor: pointer;
-  background: none;
-  border: none;
-  font-family: var(--font-body);
-}
-.admin-sair:hover { color: var(--wine); }
-
-.stats-bar {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 32px;
-}
-
-.stat-card {
-  background: var(--bg-alt);
-  border-radius: 6px;
-  padding: 18px 20px;
-  text-align: left;
-}
-
-.stat-card .stat-num {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 2rem;
-  color: var(--ink);
-  line-height: 1;
-}
-
-.stat-card .stat-label {
-  font-size: 0.78rem;
-  color: var(--taupe);
-  letter-spacing: 0.02em;
-}
-
-.stat-card.total { border-top: 3px solid var(--ink); }
-.stat-card.nao_respondido { border-top: 3px solid var(--wine); }
-.stat-card.em_andamento { border-top: 3px solid var(--gold); }
-.stat-card.concluido { border-top: 3px solid #2E6B4F; }
-
-.filtros-bar {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 24px;
-  flex-wrap: wrap;
-}
-
-.filtros-bar select,
-.filtros-bar input {
-  width: auto;
-  min-width: 160px;
-  font-size: 0.88rem;
-}
-
-.filtros-bar input[type="search"] { flex: 1; min-width: 200px; }
-
-.pedido-card {
-  position: relative;
-  background: var(--bg-alt);
-  border-radius: 6px;
-  padding: 18px 22px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  text-decoration: none;
-  color: var(--ink);
-}
-
-.status-dot {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  margin-right: 8px;
-  vertical-align: middle;
-}
-
-.status-dot[data-status="nao_respondido"] { background: var(--wine); }
-.status-dot[data-status="em_andamento"] { background: var(--gold); }
-.status-dot[data-status="concluido"] { background: #2E6B4F; }
-
-.pedido-card-info { flex: 1; min-width: 0; }
-
-.pedido-card-nome {
-  font-weight: 600;
-  font-size: 1rem;
-}
-
-.pedido-card-meta {
-  font-size: 0.82rem;
-  color: var(--taupe);
-  margin-top: 2px;
-}
-
-.pedido-card-tag {
-  display: inline-block;
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--taupe);
-  background: var(--bg);
-  padding: 0.2em 0.7em;
-  border-radius: 999px;
-  margin-right: 8px;
-}
-
-.pedido-card-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.sem-resultados {
-  text-align: center;
-  color: var(--taupe);
-  padding: 40px 0;
-}
-
-@media (max-width: 700px) {
-  .stats-bar { grid-template-columns: repeat(2, 1fr); }
-  .pedido-card { flex-direction: column; align-items: flex-start; }
-  .pedido-card-actions { width: 100%; justify-content: space-between; }
-}
+[hidden] { display: none !important; }
+.painel { background: #FFFDF9; border: 1px solid rgba(50,45,40,0.08); border-radius: 12px; padding: 20px 22px; box-shadow: 0 2px 14px rgba(50,45,40,0.05); margin-bottom: 18px; min-width: 0; }
+.painel h2 { font-size: 1.1rem; margin: 0 0 4px; }
+.painel .sub { margin: 0 0 14px; font-size: 0.82rem; color: var(--taupe); }
+.btn-pequeno { font-family: var(--font-body); font-size: 0.82rem; background: transparent; color: var(--ink); border: 1px solid rgba(50,45,40,0.2); border-radius: 999px; padding: 0.45em 1.1em; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn-pequeno:hover { background: var(--bg-alt); }
+.link-perigo { background: none; border: none; color: var(--wine); font-family: var(--font-body); font-size: 0.85rem; text-decoration: underline; cursor: pointer; padding: 0; }
+.erro { color: var(--wine); } .sucesso { color: #2E6B4F; }
+.etiqueta-estado { display: inline-block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.2em 0.75em; border-radius: 999px; color: var(--bg); background: var(--gold); }
+.etiqueta-estado.realizado { background: #2E6B4F; } .etiqueta-estado.cancelado { background: var(--taupe); }
+.aviso-conflito { border-left: 4px solid var(--wine); background: rgba(107,42,52,0.08); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; }
+.aviso-conflito.leve { border-left-color: var(--gold); background: rgba(176,139,79,0.12); }
+@media (max-width: 860px) { .admin-header { flex-direction: column; } }
+@media (max-width: 640px) { main.wrap { padding-left: 20px; padding-right: 20px; } }
 </style>
 <style>
-.calendario-ajuda {
-  color: var(--taupe);
-  font-size: 0.88rem;
-  max-width: 640px;
-  margin-bottom: 28px;
-}
 
-.novo-calendario-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  margin-bottom: 20px;
-}
+.agenda-barra { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.vistas { display: inline-flex; background: var(--bg-alt); border-radius: 999px; padding: 3px; }
+.vistas button { font-family: var(--font-body); font-size: 0.84rem; border: 0; background: transparent; color: var(--ink); padding: 0.4em 1.15em; border-radius: 999px; cursor: pointer; }
+.vistas button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.agenda-nav { display: inline-flex; align-items: center; gap: 6px; }
+.agenda-nav button { font-family: var(--font-body); font-size: 1rem; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(50,45,40,0.18); background: transparent; color: var(--ink); cursor: pointer; }
+.agenda-nav button.hoje { width: auto; padding: 0 14px; border-radius: 999px; font-size: 0.84rem; }
+.agenda-nav button:hover { background: var(--bg-alt); }
+#agenda-titulo { font-size: 1.25rem; margin: 0; flex: 1; min-width: 160px; }
 
-.novo-calendario-form input[type="text"] {
-  flex: 1;
-  min-width: 200px;
-}
+.conflitos-lista { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.conflitos-lista button { width: 100%; text-align: left; font-family: var(--font-body); font-size: 0.88rem; color: var(--ink); background: rgba(107,42,52,0.06); border: 0; border-left: 4px solid var(--wine); border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+.conflitos-lista button:hover { background: rgba(107,42,52,0.12); }
 
-.novo-calendario-form input[type="color"] {
-  width: 44px;
-  height: 42px;
-  padding: 2px;
-  border: 1px solid rgba(50,45,40,0.25);
-  border-radius: 2px;
-  cursor: pointer;
-}
+/* Mês */
+.mes-cabecalho, .mes-grelha { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.mes-cabecalho span { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--taupe); text-align: center; padding: 4px 0 8px; }
+.mes-dia { min-height: 108px; background: #FFFDF9; border: 1px solid rgba(50,45,40,0.08); border-radius: 10px; padding: 6px 7px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.mes-dia:hover { border-color: rgba(50,45,40,0.25); }
+.mes-dia.fora { background: transparent; }
+.mes-dia.fora .num { opacity: 0.45; }
+.mes-dia.hoje { box-shadow: 0 0 0 2px var(--gold); }
+.mes-dia .num { font-size: 0.82rem; font-weight: 600; color: var(--ink); }
+.mes-dia.hoje .num { color: var(--wine); }
+.chip { display: block; font-size: 0.74rem; line-height: 1.25; padding: 3px 6px; border-radius: 6px; text-decoration: none; color: var(--ink); background: rgba(176,139,79,0.22); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-left: 3px solid var(--gold); }
+.chip.realizado { background: rgba(46,107,79,0.16); border-left-color: #2E6B4F; }
+.chip.cancelado { background: rgba(140,129,117,0.16); border-left-color: var(--taupe); text-decoration: line-through; color: var(--taupe); }
+.chip.conflito { border-left-color: var(--wine); background: rgba(107,42,52,0.14); }
+.chip:hover { filter: brightness(0.95); }
+.mais { font-size: 0.72rem; color: var(--taupe); }
+.pontos { display: none; gap: 4px; flex-wrap: wrap; }
+.ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+.ponto.conflito { background: var(--wine); } .ponto.realizado { background: #2E6B4F; } .ponto.cancelado { background: var(--taupe); }
 
-.lista-calendarios {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 32px;
-}
+/* Semana e dia */
+.semana-grelha { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.semana-col { background: #FFFDF9; border: 1px solid rgba(50,45,40,0.08); border-radius: 10px; padding: 10px; min-height: 160px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.semana-col.hoje { box-shadow: 0 0 0 2px var(--gold); }
+.semana-col h3 { font-family: var(--font-body); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--taupe); margin: 0; font-weight: 600; cursor: pointer; }
+.semana-col h3 b { color: var(--ink); font-size: 1rem; margin-left: 4px; }
+.ev-card { display: block; text-decoration: none; color: var(--ink); background: rgba(176,139,79,0.14); border-left: 4px solid var(--gold); border-radius: 8px; padding: 9px 11px; font-size: 0.86rem; }
+.ev-card.realizado { background: rgba(46,107,79,0.1); border-left-color: #2E6B4F; }
+.ev-card.cancelado { background: rgba(140,129,117,0.12); border-left-color: var(--taupe); opacity: 0.8; }
+.ev-card.conflito { border-left-color: var(--wine); background: rgba(107,42,52,0.09); }
+.ev-card:hover { filter: brightness(0.97); }
+.ev-hora { font-size: 0.74rem; font-weight: 600; color: var(--taupe); }
+.ev-card strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.ev-card small { display: block; color: var(--taupe); font-size: 0.78rem; overflow-wrap: anywhere; }
+.ev-extra { margin-top: 6px; font-size: 0.8rem; color: var(--ink); }
+.ev-extra .barra { height: 5px; background: rgba(50,45,40,0.12); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+.ev-extra .barra span { display: block; height: 100%; background: #2E6B4F; }
+.ev-conflito { margin-top: 6px; font-size: 0.8rem; color: var(--wine); }
+.ev-conflito.leve { color: #8a6b2e; }
+.dia-lista { display: flex; flex-direction: column; gap: 12px; }
+.dia-vazio { text-align: center; color: var(--taupe); padding: 30px 0; }
+.dia-vazio .btn { margin-top: 14px; width: auto; }
+.sem-data-lista { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
+.sem-data-lista a { color: var(--ink); }
 
-.calendario-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--bg-alt);
-  padding: 0.5em 0.6em 0.5em 1em;
-  border-radius: 999px;
-  font-size: 0.88rem;
-}
-
-.calendario-chip .bolinha {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: inline-block;
-}
-
-.calendario-chip button {
-  background: none;
-  border: none;
-  color: var(--taupe);
-  cursor: pointer;
-  font-size: 1.1rem;
-  line-height: 1;
-  padding: 0 4px;
-}
+/* Vista "Google": calendários Google ligados */
+body[data-vista="google"] .so-agenda { display: none !important; }
+body:not([data-vista="google"]) #vista-google { display: none; }
+.calendario-ajuda { color: var(--taupe); font-size: 0.88rem; max-width: 680px; margin: 10px 0 0; }
+.painel details > summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+.novo-calendario-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 16px 0 10px; }
+.novo-calendario-form input[type="text"] { flex: 1; min-width: 200px; }
+.novo-calendario-form input[type="color"] { width: 44px; height: 42px; padding: 2px; border: 1px solid rgba(50,45,40,0.25); border-radius: 2px; cursor: pointer; }
+.novo-calendario-form .btn { width: auto; }
+.lista-calendarios { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 22px; }
+.calendario-chip { display: inline-flex; align-items: center; gap: 10px; background: var(--bg-alt); padding: 0.5em 0.6em 0.5em 1em; border-radius: 999px; font-size: 0.88rem; }
+.calendario-chip .bolinha { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.calendario-chip button { background: none; border: none; color: var(--taupe); cursor: pointer; font-size: 1.1rem; line-height: 1; padding: 0 4px; }
 .calendario-chip button:hover { color: var(--wine); }
+.embed-container iframe { width: 100%; height: 650px; border: 1px solid rgba(50,45,40,0.15); border-radius: 8px; }
+.embed-vazio { color: var(--taupe); font-style: italic; }
 
-.embed-container iframe {
-  width: 100%;
-  height: 650px;
-  border: 1px solid rgba(50,45,40,0.15);
-  border-radius: 6px;
+@media (max-width: 860px) {
+  .semana-grelha { grid-template-columns: 1fr; }
+  .semana-col { min-height: 0; }
+}
+@media (max-width: 700px) {
+  .mes-dia { min-height: 64px; padding: 5px; }
+  .mes-dia .chip, .mes-dia .mais { display: none; }
+  .mes-dia .pontos { display: flex; }
 }
 
-.embed-vazio {
-  color: var(--taupe);
-  font-style: italic;
-}
 </style>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
-<link rel="apple-touch-icon" href="/img/logo512.png">
-<style>
-/* ---------- Telemóvel: nada deve passar da largura do ecrã ---------- */
-.wrap p, .review-texto, .review-admin-texto, .review-admin-autor, .msg-texto { overflow-wrap: anywhere; }
-.review-admin-item > div { min-width: 0; }
-@media (max-width: 640px) {
-  .admin-header { flex-wrap: wrap; gap: 12px; }
-  .admin-header > div { flex-wrap: wrap; gap: 4px 16px !important; }
-  .admin-sair { padding: 8px 0; }
-  .pedido-cabecalho { flex-wrap: wrap; gap: 12px; }
-  .wrap [style*="display:flex"] { flex-wrap: wrap; }
-  .wrap [style*="display: flex"] { flex-wrap: wrap; }
-  .pedido-resumo > * { max-width: 100%; }
-  .status-select { max-width: 100%; }
-  .btn-toggle-fechar { white-space: normal; text-align: center; }
-  .review-admin-item { flex-wrap: wrap; gap: 10px; }
-}
-</style>
-<style>
-/* ---------- Telemóvel: margem lateral nas páginas centradas ---------- */
-@media (max-width: 880px) {
-  main.wrap { padding-left: 22px; padding-right: 22px; }
-  .pedido-card-actions { flex-wrap: wrap; }
-}
-</style>
 </head>
 <body>
-
 <main class="wrap" style="padding-bottom: 80px;">
-
-  <div id="admin-conteudo">
-
-    <div class="admin-header">
+  <div class="admin-header">
+    <div>
+      <p class="eyebrow">Painel de administração</p>
       <h1>Calendário</h1>
-      <nav id="admin-nav" data-ativo="google" aria-label="Secções do painel"></nav>
-    <script src="/admin/admin-nav.js"></script>
+      <p class="admin-ola" id="agenda-resumo"></p>
     </div>
+      <nav id="admin-nav" data-ativo="calendario" aria-label="Secções do painel"></nav>
+      <script src="/admin/admin-nav.js"></script>
+  </div>
 
-    <p class="calendario-ajuda">
-      <strong>Não tornes o calendário público.</strong> Em vez disso, no Google Calendar de cada
-      pessoa: Definições → escolhe o calendário → "Partilhar com pessoas específicas" → adiciona
-      o email de cada conta Google que deve poder ver (com a permissão "Ver todos os detalhes do
-      evento"). Só quem tiver sessão iniciada numa dessas contas consegue ver o conteúdo aqui —
-      as outras pessoas veem o espaço em branco, mesmo que abram esta página.
-      Depois, em "Integrar calendário", copia o <strong>ID do calendário</strong> e cola-o abaixo.
-    </p>
+  <section class="painel so-agenda" id="aviso-conflitos" hidden>
+    <h2>Conflitos de datas</h2>
+    <p class="sub">Eventos que chocam. Clica para ver o dia.</p>
+    <ul class="conflitos-lista" id="conflitos-lista"></ul>
+  </section>
 
+  <div class="agenda-barra">
+    <div class="vistas" role="group" aria-label="Vista">
+      <button type="button" data-vista="mes" aria-pressed="true">Mês</button>
+      <button type="button" data-vista="semana" aria-pressed="false">Semana</button>
+      <button type="button" data-vista="dia" aria-pressed="false">Dia</button>
+      <button type="button" data-vista="google" aria-pressed="false">Google</button>
+    </div>
+    <div class="agenda-nav so-agenda">
+      <button type="button" id="ag-anterior" aria-label="Anterior">&lsaquo;</button>
+      <button type="button" id="ag-hoje" class="hoje">Hoje</button>
+      <button type="button" id="ag-seguinte" aria-label="Seguinte">&rsaquo;</button>
+    </div>
+    <h2 id="agenda-titulo" class="so-agenda"></h2>
+    <a class="btn btn-primary" id="btn-novo-evento" href="/admin/evento.html" style="width:auto; padding: 0.6em 1.3em;">+ Novo evento</a>
+  </div>
+
+  <p class="form-feedback erro" id="agenda-erro" hidden></p>
+  <div id="agenda-corpo" class="so-agenda"></div>
+
+  <section class="painel" id="vista-google" aria-labelledby="google-t">
+    <h2 id="google-t">Calendários Google</h2>
+    <p class="sub">Os calendários Google da equipa, todos juntos. Só aparecem a quem tiver sessão iniciada numa conta com acesso.</p>
+    <details>
+      <summary>Como ligar um calendário Google</summary>
+      <p class="calendario-ajuda">
+        <strong>Não tornes o calendário público.</strong> Em vez disso, no Google Calendar de cada
+        pessoa: Definições → escolhe o calendário → "Partilhar com pessoas específicas" → adiciona
+        o email de cada conta Google que deve poder ver (com a permissão "Ver todos os detalhes do
+        evento"). Só quem tiver sessão iniciada numa dessas contas consegue ver o conteúdo aqui —
+        as outras pessoas veem o espaço em branco, mesmo que abram esta página.
+        Depois, em "Integrar calendário", copia o <strong>ID do calendário</strong> e cola-o abaixo.
+      </p>
+    </details>
     <form id="form-novo-calendario" class="novo-calendario-form">
       <input type="text" id="nome-calendario" placeholder="Nome (ex: Ana, Empregado 1)" required>
       <input type="text" id="id-calendario" placeholder="ID do calendário Google (ex: abc123@group.calendar.google.com)" required>
@@ -731,65 +625,232 @@ textarea { resize: vertical; }
       <button type="submit" class="btn btn-primary">Adicionar</button>
     </form>
     <p id="calendario-feedback" class="form-feedback" role="status" aria-live="polite"></p>
-
     <div id="lista-calendarios" class="lista-calendarios"></div>
-
     <div id="embed-container" class="embed-container"></div>
+  </section>
 
-  </div>
-
+  <section class="painel so-agenda" id="sem-data" hidden style="margin-top: 24px;">
+    <h2>Eventos sem data</h2>
+    <p class="sub">Ainda não têm data marcada, por isso não aparecem no calendário.</p>
+    <ul class="sem-data-lista" id="sem-data-lista"></ul>
+  </section>
 </main>
-
 <script>
-// Script partilhado por todas as páginas do painel de admin.
-// Substitui o antigo sistema de "chave de admin" por uma sessão a sério (cookie + login).
-// Tem de ser incluído ANTES do script próprio de cada página (admin.js, admin-chat.js, etc.).
-
 window.adminAtual = null;
-
-// Verifica se há sessão válida. Se não houver, manda logo para o login.
-// Devolve os dados do admin (username, role) quando a sessão é válida, ou null.
 async function protegerPaginaAdmin() {
   try {
     const resposta = await fetch('/api/admin/auth/me');
-    if (!resposta.ok) {
-      window.location.href = '/admin/login.html';
-      return null;
-    }
+    if (!resposta.ok) { window.location.href = '/admin/login.html'; return null; }
     const dados = await resposta.json();
     window.adminAtual = dados.admin;
-
-    // Elementos marcados com esta classe só aparecem para o dono da conta (ex: link "Utilizadores")
-    document.querySelectorAll('.admin-so-owner').forEach((el) => {
-      el.hidden = dados.admin.role !== 'owner';
-    });
-
+    document.querySelectorAll('.admin-so-owner').forEach((el) => { el.hidden = dados.admin.role !== 'owner'; });
     return dados.admin;
   } catch (erro) {
     window.location.href = '/admin/login.html';
     return null;
   }
 }
-
 document.getElementById('btn-sair')?.addEventListener('click', async () => {
   await fetch('/api/admin/auth/logout', { method: 'POST' });
   window.location.href = '/admin/login.html';
 });
-</script>
-<script>
-const formNovoCalendario = document.getElementById('form-novo-calendario');
-const inputNome = document.getElementById('nome-calendario');
-const inputId = document.getElementById('id-calendario');
-const inputCor = document.getElementById('cor-calendario');
-const calendarioFeedback = document.getElementById('calendario-feedback');
-const listaCalendarios = document.getElementById('lista-calendarios');
-const embedContainer = document.getElementById('embed-container');
-
-function escaparHtml(texto) {
+function esc(texto) {
   const div = document.createElement('div');
-  div.textContent = texto || '';
+  div.textContent = texto == null ? '' : String(texto);
   return div.innerHTML;
 }
+</script>
+<script>
+
+const pad = (n) => String(n).padStart(2, '0');
+const chave = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const deChave = (c) => { const [a, m, d] = c.split('-').map(Number); return new Date(a, m - 1, d); };
+const hojeLocal = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const chaveEvento = (e) => (e.dataEvento ? String(e.dataEvento).slice(0, 10) : null);
+const DIAS_CURTOS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+
+let vista = 'mes';
+let ref = hojeLocal();
+let eventos = [];
+let porDia = {};
+
+function indexar() {
+  porDia = {};
+  eventos.forEach((e) => {
+    const k = chaveEvento(e);
+    if (!k) return;
+    (porDia[k] = porDia[k] || []).push(e);
+  });
+  Object.values(porDia).forEach((lista) => lista.sort((a, b) => (a.horaInicio || '99:99').localeCompare(b.horaInicio || '99:99') || a.nome.localeCompare(b.nome)));
+}
+
+const temConflito = (e) => e.estado !== 'cancelado' && (e.conflitos || []).some((c) => c.nivel === 'conflito');
+const classeEstado = (e) => `${e.estado || 'agendado'}${temConflito(e) ? ' conflito' : ''}`;
+const horario = (e) => (e.horaInicio ? (e.horaFim ? `${e.horaInicio}–${e.horaFim}` : e.horaInicio) : 'Hora por definir');
+
+function inicioDaSemana(d) {
+  const r = new Date(d);
+  r.setDate(r.getDate() - ((r.getDay() + 6) % 7));
+  return r;
+}
+
+function atualizarUrl() {
+  const url = new URL(window.location.href);
+  url.searchParams.set('vista', vista);
+  url.searchParams.set('data', chave(ref));
+  window.history.replaceState(null, '', url);
+  document.getElementById('btn-novo-evento').href = `/admin/evento.html?data=${chave(ref)}`;
+}
+
+function titulo() {
+  if (vista === 'mes') return ref.toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' });
+  if (vista === 'semana') {
+    const a = inicioDaSemana(ref), b = new Date(a); b.setDate(b.getDate() + 6);
+    return `${a.toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' })} – ${b.toLocaleDateString('pt-PT', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  }
+  return ref.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function chipHtml(e) {
+  const hora = e.horaInicio ? `${e.horaInicio} ` : '';
+  return `<a class="chip ${classeEstado(e)}" href="/admin/evento.html?id=${esc(e._id)}" title="${esc(e.nome)}${e.tipoEvento ? ' · ' + esc(e.tipoEvento) : ''}">${temConflito(e) ? '⚠ ' : ''}${esc(hora)}${esc(e.nome)}</a>`;
+}
+
+function cartaoHtml(e, detalhado) {
+  const conflitos = (e.conflitos || []);
+  const linhas = [e.tipoEvento, e.numeroConvidados ? `${e.numeroConvidados} convidados` : null, e.localEvento].filter(Boolean).join(' · ');
+  let extra = '';
+  if (detalhado) {
+    const equipa = (e.equipa || []).map((m) => esc(m.nome) + (m.funcao ? ` (${esc(m.funcao)})` : '')).join(', ');
+    const pct = e.checklistTotal ? Math.round((e.checklistFeitas / e.checklistTotal) * 100) : 0;
+    extra = `<div class="ev-extra">
+      ${e.horaMontagem ? `<div>Montagem às ${esc(e.horaMontagem)}</div>` : ''}
+      ${equipa ? `<div>Equipa: ${equipa}</div>` : ''}
+      ${e.checklistTotal ? `<div>Checklist: ${e.checklistFeitas} de ${e.checklistTotal}<div class="barra"><span style="width:${pct}%"></span></div></div>` : ''}
+    </div>`;
+  }
+  const avisos = e.estado === 'cancelado' ? '' : conflitos.map((c) => `<div class="ev-conflito${c.nivel === 'aviso' ? ' leve' : ''}">${c.nivel === 'aviso' ? 'Atenção' : '⚠ Conflito'} com ${esc(c.nome)}: ${esc(c.motivo)}</div>`).join('');
+  return `<a class="ev-card ${classeEstado(e)}" href="/admin/evento.html?id=${esc(e._id)}">
+    <span class="ev-hora">${esc(horario(e))}</span>
+    <strong>${esc(e.nome)}</strong>
+    ${linhas ? `<small>${esc(linhas)}</small>` : ''}
+    ${extra}${avisos}
+  </a>`;
+}
+
+function renderizarMes() {
+  const primeiro = new Date(ref.getFullYear(), ref.getMonth(), 1);
+  const deslocamento = (primeiro.getDay() + 6) % 7;
+  const diasNoMes = new Date(ref.getFullYear(), ref.getMonth() + 1, 0).getDate();
+  const semanas = Math.ceil((deslocamento + diasNoMes) / 7);
+  const inicio = new Date(primeiro); inicio.setDate(1 - deslocamento);
+  const hoje = chave(hojeLocal());
+
+  let celulas = '';
+  for (let i = 0; i < semanas * 7; i++) {
+    const d = new Date(inicio); d.setDate(inicio.getDate() + i);
+    const k = chave(d);
+    const lista = porDia[k] || [];
+    const visiveis = lista.slice(0, 3).map(chipHtml).join('');
+    const mais = lista.length > 3 ? `<span class="mais">+${lista.length - 3} mais</span>` : '';
+    const pontos = lista.length ? `<span class="pontos">${lista.slice(0, 4).map((e) => `<i class="ponto ${classeEstado(e).replace(' conflito', '')}${temConflito(e) ? ' conflito' : ''}"></i>`).join('')}</span>` : '';
+    celulas += `<div class="mes-dia${d.getMonth() !== ref.getMonth() ? ' fora' : ''}${k === hoje ? ' hoje' : ''}" data-dia="${k}" role="button" tabindex="0" aria-label="${d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' })}${lista.length ? ', ' + lista.length + ' eventos' : ''}">
+      <span class="num">${d.getDate()}</span>${visiveis}${mais}${pontos}</div>`;
+  }
+  return `<div class="mes-cabecalho">${DIAS_CURTOS.map((n) => `<span>${n}</span>`).join('')}</div><div class="mes-grelha">${celulas}</div>`;
+}
+
+function renderizarSemana() {
+  const inicio = inicioDaSemana(ref);
+  const hoje = chave(hojeLocal());
+  let colunas = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(inicio); d.setDate(inicio.getDate() + i);
+    const k = chave(d);
+    const lista = porDia[k] || [];
+    colunas += `<div class="semana-col${k === hoje ? ' hoje' : ''}">
+      <h3 data-dia="${k}">${DIAS_CURTOS[i]}<b>${d.getDate()}</b></h3>
+      ${lista.length ? lista.map((e) => cartaoHtml(e, false)).join('') : '<small style="color:var(--taupe)">Sem eventos</small>'}
+    </div>`;
+  }
+  return `<div class="semana-grelha">${colunas}</div>`;
+}
+
+function renderizarDia() {
+  const k = chave(ref);
+  const lista = porDia[k] || [];
+  if (!lista.length) {
+    return `<div class="painel dia-vazio">Não há eventos neste dia.<br><a class="btn btn-primary" href="/admin/evento.html?data=${k}">Criar evento neste dia</a></div>`;
+  }
+  return `<div class="dia-lista">${lista.map((e) => cartaoHtml(e, true)).join('')}</div>`;
+}
+
+function renderizarConflitos() {
+  const hoje = chave(hojeLocal());
+  const vistos = new Set();
+  const itens = [];
+  eventos.filter((e) => temConflito(e) && chaveEvento(e) >= hoje).forEach((e) => {
+    (e.conflitos || []).filter((c) => c.nivel === 'conflito').forEach((c) => {
+      const par = [e._id, c.eventoId].sort().join('-');
+      if (vistos.has(par)) return;
+      vistos.add(par);
+      itens.push({ dia: chaveEvento(e), texto: `${deChave(chaveEvento(e)).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' })} — ${e.nome} e ${c.nome} · ${c.motivo}` });
+    });
+  });
+  itens.sort((a, b) => a.dia.localeCompare(b.dia));
+  const secao = document.getElementById('aviso-conflitos');
+  secao.hidden = itens.length === 0;
+  document.getElementById('conflitos-lista').innerHTML = itens.slice(0, 8).map((i) => `<li><button type="button" data-dia="${i.dia}">${esc(i.texto)}</button></li>`).join('');
+}
+
+function renderizarSemData() {
+  const sem = eventos.filter((e) => !chaveEvento(e) && e.estado === 'agendado');
+  document.getElementById('sem-data').hidden = sem.length === 0;
+  document.getElementById('sem-data-lista').innerHTML = sem.map((e) => `<li><a href="/admin/evento.html?id=${esc(e._id)}">${esc(e.nome)}</a>${e.tipoEvento ? ' · ' + esc(e.tipoEvento) : ''}</li>`).join('');
+}
+
+function renderizar() {
+  document.body.dataset.vista = vista;
+  if (vista === 'google') {
+    document.querySelectorAll('.vistas button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vista === vista)));
+    carregarGoogle();
+    atualizarUrl();
+    return;
+  }
+  const t = titulo();
+  document.getElementById('agenda-titulo').textContent = t.charAt(0).toUpperCase() + t.slice(1);
+  document.getElementById('agenda-corpo').innerHTML = vista === 'mes' ? renderizarMes() : (vista === 'semana' ? renderizarSemana() : renderizarDia());
+  document.querySelectorAll('.vistas button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vista === vista)));
+  atualizarUrl();
+}
+
+function mover(sentido) {
+  const d = new Date(ref);
+  if (vista === 'mes') { d.setDate(1); d.setMonth(d.getMonth() + sentido); }
+  else d.setDate(d.getDate() + sentido * (vista === 'semana' ? 7 : 1));
+  ref = d;
+  renderizar();
+}
+
+document.querySelectorAll('.vistas button').forEach((b) => b.addEventListener('click', () => { vista = b.dataset.vista; renderizar(); }));
+document.getElementById('ag-anterior').addEventListener('click', () => mover(-1));
+document.getElementById('ag-seguinte').addEventListener('click', () => mover(1));
+document.getElementById('ag-hoje').addEventListener('click', () => { ref = hojeLocal(); renderizar(); });
+
+function irParaDia(k) { ref = deChave(k); vista = 'dia'; renderizar(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+document.addEventListener('click', (evento) => {
+  if (evento.target.closest('a.chip')) return;
+  const alvo = evento.target.closest('[data-dia]');
+  if (alvo) irParaDia(alvo.dataset.dia);
+});
+document.addEventListener('keydown', (evento) => {
+  if (evento.key !== 'Enter' && evento.key !== ' ') return;
+  const alvo = evento.target.closest('.mes-dia[data-dia]');
+  if (alvo) { evento.preventDefault(); irParaDia(alvo.dataset.dia); }
+});
+
+// ---------- Vista "Google": calendários Google ligados ----------
+let googleCarregado = false;
 
 function montarUrlEmbed(calendarios) {
   const parametros = new URLSearchParams({ ctz: 'Europe/Lisbon', height: '650' });
@@ -800,71 +861,86 @@ function montarUrlEmbed(calendarios) {
   return `https://calendar.google.com/calendar/embed?${parametros.toString()}`;
 }
 
-async function carregarCalendarios() {
+async function carregarGoogle(forcar) {
+  if (googleCarregado && !forcar) return;
+  const lista = document.getElementById('lista-calendarios');
+  const embed = document.getElementById('embed-container');
   const resposta = await fetch('/api/calendarios');
   if (!resposta.ok) {
-    listaCalendarios.innerHTML = '<p class="sem-resultados">Não foi possível carregar os calendários.</p>';
+    lista.innerHTML = '<p class="embed-vazio">Não foi possível carregar os calendários.</p>';
     return;
   }
-
   const calendarios = await resposta.json();
-
-  listaCalendarios.innerHTML = calendarios.length === 0
-    ? ''
-    : calendarios.map((cal) => `
-        <span class="calendario-chip">
-          <span class="bolinha" style="background:${cal.cor}"></span>
-          ${escaparHtml(cal.nome)}
-          <button type="button" data-id="${cal._id}" title="Remover">&times;</button>
-        </span>
-      `).join('');
-
-  embedContainer.innerHTML = calendarios.length === 0
-    ? '<p class="embed-vazio">Adiciona pelo menos um calendário para o veres aqui.</p>'
-    : `<iframe src="${montarUrlEmbed(calendarios)}" frameborder="0" scrolling="no"></iframe>`;
+  googleCarregado = true;
+  lista.innerHTML = calendarios.map((cal) => `
+    <span class="calendario-chip"><span class="bolinha" style="background:${esc(cal.cor)}"></span>${esc(cal.nome)}
+      <button type="button" data-id="${esc(cal._id)}" title="Remover" aria-label="Remover o calendário ${esc(cal.nome)}">&times;</button></span>`).join('');
+  embed.innerHTML = calendarios.length === 0
+    ? '<p class="embed-vazio">Adiciona pelo menos um calendário Google para o veres aqui.</p>'
+    : `<iframe src="${esc(montarUrlEmbed(calendarios))}" title="Calendários Google" frameborder="0" scrolling="no"></iframe>`;
 }
 
-listaCalendarios.addEventListener('click', async (event) => {
-  const id = event.target.dataset.id;
-  if (!id) return;
+document.getElementById('lista-calendarios').addEventListener('click', async (evento) => {
+  const botao = evento.target.closest('button[data-id]');
+  if (!botao) return;
   if (!confirm('Remover este calendário da lista? (o calendário no Google não é afetado)')) return;
-
-  await fetch(`/api/calendarios/${id}`, {
-    method: 'DELETE',
-  });
-  carregarCalendarios();
+  await fetch(`/api/calendarios/${botao.dataset.id}`, { method: 'DELETE' });
+  carregarGoogle(true);
 });
 
-formNovoCalendario.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  calendarioFeedback.textContent = '';
-  calendarioFeedback.className = 'form-feedback';
-
-  const nome = inputNome.value.trim();
-  const googleCalendarId = inputId.value.trim();
+document.getElementById('form-novo-calendario').addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  const feedback = document.getElementById('calendario-feedback');
+  feedback.textContent = '';
+  feedback.className = 'form-feedback';
+  const nome = document.getElementById('nome-calendario').value.trim();
+  const googleCalendarId = document.getElementById('id-calendario').value.trim();
   if (!nome || !googleCalendarId) return;
 
   const resposta = await fetch('/api/calendarios', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ nome, googleCalendarId, cor: inputCor.value }),
+    body: JSON.stringify({ nome, googleCalendarId, cor: document.getElementById('cor-calendario').value }),
   });
-  const resultado = await resposta.json();
-
+  const resultado = await resposta.json().catch(() => ({}));
   if (!resposta.ok) {
-    calendarioFeedback.textContent = resultado.erro || 'Não foi possível adicionar o calendário.';
-    calendarioFeedback.classList.add('erro');
+    feedback.textContent = resultado.erro || 'Não foi possível adicionar o calendário.';
+    feedback.classList.add('erro');
     return;
   }
-
-  formNovoCalendario.reset();
-  inputCor.value = '#6B2A34';
-  carregarCalendarios();
+  evento.target.reset();
+  document.getElementById('cor-calendario').value = '#6B2A34';
+  carregarGoogle(true);
 });
 
-protegerPaginaAdmin().then((admin) => {
-  if (admin) carregarCalendarios();
-});
+
+async function carregar() {
+  try {
+    const resposta = await fetch('/api/eventos');
+    if (resposta.status === 401) { window.location.href = '/admin/login.html'; return; }
+    if (!resposta.ok) throw new Error('falhou');
+    eventos = await resposta.json();
+  } catch (erro) {
+    const el = document.getElementById('agenda-erro');
+    el.textContent = 'Não foi possível carregar os eventos. Tenta atualizar a página.';
+    el.hidden = false;
+    eventos = [];
+  }
+  indexar();
+  const hoje = chave(hojeLocal());
+  const futuros = eventos.filter((e) => e.estado === 'agendado' && chaveEvento(e) && chaveEvento(e) >= hoje).length;
+  document.getElementById('agenda-resumo').textContent = futuros === 1 ? '1 evento agendado pela frente.' : `${futuros} eventos agendados pela frente.`;
+  renderizarConflitos();
+  renderizarSemData();
+  renderizar();
+}
+
+const params = new URLSearchParams(window.location.search);
+if (['mes', 'semana', 'dia', 'google'].includes(params.get('vista'))) vista = params.get('vista');
+if (/^\d{4}-\d{2}-\d{2}$/.test(params.get('data') || '')) ref = deChave(params.get('data'));
+
+protegerPaginaAdmin().then((admin) => { if (admin) carregar(); });
+
 </script>
 </body>
 </html>

@@ -473,7 +473,7 @@ textarea { resize: vertical; }
 .etiqueta-estado.realizado { background: #2E6B4F; } .etiqueta-estado.cancelado { background: var(--taupe); }
 .aviso-conflito { border-left: 4px solid var(--wine); background: rgba(107,42,52,0.08); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; }
 .aviso-conflito.leve { border-left-color: var(--gold); background: rgba(176,139,79,0.12); }
-@media (max-width: 860px) { }
+@media (max-width: 860px) { .admin-header { flex-direction: column; } }
 @media (max-width: 640px) { main.wrap { padding-left: 20px; padding-right: 20px; } }
 </style>
 <style>
@@ -531,11 +531,11 @@ main.ficha { max-width: 860px; padding-bottom: 90px; }
       <p class="eyebrow">Painel de administração</p>
       <h1 style="font-size: 1.5rem;">Ficha do evento</h1>
     </div>
-      <nav id="admin-nav" data-ativo="agenda" aria-label="Secções do painel"></nav>
+      <nav id="admin-nav" data-ativo="calendario" aria-label="Secções do painel"></nav>
       <script src="/admin/admin-nav.js"></script>
   </div>
 
-  <p><a href="/admin/agenda.html" id="voltar-agenda">&larr; Voltar à agenda</a></p>
+  <p><a href="/admin/calendario.html" id="voltar-calendario">&larr; Voltar ao calendário</a></p>
   <p id="estado-carregamento">A carregar...</p>
   <p id="estado-erro" class="erro" hidden>Evento não encontrado.</p>
 
@@ -744,7 +744,7 @@ function renderizarLigacoes(e) {
   if (e.quoteRequestId) links.push(`<a class="btn-pequeno" href="/admin/chat.html?id=${esc(e.quoteRequestId)}">Ver conversa do pedido</a>`);
   if (e.linkMapa) links.push(`<a class="btn-pequeno" href="${esc(e.linkMapa)}" target="_blank" rel="noopener">Abrir mapa</a>`);
   if (e.dataEvento) links.push(`<a class="btn-pequeno" href="${esc(linkGoogleCalendar(e))}" target="_blank" rel="noopener">Adicionar ao Google Calendar</a>`);
-  if (e.dataEvento) links.push(`<a class="btn-pequeno" href="/admin/agenda.html?vista=dia&data=${esc(String(e.dataEvento).slice(0, 10))}">Ver o dia na agenda</a>`);
+  if (e.dataEvento) links.push(`<a class="btn-pequeno" href="/admin/calendario.html?vista=dia&data=${esc(String(e.dataEvento).slice(0, 10))}">Ver o dia no calendário</a>`);
   $('ficha-ligacoes').innerHTML = links.join('');
 }
 
@@ -880,13 +880,13 @@ $('btn-apagar').addEventListener('click', async () => {
   if (!confirm('Apagar este evento para sempre? O orçamento de origem, se existir, fica livre para ser convertido outra vez.')) return;
   const resposta = await fetch(`/api/eventos/${idEvento}`, { method: 'DELETE' });
   if (!resposta.ok) { feedbackGuardar('Não foi possível apagar o evento.', true); return; }
-  window.location.href = '/admin/agenda.html';
+  window.location.href = '/admin/calendario.html';
 });
 
 async function iniciar() {
   $('estado-carregamento').hidden = true;
   if (!idEvento) {
-    // Evento novo (feito à mão). A data pode vir da agenda (?data=AAAA-MM-DD).
+    // Evento novo (feito à mão). A data pode vir do calendário (?data=AAAA-MM-DD).
     $('conteudo').hidden = false;
     $('ficha-titulo').textContent = 'Novo evento';
     $('painel-checklist').hidden = true;

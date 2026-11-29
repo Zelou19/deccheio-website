@@ -1,7 +1,7 @@
 /*
  * Menu único do painel de administração (botão de 3 tracinhos + painel lateral).
  *
- * Em cada página basta ter:   <nav id="admin-nav" data-ativo="agenda"></nav>
+ * Em cada página basta ter:   <nav id="admin-nav" data-ativo="calendario"></nav>
  * e incluir este ficheiro:    <script src="/admin/admin-nav.js"></script>   (depois do <nav>)
  *
  * Para acrescentar ou mudar uma página do menu, edita só a lista ITENS aqui em baixo.
@@ -19,15 +19,19 @@
       ['painel', '/admin/', 'Painel'],
       ['pedidos', '/admin/pedidos.html', 'Pedidos'],
       ['orcamentos', '/admin/orcamentos.html', 'Orçamentos'],
-      ['agenda', '/admin/agenda.html', 'Agenda'],
+      ['calendario', '/admin/calendario.html', 'Calendário'],
       ['clientes', '/admin/clientes.html', 'Clientes'],
-      ['financas', '/admin/financas.html', 'Finanças'],
+    ]],
+    ['Finanças', [
+      ['financas', '/admin/financas.html', 'Resumo financeiro'],
+      ['pagamentos', '/admin/pagamentos.html', 'Pagamentos'],
+      ['despesas', '/admin/despesas.html', 'Despesas'],
+      ['estatisticas', '/admin/estatisticas.html', 'Estatísticas'],
     ]],
     ['Site', [
       ['portfolio', '/admin/eventos.html', 'Os nossos eventos'],
       ['parceiros', '/admin/parceiros.html', 'Parceiros'],
       ['reviews', '/admin/reviews.html', 'Avaliações', true],
-      ['google', '/admin/calendario.html', 'Calendário Google'],
     ]],
     ['Conta', [
       ['conta', '/admin/conta.html', 'A minha conta'],
