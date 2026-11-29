@@ -1375,6 +1375,13 @@ textarea { resize: vertical; }
       <div id="cat-itens" class="orc-catalogo-itens"></div>
     </div>
 
+    <div class="orc-catalogo" id="orc-galeria" hidden>
+      <h3 class="orc-catalogo-titulo">Galeria de decorações</h3>
+      <p class="chat-hint">Clica numa decoração para a juntar ao orçamento com o preço indicativo. Depois podes mudar a descrição, a quantidade e o preço. <a href="/admin/decoracoes.html" target="_blank" rel="noopener">Abrir a galeria</a></p>
+      <select id="gal-categoria" aria-label="Categoria da galeria"></select>
+      <div id="gal-itens" class="orc-catalogo-itens"></div>
+    </div>
+
     <div class="orc-totais">
       <div class="form-row orc-desconto-row">
         <label for="orc-desconto">Desconto (€)</label>
@@ -1759,6 +1766,64 @@ elCatItens.addEventListener('click', (evento) => {
   feedback.classList.remove('erro');
 });
 
+// ---------- Galeria de decorações ----------
+// Vem de GET /api/decoracoes (só a capa de cada uma). Cada clique junta uma linha ao orçamento
+// com o nome, a categoria e o preço indicativo; é uma cópia, por isso editar ou apagar a
+// decoração depois não mexe nos orçamentos já feitos.
+const elGaleria = document.getElementById('orc-galeria');
+const selectGalCategoria = document.getElementById('gal-categoria');
+const elGalItens = document.getElementById('gal-itens');
+let galeria = [];
+
+async function carregarGaleria() {
+  try {
+    const resposta = await fetch('/api/decoracoes');
+    if (!resposta.ok) return;
+    galeria = await resposta.json();
+  } catch (erro) {
+    return; // sem galeria o editor continua a funcionar como antes
+  }
+  if (!galeria.length) return;
+  const categorias = [...new Set(galeria.map((d) => d.categoria || 'Outras'))].sort((a, b) => a.localeCompare(b, 'pt'));
+  selectGalCategoria.innerHTML = categorias.map((c) => `<option value="${escaparAtributo(c)}">${escaparAtributo(c)}</option>`).join('');
+  elGaleria.hidden = false;
+  renderizarGaleria();
+}
+
+function renderizarGaleria() {
+  const lista = galeria.filter((d) => (d.categoria || 'Outras') === selectGalCategoria.value);
+  elGalItens.innerHTML = lista.map((d) => `
+    <div class="orc-catalogo-linha">
+      ${d.fotos && d.fotos[0] ? `<img class="orc-cat-thumb" src="${escaparAtributo(d.fotos[0])}" alt="" loading="lazy">` : ''}
+      <button type="button" class="orc-catalogo-item" data-id="${escaparAtributo(d._id)}">
+        <span>${escaparAtributo(d.nome)}</span>
+        <strong>${d.precoIndicativo != null ? formatarMoeda(d.precoIndicativo) : 'sem preço'}</strong>
+      </button>
+    </div>`).join('');
+}
+
+selectGalCategoria.addEventListener('change', renderizarGaleria);
+
+elGalItens.addEventListener('click', (evento) => {
+  const botao = evento.target.closest('.orc-catalogo-item');
+  if (!botao) return;
+  const d = galeria.find((x) => x._id === botao.dataset.id);
+  if (!d) return;
+
+  // Se só existir uma linha em branco (a que aparece num orçamento vazio), ocupa-se essa
+  corpoItens.querySelectorAll('tr').forEach((tr) => {
+    const vazia = !tr.querySelector('.item-descricao').value.trim() && !Number(tr.querySelector('.item-preco').value);
+    if (vazia) tr.remove();
+  });
+
+  criarLinhaItem({ descricao: d.nome, secao: d.categoria || 'Outras', quantidade: 1, precoUnitario: d.precoIndicativo ?? 0 });
+  recalcular();
+  feedback.textContent = d.precoIndicativo != null
+    ? `Adicionado: ${d.nome}`
+    : `Adicionado: ${d.nome} — esta decoração não tem preço indicativo, preenche o preço.`;
+  feedback.classList.remove('erro');
+});
+
 // ---------- Imagens de inspiração ----------
 // Reduz a imagem para no máximo 1600px no lado maior e converte para JPEG a 80% de qualidade
 // (mesma lógica usada no chat, para as imagens não ficarem pesadas).
@@ -1960,6 +2025,7 @@ function prepararFormularioVazio() {
 async function carregar() {
   await carregarCatalogo();
   prepararCatalogo();
+  carregarGaleria(); // não bloqueia o resto: se falhar, o editor funciona na mesma
 
   if (!idOrcamento) {
     elCarregamento.hidden = true;

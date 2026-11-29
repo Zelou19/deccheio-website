@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Galeria de decorações — Admin — De Cheio</title>
+<style>
+/* ---------- Tipos de letra (alojados no próprio site — não se pede nada à Google) ---------- */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/fraunces-opsz.woff2) format('woff2-variations'), url(/fonts/fraunces-opsz.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Work Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/work-sans.woff2) format('woff2-variations'), url(/fonts/work-sans.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #FAF6EF;
+  --bg-alt: #F1E9DC;
+  --ink: #322D28;
+  --taupe: #8C8175;
+  --gold: #B08B4F;
+  --wine: #6B2A34;
+
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Work Sans', sans-serif;
+
+  --wrap: 1120px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0 0 0.4em;
+}
+
+h1 { font-size: clamp(2.4rem, 5vw, 3.8rem); line-height: 1.08; font-weight: 500; }
+h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+h3 { font-size: 1.15rem; }
+
+p { margin: 0 0 1em; color: var(--ink); }
+
+a { color: inherit; }
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 0.9em;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.9em 1.8em;
+  border-radius: 2px;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--wine);
+  color: var(--bg);
+}
+.btn-primary:hover { background: #591f28; }
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(250, 246, 239, 0.92);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(50, 45, 40, 0.08);
+}
+
+.header-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.brand-word { font-weight: 500; }
+.brand-heart { width: 20px; height: 18px; object-fit: contain; }
+.brand-small { font-size: 1.05rem; }
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 0.92rem;
+}
+
+.site-nav a { text-decoration: none; color: var(--ink); }
+.site-nav a:hover { color: var(--wine); }
+
+.nav-cta {
+  background: var(--ink);
+  color: var(--bg) !important;
+  padding: 0.55em 1.3em;
+  border-radius: 2px;
+  font-weight: 600;
+}
+.nav-cta:hover { background: var(--wine) !important; }
+
+/* ---------- Menu hambúrguer (só aparece em mobile) ---------- */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.nav-toggle span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--ink);
+  border-radius: 2px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 90px 0 110px;
+}
+
+.hero-motif {
+  position: absolute;
+  top: -60px;
+  right: -140px;
+  width: 620px;
+  height: 580px;
+  color: var(--gold);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.hero-inner { position: relative; max-width: 680px; }
+
+.hero-lede {
+  font-size: 1.1rem;
+  color: var(--ink);
+  max-width: 540px;
+}
+
+/* ---------- Serviços ---------- */
+.servicos { padding: 90px 0; background: var(--bg-alt); }
+
+.servicos-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-top: 40px;
+}
+
+.servico-card {
+  background: var(--bg);
+  padding: 28px 24px;
+  border-top: 2px solid var(--gold);
+}
+
+.servico-card p { color: var(--taupe); font-size: 0.95rem; margin-bottom: 0; }
+
+/* ---------- Como funciona ---------- */
+.como-funciona { padding: 90px 0; }
+
+.passos {
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+}
+
+.passos li { border-left: 1px solid rgba(50,45,40,0.15); padding-left: 24px; }
+
+.passo-num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--gold);
+  margin-bottom: 0.3em;
+}
+
+.passos p { color: var(--taupe); font-size: 0.95rem; }
+
+/* ---------- Orçamento (form) ---------- */
+.orcamento { padding: 90px 0 120px; background: var(--bg-alt); }
+
+.orcamento-inner {
+  display: grid;
+  grid-template-columns: 0.9fr 1.3fr;
+  gap: 64px;
+  align-items: start;
+}
+
+.orcamento-intro p:not(.eyebrow) { color: var(--taupe); max-width: 380px; }
+
+.orcamento-gate {
+  background: var(--bg);
+  padding: 36px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.orcamento-gate p {
+  color: var(--taupe);
+  max-width: 420px;
+  margin: 0 auto 20px;
+}
+
+.quote-form {
+  background: var(--bg);
+  padding: 36px;
+  border-radius: 4px;
+}
+
+.form-row { margin-bottom: 18px; }
+
+.form-row-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.opcional { font-weight: 400; color: var(--taupe); }
+
+.imagens-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.imagem-preview-item {
+  position: relative;
+  width: 76px;
+  height: 76px;
+}
+
+.imagem-preview-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid rgba(50,45,40,0.15);
+}
+
+.imagem-preview-remover {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: var(--wine);
+  color: var(--bg);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.imagem-preview-remover:hover { background: #4d1a21; }
+
+input[type="file"] {
+  padding: 10px 0;
+  border: none;
+  font-size: 0.85rem;
+}
+
+input, select, textarea {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  padding: 0.7em 0.8em;
+  border: 1px solid rgba(50,45,40,0.25);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+  border-color: var(--gold);
+}
+
+textarea { resize: vertical; }
+
+.btn-submit { width: 100%; margin-top: 8px; }
+
+.form-feedback {
+  margin: 14px 0 0;
+  font-size: 0.9rem;
+  min-height: 1.2em;
+}
+
+.form-feedback.sucesso { color: #2E6B4F; }
+.form-feedback.erro { color: var(--wine); }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  padding: 40px 0;
+  border-top: 1px solid rgba(50,45,40,0.1);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--taupe);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .servicos-grid { grid-template-columns: repeat(2, 1fr); }
+  .passos { grid-template-columns: 1fr; gap: 28px; }
+  .orcamento-inner { grid-template-columns: 1fr; }
+  .hero-motif { opacity: 0.22; right: -220px; }
+}
+
+@media (max-width: 760px) {
+  .nav-toggle { display: flex; }
+
+  .site-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    font-size: 0.92rem;
+    background: var(--bg);
+    border-bottom: 1px solid rgba(50, 45, 40, 0.08);
+    padding: 0 20px;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: max-height 0.25s ease, opacity 0.2s ease, padding 0.25s ease;
+  }
+
+  .site-nav.nav-aberto {
+    max-height: 60vh;
+    opacity: 1;
+    pointer-events: auto;
+    padding: 8px 20px 18px;
+  }
+
+  .site-nav a,
+  .site-nav span,
+  .site-nav button {
+    width: 100%;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(50, 45, 40, 0.06);
+  }
+
+  .site-nav .nav-cta {
+    text-align: center;
+    margin-top: 6px;
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .servicos-grid { grid-template-columns: 1fr; }
+  .form-row-split { grid-template-columns: 1fr; }
+  .footer-inner { flex-direction: column; gap: 10px; text-align: center; }
+  .hero { padding: 60px 0 80px; }
+}
+</style>
+<style>
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0;
+  border-bottom: 1px solid rgba(50,45,40,0.1);
+  margin-bottom: 32px;
+}
+
+.admin-header h1 {
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+.admin-sair {
+  font-size: 0.85rem;
+  color: var(--taupe);
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: var(--font-body);
+}
+.admin-sair:hover { color: var(--wine); }
+
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: var(--bg-alt);
+  border-radius: 6px;
+  padding: 18px 20px;
+  text-align: left;
+}
+
+.stat-card .stat-num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.stat-card .stat-label {
+  font-size: 0.78rem;
+  color: var(--taupe);
+  letter-spacing: 0.02em;
+}
+
+.stat-card.total { border-top: 3px solid var(--ink); }
+.stat-card.nao_respondido { border-top: 3px solid var(--wine); }
+.stat-card.em_andamento { border-top: 3px solid var(--gold); }
+.stat-card.concluido { border-top: 3px solid #2E6B4F; }
+
+.filtros-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.filtros-bar select,
+.filtros-bar input {
+  width: auto;
+  min-width: 160px;
+  font-size: 0.88rem;
+}
+
+.filtros-bar input[type="search"] { flex: 1; min-width: 200px; }
+
+.pedido-card {
+  position: relative;
+  background: var(--bg-alt);
+  border-radius: 6px;
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.status-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.status-dot[data-status="nao_respondido"] { background: var(--wine); }
+.status-dot[data-status="em_andamento"] { background: var(--gold); }
+.status-dot[data-status="concluido"] { background: #2E6B4F; }
+
+.pedido-card-info { flex: 1; min-width: 0; }
+
+.pedido-card-nome {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.pedido-card-meta {
+  font-size: 0.82rem;
+  color: var(--taupe);
+  margin-top: 2px;
+}
+
+.pedido-card-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--taupe);
+  background: var(--bg);
+  padding: 0.2em 0.7em;
+  border-radius: 999px;
+  margin-right: 8px;
+}
+
+.pedido-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.sem-resultados {
+  text-align: center;
+  color: var(--taupe);
+  padding: 40px 0;
+}
+
+@media (max-width: 700px) {
+  .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  .pedido-card { flex-direction: column; align-items: flex-start; }
+  .pedido-card-actions { width: 100%; justify-content: space-between; }
+}
+</style>
+<style>
+/* ---------- Admin: gestão de categorias ---------- */
+.nova-categoria-form {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.nova-categoria-form input {
+  flex: 1;
+  max-width: 320px;
+}
+
+.categoria-bloco {
+  background: var(--bg-alt);
+  border-radius: 6px;
+  padding: 22px 24px;
+  margin-bottom: 20px;
+}
+
+.categoria-bloco-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.categoria-bloco-header h3 { margin: 0; }
+
+.categoria-apagar {
+  font-size: 0.82rem;
+  color: var(--taupe);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+.categoria-apagar:hover { color: var(--wine); }
+
+.categoria-fotos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.foto-item {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.foto-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.foto-apagar {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(50,45,40,0.75);
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+.foto-apagar:hover { background: var(--wine); }
+
+.categoria-sem-fotos {
+  color: var(--taupe);
+  font-size: 0.88rem;
+  font-style: italic;
+  margin-bottom: 16px;
+}
+
+.upload-foto label {
+  display: inline-block;
+  font-size: 0.85rem;
+  padding: 0.6em 1.2em;
+  background: var(--bg);
+  border: 1px solid rgba(50,45,40,0.2);
+  border-radius: 2px;
+  cursor: pointer;
+  margin: 0;
+}
+.upload-foto label:hover { border-color: var(--gold); }
+.upload-foto input[type="file"] { display: none; }
+.upload-foto .upload-estado { font-size: 0.82rem; color: var(--taupe); margin-left: 10px; }
+
+/* ---------- Página principal: secção "Os nossos eventos" ---------- */
+.eventos { padding: 90px 0; background: var(--bg-alt); }
+
+.eventos-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 32px 0;
+}
+
+.eventos-aba {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.6em 1.3em;
+  border-radius: 999px;
+  border: 1px solid rgba(50,45,40,0.2);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.eventos-aba.ativa {
+  background: var(--wine);
+  border-color: var(--wine);
+  color: var(--bg);
+}
+
+.eventos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.eventos-grid .foto-item {
+  aspect-ratio: 4/3;
+  border-radius: 6px;
+}
+
+.eventos-vazio {
+  color: var(--taupe);
+  font-style: italic;
+}
+
+@media (max-width: 900px) {
+  .eventos-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .eventos-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .categoria-fotos-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
+}
+</style>
+<style>
+.gal-barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 20px 0 14px; }
+.gal-barra input[type="search"] { flex: 1; min-width: 200px; max-width: 360px; }
+.gal-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.gal-chip {
+  font-family: var(--font-body); font-size: 0.82rem; cursor: pointer;
+  padding: 0.4em 0.95em; border-radius: 999px;
+  border: 1px solid rgba(50,45,40,0.2); background: transparent; color: var(--ink);
+}
+.gal-chip:hover { background: var(--bg-alt); }
+.gal-chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.gal-chip small { opacity: 0.6; margin-left: 4px; }
+
+.gal-grelha { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+.gal-cartao {
+  display: flex; flex-direction: column; text-align: left; padding: 0; cursor: pointer;
+  background: var(--bg-alt); border: 1px solid transparent; border-radius: 8px; overflow: hidden;
+  font-family: var(--font-body); color: var(--ink);
+}
+.gal-cartao:hover { border-color: var(--gold); }
+.gal-cartao:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.gal-capa { aspect-ratio: 4 / 3; background: rgba(50,45,40,0.08); display: flex; align-items: center; justify-content: center; color: var(--taupe); font-size: 0.8rem; }
+.gal-capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gal-info { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; }
+.gal-nome { font-weight: 600; font-size: 0.95rem; overflow-wrap: anywhere; }
+.gal-meta { font-size: 0.78rem; color: var(--taupe); }
+.gal-preco { font-size: 0.85rem; color: var(--wine); font-weight: 600; }
+.gal-vazia { color: var(--taupe); }
+
+dialog.gal-dialogo {
+  width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 24px);
+  border: none; border-radius: 10px; padding: 0; background: var(--bg); color: var(--ink);
+  box-shadow: 0 20px 60px rgba(50,45,40,0.35);
+}
+dialog.gal-dialogo::backdrop { background: rgba(50,45,40,0.55); }
+.gal-dialogo-corpo { padding: 24px 26px 26px; overflow-y: auto; max-height: calc(100vh - 24px); box-sizing: border-box; }
+.gal-dialogo h2 { margin: 0 0 4px; font-size: 1.5rem; }
+.gal-fechar { position: absolute; top: 10px; right: 12px; background: none; border: none; font-size: 1.8rem; line-height: 1; cursor: pointer; color: var(--taupe); }
+.gal-grande { width: 100%; max-height: 420px; object-fit: contain; background: rgba(50,45,40,0.06); border-radius: 6px; display: block; margin: 14px 0 8px; }
+.gal-miniaturas { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.gal-miniaturas button { padding: 0; border: 2px solid transparent; border-radius: 4px; cursor: pointer; background: none; }
+.gal-miniaturas button[aria-current="true"] { border-color: var(--gold); }
+.gal-miniaturas img { width: 64px; height: 48px; object-fit: cover; display: block; border-radius: 2px; }
+.gal-descricao { white-space: pre-wrap; margin: 0 0 14px; }
+.gal-sec { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin: 16px 0 6px; }
+.gal-materiais { margin: 0; padding-left: 1.2em; }
+.gal-acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.gal-acoes .perigo { margin-left: auto; background: none; border: none; color: var(--wine); text-decoration: underline; cursor: pointer; font-family: var(--font-body); }
+
+.gal-form .form-row { margin-bottom: 14px; }
+.gal-form label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+.gal-form input[type="text"], .gal-form input[type="number"], .gal-form textarea { width: 100%; box-sizing: border-box; font-family: var(--font-body); font-size: 0.95rem; }
+.gal-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.gal-fotos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.gal-foto-edit { position: relative; width: 104px; }
+.gal-foto-edit img { width: 104px; height: 78px; object-fit: cover; border-radius: 4px; display: block; }
+.gal-foto-edit .rm { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%; border: none; background: rgba(107,42,52,0.92); color: #fff; cursor: pointer; line-height: 1; }
+.gal-foto-edit .capa-btn { margin-top: 4px; width: 100%; font-size: 0.72rem; background: none; border: 1px solid rgba(50,45,40,0.2); border-radius: 4px; cursor: pointer; padding: 2px 0; font-family: var(--font-body); color: var(--ink); }
+.gal-foto-edit .capa-tag { display: block; margin-top: 4px; text-align: center; font-size: 0.72rem; color: var(--gold); font-weight: 600; }
+.gal-mat-linha { display: grid; grid-template-columns: 1fr 90px 32px; gap: 8px; margin-bottom: 8px; }
+.gal-mat-linha button { background: none; border: none; font-size: 1.3rem; color: var(--taupe); cursor: pointer; }
+@media (max-width: 560px) {
+  .gal-dupla { grid-template-columns: 1fr; }
+  .gal-dialogo-corpo { padding: 20px 16px 22px; }
+}
+</style>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/img/logo512.png">
+<style>
+/* ---------- Telemóvel: nada deve passar da largura do ecrã ---------- */
+.wrap p, .review-texto, .review-admin-texto, .review-admin-autor, .msg-texto { overflow-wrap: anywhere; }
+.review-admin-item > div { min-width: 0; }
+@media (max-width: 640px) {
+  .admin-header { flex-wrap: wrap; gap: 12px; }
+  .admin-header > div { flex-wrap: wrap; gap: 4px 16px !important; }
+  .admin-sair { padding: 8px 0; }
+  .pedido-cabecalho { flex-wrap: wrap; gap: 12px; }
+  .wrap [style*="display:flex"] { flex-wrap: wrap; }
+  .wrap [style*="display: flex"] { flex-wrap: wrap; }
+  .pedido-resumo > * { max-width: 100%; }
+  .status-select { max-width: 100%; }
+  .btn-toggle-fechar { white-space: normal; text-align: center; }
+  .review-admin-item { flex-wrap: wrap; gap: 10px; }
+}
+</style>
+<style>
+/* ---------- Telemóvel: margem lateral nas páginas centradas ---------- */
+@media (max-width: 880px) {
+  main.wrap { padding-left: 22px; padding-right: 22px; }
+  .pedido-card-actions { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<main class="wrap" style="padding-bottom: 80px;">
+
+  <div id="admin-conteudo">
+
+    <div class="admin-header">
+      <h1>Galeria de decorações</h1>
+      <nav id="admin-nav" data-ativo="decoracoes" aria-label="Secções do painel"></nav>
+    <script src="/admin/admin-nav.js"></script>
+    </div>
+
+    <p style="color: var(--taupe); font-size: 0.9rem; max-width: 64ch;">
+      As decorações que a De Cheio faz, com fotos, preço indicativo e materiais. É só para a equipa:
+      no editor de orçamentos podes juntar uma decoração de um clique.
+    </p>
+
+    <div class="gal-barra">
+      <input type="search" id="gal-pesquisa" placeholder="Pesquisar por nome, categoria ou material..." aria-label="Pesquisar decorações">
+      <button type="button" id="gal-nova" class="btn btn-primary">+ Nova decoração</button>
+    </div>
+    <div id="gal-chips" class="gal-chips" role="group" aria-label="Filtrar por categoria"></div>
+    <div id="gal-grelha" class="gal-grelha" aria-live="polite"></div>
+
+    <dialog id="gal-dialogo" class="gal-dialogo" aria-labelledby="gal-titulo">
+      <button type="button" class="gal-fechar" id="gal-fechar" aria-label="Fechar">&times;</button>
+      <div class="gal-dialogo-corpo" id="gal-corpo"></div>
+    </dialog>
+
+  </div>
+
+</main>
+
+<script>
+// Script partilhado por todas as páginas do painel de admin.
+// Substitui o antigo sistema de "chave de admin" por uma sessão a sério (cookie + login).
+// Tem de ser incluído ANTES do script próprio de cada página (admin.js, admin-chat.js, etc.).
+
+window.adminAtual = null;
+
+// Verifica se há sessão válida. Se não houver, manda logo para o login.
+// Devolve os dados do admin (username, role) quando a sessão é válida, ou null.
+async function protegerPaginaAdmin() {
+  try {
+    const resposta = await fetch('/api/admin/auth/me');
+    if (!resposta.ok) {
+      window.location.href = '/admin/login.html';
+      return null;
+    }
+    const dados = await resposta.json();
+    window.adminAtual = dados.admin;
+
+    // Elementos marcados com esta classe só aparecem para o dono da conta (ex: link "Utilizadores")
+    document.querySelectorAll('.admin-so-owner').forEach((el) => {
+      el.hidden = dados.admin.role !== 'owner';
+    });
+
+    return dados.admin;
+  } catch (erro) {
+    window.location.href = '/admin/login.html';
+    return null;
+  }
+}
+
+document.getElementById('btn-sair')?.addEventListener('click', async () => {
+  await fetch('/api/admin/auth/logout', { method: 'POST' });
+  window.location.href = '/admin/login.html';
+});
+</script>
+<script>
+// ---------- Galeria de decorações ----------
+const elGrelha = document.getElementById('gal-grelha');
+const elChips = document.getElementById('gal-chips');
+const elPesquisa = document.getElementById('gal-pesquisa');
+const dialogo = document.getElementById('gal-dialogo');
+const elCorpo = document.getElementById('gal-corpo');
+
+let decoracoes = [];        // lista (só com a capa de cada uma)
+let categoriaAtiva = '';    // '' = todas
+const MAX_FOTOS = 6;
+
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const euros = (v) => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(v || 0);
+const semAcentos = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+async function api(url, opcoes) {
+  const resposta = await fetch(url, opcoes);
+  const dados = await resposta.json().catch(() => null);
+  if (!resposta.ok) throw new Error((dados && dados.erro) || 'Algo correu mal.');
+  return dados;
+}
+const jsonCom = (metodo, corpo) => ({ method: metodo, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+
+// ---------- Lista ----------
+async function carregar() {
+  try {
+    decoracoes = await api('/api/decoracoes');
+  } catch (erro) {
+    elGrelha.innerHTML = `<p class="gal-vazia">${esc(erro.message)}</p>`;
+    return;
+  }
+  desenhar();
+}
+
+function categorias() {
+  const contagem = new Map();
+  decoracoes.forEach((d) => contagem.set(d.categoria || 'Outras', (contagem.get(d.categoria || 'Outras') || 0) + 1));
+  return [...contagem.entries()].sort((a, b) => a[0].localeCompare(b[0], 'pt'));
+}
+
+function desenhar() {
+  const cats = categorias();
+  if (categoriaAtiva && !cats.some(([c]) => c === categoriaAtiva)) categoriaAtiva = '';
+  elChips.innerHTML = [['', decoracoes.length, 'Todas'], ...cats.map(([c, n]) => [c, n, c])]
+    .map(([valor, n, texto]) => `<button type="button" class="gal-chip" data-cat="${esc(valor)}" aria-pressed="${valor === categoriaAtiva}">${esc(texto)}<small>${n}</small></button>`)
+    .join('');
+
+  const q = semAcentos(elPesquisa.value.trim());
+  const visiveis = decoracoes.filter((d) => {
+    if (categoriaAtiva && (d.categoria || 'Outras') !== categoriaAtiva) return false;
+    if (!q) return true;
+    const alvo = semAcentos([d.nome, d.categoria, d.descricao, ...(d.materiais || []).map((m) => m.nome)].join(' '));
+    return alvo.includes(q);
+  });
+
+  if (!decoracoes.length) {
+    elGrelha.innerHTML = '<p class="gal-vazia">Ainda não há decorações. Carrega em "+ Nova decoração" para juntar a primeira.</p>';
+    return;
+  }
+  if (!visiveis.length) { elGrelha.innerHTML = '<p class="gal-vazia">Nenhuma decoração encontrada.</p>'; return; }
+
+  elGrelha.innerHTML = visiveis.map((d) => `
+    <button type="button" class="gal-cartao" data-id="${esc(d._id)}">
+      <span class="gal-capa">${d.fotos && d.fotos[0] ? `<img src="${esc(d.fotos[0])}" alt="" loading="lazy">` : 'Sem foto'}</span>
+      <span class="gal-info">
+        <span class="gal-nome">${esc(d.nome)}</span>
+        <span class="gal-meta">${esc(d.categoria || 'Outras')}${(d.materiais || []).length ? ` · ${d.materiais.length} materiais` : ''}</span>
+        <span class="gal-preco">${d.precoIndicativo != null ? `a partir de ${euros(d.precoIndicativo)}` : '<span class="gal-meta">Sem preço indicativo</span>'}</span>
+      </span>
+    </button>`).join('');
+}
+
+elChips.addEventListener('click', (e) => {
+  const b = e.target.closest('.gal-chip');
+  if (!b) return;
+  categoriaAtiva = b.dataset.cat;
+  desenhar();
+});
+elPesquisa.addEventListener('input', desenhar);
+elGrelha.addEventListener('click', (e) => {
+  const c = e.target.closest('.gal-cartao');
+  if (c) abrirDetalhe(c.dataset.id);
+});
+
+// ---------- Diálogo ----------
+function abrir() { if (!dialogo.open) dialogo.showModal(); }
+document.getElementById('gal-fechar').addEventListener('click', () => dialogo.close());
+dialogo.addEventListener('click', (e) => { if (e.target === dialogo) dialogo.close(); }); // clicar fora fecha
+
+async function abrirDetalhe(id) {
+  let d;
+  try { d = await api(`/api/decoracoes/${id}`); } catch (erro) { alert(erro.message); return; }
+  const fotos = d.fotos || [];
+  elCorpo.innerHTML = `
+    <h2 id="gal-titulo">${esc(d.nome)}</h2>
+    <div class="gal-meta">${esc(d.categoria || 'Outras')}</div>
+    ${fotos.length ? `<img class="gal-grande" id="gal-grande" src="${esc(fotos[0])}" alt="${esc(d.nome)}">` : ''}
+    ${fotos.length > 1 ? `<div class="gal-miniaturas">${fotos.map((f, i) => `<button type="button" data-i="${i}" aria-label="Foto ${i + 1}" ${i === 0 ? 'aria-current="true"' : ''}><img src="${esc(f)}" alt=""></button>`).join('')}</div>` : ''}
+    <p class="gal-preco" style="font-size:1.1rem;">${d.precoIndicativo != null ? `Preço indicativo: a partir de ${euros(d.precoIndicativo)}` : 'Sem preço indicativo'}</p>
+    ${d.descricao ? `<p class="gal-descricao">${esc(d.descricao)}</p>` : ''}
+    <div class="gal-sec">Materiais necessários</div>
+    ${(d.materiais || []).length ? `<ul class="gal-materiais">${d.materiais.map((m) => `<li>${esc(m.nome)} <span class="gal-meta">× ${esc(m.quantidade)}</span></li>`).join('')}</ul>` : '<p class="gal-meta">Ainda sem materiais.</p>'}
+    <div class="gal-acoes">
+      <button type="button" class="btn btn-primary" id="gal-editar">Editar</button>
+      <button type="button" class="perigo" id="gal-apagar">Apagar decoração</button>
+    </div>`;
+  elCorpo.querySelector('.gal-miniaturas')?.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-i]');
+    if (!b) return;
+    document.getElementById('gal-grande').src = fotos[Number(b.dataset.i)];
+    elCorpo.querySelectorAll('.gal-miniaturas button').forEach((x) => x.removeAttribute('aria-current'));
+    b.setAttribute('aria-current', 'true');
+  });
+  document.getElementById('gal-editar').addEventListener('click', () => abrirFormulario(d));
+  document.getElementById('gal-apagar').addEventListener('click', async () => {
+    if (!confirm(`Apagar "${d.nome}"? Os orçamentos que já a usam não mudam.`)) return;
+    try { await api(`/api/decoracoes/${d._id}`, { method: 'DELETE' }); dialogo.close(); carregar(); } catch (erro) { alert(erro.message); }
+  });
+  abrir();
+}
+
+// Reduz a foto (máx. 1200px) e converte para JPEG, para não pesar na base de dados.
+function reduzirFoto(ficheiro, lado = 1200, qualidade = 0.82) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(ficheiro);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', qualidade));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Não foi possível ler a imagem.')); };
+    img.src = url;
+  });
+}
+
+function abrirFormulario(d) {
+  const novo = !d;
+  let fotos = [...((d && d.fotos) || [])];
+  const materiais = ((d && d.materiais) || []).map((m) => ({ nome: m.nome, quantidade: m.quantidade }));
+  if (!materiais.length) materiais.push({ nome: '', quantidade: 1 });
+  const nomesCategorias = categorias().map(([c]) => c);
+
+  elCorpo.innerHTML = `
+    <h2 id="gal-titulo">${novo ? 'Nova decoração' : 'Editar decoração'}</h2>
+    <form id="gal-form" class="gal-form" novalidate>
+      <div class="form-row"><label for="f-nome">Nome</label><input type="text" id="f-nome" maxlength="120" value="${esc(d && d.nome)}" required></div>
+      <div class="gal-dupla">
+        <div class="form-row"><label for="f-categoria">Categoria</label>
+          <input type="text" id="f-categoria" list="f-categorias" maxlength="60" placeholder="ex: Casamentos" value="${esc(d ? d.categoria : (categoriaAtiva || ''))}">
+          <datalist id="f-categorias">${nomesCategorias.map((c) => `<option value="${esc(c)}">`).join('')}</datalist></div>
+        <div class="form-row"><label for="f-preco">Preço indicativo (€) <span class="gal-meta">opcional</span></label>
+          <input type="number" id="f-preco" min="0" step="0.01" value="${d && d.precoIndicativo != null ? esc(d.precoIndicativo) : ''}"></div>
+      </div>
+      <div class="form-row"><label for="f-descricao">Descrição</label><textarea id="f-descricao" rows="4" maxlength="2000">${esc(d && d.descricao)}</textarea></div>
+
+      <div class="form-row"><label>Fotos <span class="gal-meta">(até ${MAX_FOTOS}; a primeira é a capa)</span></label>
+        <input type="file" id="f-foto" accept="image/*" multiple>
+        <div class="gal-fotos" id="f-fotos"></div></div>
+
+      <div class="form-row"><label>Materiais necessários</label><div id="f-materiais"></div>
+        <button type="button" class="btn-cancelar" id="f-add-mat" style="width:auto;">+ Material</button></div>
+
+      <p id="f-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+      <div class="gal-acoes">
+        <button type="submit" class="btn btn-primary" id="f-guardar">Guardar</button>
+        <button type="button" class="btn-cancelar" id="f-cancelar" style="width:auto;">Cancelar</button>
+      </div>
+    </form>`;
+
+  const elFotos = document.getElementById('f-fotos');
+  const elMats = document.getElementById('f-materiais');
+  const feedback = document.getElementById('f-feedback');
+
+  function desenharFotos() {
+    elFotos.innerHTML = fotos.map((f, i) => `
+      <div class="gal-foto-edit" data-i="${i}"><img src="${esc(f)}" alt="Foto ${i + 1}">
+        <button type="button" class="rm" aria-label="Remover foto ${i + 1}">&times;</button>
+        ${i === 0 ? '<span class="capa-tag">Capa</span>' : '<button type="button" class="capa-btn">Tornar capa</button>'}</div>`).join('');
+  }
+  function desenharMateriais() {
+    elMats.innerHTML = materiais.map((m, i) => `
+      <div class="gal-mat-linha" data-i="${i}">
+        <input type="text" class="m-nome" maxlength="100" placeholder="ex: Eucalipto (molhos)" value="${esc(m.nome)}" aria-label="Material">
+        <input type="number" class="m-qtd" min="0" step="any" value="${esc(m.quantidade)}" aria-label="Quantidade">
+        <button type="button" class="m-rm" aria-label="Remover material">&times;</button></div>`).join('');
+  }
+  desenharFotos(); desenharMateriais();
+
+  elFotos.addEventListener('click', (e) => {
+    const i = Number(e.target.closest('.gal-foto-edit')?.dataset.i);
+    if (Number.isNaN(i)) return;
+    if (e.target.closest('.rm')) fotos.splice(i, 1);
+    else if (e.target.closest('.capa-btn')) fotos.unshift(...fotos.splice(i, 1));
+    else return;
+    desenharFotos();
+  });
+  document.getElementById('f-foto').addEventListener('change', async (e) => {
+    feedback.textContent = ''; feedback.className = 'form-feedback';
+    const livres = MAX_FOTOS - fotos.length;
+    const ficheiros = [...e.target.files];
+    if (ficheiros.length > livres) { feedback.textContent = `Só cabem mais ${livres} foto(s).`; feedback.classList.add('erro'); }
+    for (const f of ficheiros.slice(0, Math.max(0, livres))) {
+      try { fotos.push(await reduzirFoto(f)); } catch (erro) { feedback.textContent = erro.message; feedback.classList.add('erro'); }
+    }
+    e.target.value = '';
+    desenharFotos();
+  });
+  elMats.addEventListener('input', (e) => {
+    const i = Number(e.target.closest('.gal-mat-linha')?.dataset.i);
+    if (e.target.matches('.m-nome')) materiais[i].nome = e.target.value;
+    if (e.target.matches('.m-qtd')) materiais[i].quantidade = e.target.value;
+  });
+  elMats.addEventListener('click', (e) => {
+    if (!e.target.matches('.m-rm')) return;
+    materiais.splice(Number(e.target.closest('.gal-mat-linha').dataset.i), 1);
+    if (!materiais.length) materiais.push({ nome: '', quantidade: 1 });
+    desenharMateriais();
+  });
+  document.getElementById('f-add-mat').addEventListener('click', () => { materiais.push({ nome: '', quantidade: 1 }); desenharMateriais(); elMats.querySelector('.gal-mat-linha:last-child .m-nome').focus(); });
+  document.getElementById('f-cancelar').addEventListener('click', () => (novo ? dialogo.close() : abrirDetalhe(d._id)));
+
+  document.getElementById('gal-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    feedback.textContent = ''; feedback.className = 'form-feedback';
+    const nome = document.getElementById('f-nome').value.trim();
+    if (!nome) { feedback.textContent = 'Indica o nome da decoração.'; feedback.classList.add('erro'); document.getElementById('f-nome').focus(); return; }
+    const corpo = {
+      nome,
+      categoria: document.getElementById('f-categoria').value.trim(),
+      descricao: document.getElementById('f-descricao').value.trim(),
+      precoIndicativo: document.getElementById('f-preco').value === '' ? null : Number(document.getElementById('f-preco').value),
+      materiais: materiais.filter((m) => String(m.nome).trim()),
+      fotos,
+    };
+    const botao = document.getElementById('f-guardar');
+    botao.disabled = true;
+    try {
+      const guardada = novo ? await api('/api/decoracoes', jsonCom('POST', corpo)) : await api(`/api/decoracoes/${d._id}`, jsonCom('PATCH', corpo));
+      await carregar();
+      abrirDetalhe(guardada._id);
+    } catch (erro) {
+      feedback.textContent = erro.message; feedback.classList.add('erro'); botao.disabled = false;
+    }
+  });
+
+  abrir();
+  document.getElementById('f-nome').focus();
+}
+
+document.getElementById('gal-nova').addEventListener('click', () => abrirFormulario(null));
+
+protegerPaginaAdmin().then((admin) => { if (admin) carregar(); });
+</script>
+</body>
+</html>

@@ -324,6 +324,38 @@ const categoriaSchema = new mongoose.Schema(
 module.exports = mongoose.model('Categoria', categoriaSchema);
 });
 
+// ===== models/Decoracao ================================================================
+__define('models/Decoracao', function (module, exports, require, __dirname, __filename) {
+const mongoose = require('mongoose');
+
+// Uma decoração da galeria interna (ex: "Arco de flores", "Mesa dos noivos"): fotos, descrição,
+// preço indicativo e materiais necessários. É só para a equipa e serve para consultar e juntar
+// rapidamente aos orçamentos. As fotos ficam em data URL, como as restantes imagens do site
+// (o disco do Render grátis é apagado a cada deploy).
+const decoracaoSchema = new mongoose.Schema(
+  {
+    nome: { type: String, required: true, trim: true, maxlength: 120 },
+    categoria: { type: String, trim: true, maxlength: 60, default: 'Outras' },
+    descricao: { type: String, trim: true, maxlength: 2000 },
+    // Preço de referência em euros (a equipa pode ajustá-lo em cada orçamento). Vazio = sem preço.
+    precoIndicativo: { type: Number, min: 0 },
+    materiais: {
+      type: [
+        {
+          nome: { type: String, required: true, trim: true, maxlength: 100 },
+          quantidade: { type: Number, min: 0, default: 1 },
+        },
+      ],
+      default: [],
+    },
+    fotos: { type: [String], default: [] },
+  },
+  { timestamps: true }
+);
+
+module.exports = mongoose.model('Decoracao', decoracaoSchema);
+});
+
 // ===== models/Orcamento ================================================================
 __define('models/Orcamento', function (module, exports, require, __dirname, __filename) {
 const mongoose = require('mongoose');
@@ -1286,6 +1318,147 @@ function calcularConflitos(eventos) {
 }
 
 module.exports = { calcularConflitos };
+});
+
+// ===== routes/decoracoes ==============================================================
+__define('routes/decoracoes', function (module, exports, require, __dirname, __filename) {
+const express = require('express');
+const router = express.Router();
+const Decoracao = require('../models/Decoracao');
+const { requireAdmin } = require('./adminAuth');
+
+// A galeria é interna: tudo aqui é só para a equipa.
+router.use(requireAdmin);
+
+const MAX_FOTOS = 6;
+const MAX_FOTO_CHARS = 1_500_000; // ~1,1 MB de imagem; o painel já reduz as fotos antes de enviar
+const MAX_MATERIAIS = 40;
+const FOTO_VALIDA = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+
+// Valida o que vem do painel. Devolve { erro } ou { dados } (só com os campos enviados).
+function limparDados(corpo, { criar }) {
+  const dados = {};
+
+  if (criar || corpo.nome !== undefined) {
+    const nome = String(corpo.nome || '').trim();
+    if (!nome) return { erro: 'Indica o nome da decoração.' };
+    if (nome.length > 120) return { erro: 'O nome é demasiado longo (máximo 120 letras).' };
+    dados.nome = nome;
+  }
+  if (corpo.categoria !== undefined) {
+    const categoria = String(corpo.categoria || '').trim() || 'Outras';
+    if (categoria.length > 60) return { erro: 'A categoria é demasiado longa (máximo 60 letras).' };
+    dados.categoria = categoria;
+  }
+  if (corpo.descricao !== undefined) {
+    const descricao = String(corpo.descricao || '').trim();
+    if (descricao.length > 2000) return { erro: 'A descrição é demasiado longa (máximo 2000 letras).' };
+    dados.descricao = descricao;
+  }
+  if (corpo.precoIndicativo !== undefined) {
+    if (corpo.precoIndicativo === null || corpo.precoIndicativo === '') {
+      dados.precoIndicativo = null; // sem preço
+    } else {
+      const preco = Number(corpo.precoIndicativo);
+      if (!Number.isFinite(preco) || preco < 0 || preco > 1_000_000) return { erro: 'O preço indicativo não é válido.' };
+      dados.precoIndicativo = Math.round(preco * 100) / 100;
+    }
+  }
+  if (corpo.materiais !== undefined) {
+    if (!Array.isArray(corpo.materiais) || corpo.materiais.length > MAX_MATERIAIS) {
+      return { erro: `Os materiais não são válidos (máximo ${MAX_MATERIAIS}).` };
+    }
+    const materiais = [];
+    for (const m of corpo.materiais) {
+      const nome = String((m && m.nome) || '').trim();
+      if (!nome) continue; // linhas em branco ignoram-se
+      if (nome.length > 100) return { erro: 'O nome de um material é demasiado longo (máximo 100 letras).' };
+      const quantidade = m.quantidade === '' || m.quantidade === undefined ? 1 : Number(m.quantidade);
+      if (!Number.isFinite(quantidade) || quantidade < 0 || quantidade > 100000) return { erro: `A quantidade de "${nome}" não é válida.` };
+      materiais.push({ nome, quantidade });
+    }
+    dados.materiais = materiais;
+  }
+  if (corpo.fotos !== undefined) {
+    if (!Array.isArray(corpo.fotos) || corpo.fotos.length > MAX_FOTOS) return { erro: `Podes ter até ${MAX_FOTOS} fotos.` };
+    for (const f of corpo.fotos) {
+      if (typeof f !== 'string' || f.length > MAX_FOTO_CHARS || !FOTO_VALIDA.test(f)) {
+        return { erro: 'Uma das fotos não é válida (PNG, JPG ou WebP, e não muito pesada).' };
+      }
+    }
+    dados.fotos = corpo.fotos;
+  }
+  return { dados };
+}
+
+// GET /api/decoracoes — lista para a galeria e para o editor de orçamentos. Só traz a 1.ª foto
+// (a capa) de cada uma, para a lista não ficar pesada; as fotos todas vêm em GET /:id.
+router.get('/', async (req, res) => {
+  try {
+    const decoracoes = await Decoracao.find().select({ fotos: { $slice: 1 } }).sort({ categoria: 1, nome: 1 });
+    res.json(decoracoes);
+  } catch (erro) {
+    console.error('Erro ao listar decorações:', erro);
+    res.status(500).json({ erro: 'Não foi possível carregar a galeria.' });
+  }
+});
+
+// GET /api/decoracoes/:id — uma decoração, com todas as fotos.
+router.get('/:id', async (req, res) => {
+  try {
+    const decoracao = await Decoracao.findById(req.params.id);
+    if (!decoracao) return res.status(404).json({ erro: 'Decoração não encontrada.' });
+    res.json(decoracao);
+  } catch (erro) {
+    res.status(400).json({ erro: 'Decoração inválida.' });
+  }
+});
+
+// POST /api/decoracoes — cria uma decoração.
+router.post('/', async (req, res) => {
+  try {
+    const { erro, dados } = limparDados(req.body || {}, { criar: true });
+    if (erro) return res.status(400).json({ erro });
+    if (dados.precoIndicativo === null) delete dados.precoIndicativo;
+    res.status(201).json(await Decoracao.create(dados));
+  } catch (erro) {
+    console.error('Erro ao criar decoração:', erro);
+    res.status(500).json({ erro: 'Não foi possível guardar a decoração.' });
+  }
+});
+
+// PATCH /api/decoracoes/:id — altera os campos enviados (as fotos, se vierem, substituem as anteriores).
+router.patch('/:id', async (req, res) => {
+  try {
+    const { erro, dados } = limparDados(req.body || {}, { criar: false });
+    if (erro) return res.status(400).json({ erro });
+
+    const alteracoes = { $set: {} };
+    for (const [campo, valor] of Object.entries(dados)) {
+      if (valor === null) (alteracoes.$unset = alteracoes.$unset || {})[campo] = ''; // limpar o preço
+      else alteracoes.$set[campo] = valor;
+    }
+    const decoracao = await Decoracao.findByIdAndUpdate(req.params.id, alteracoes, { new: true, runValidators: true });
+    if (!decoracao) return res.status(404).json({ erro: 'Decoração não encontrada.' });
+    res.json(decoracao);
+  } catch (erro) {
+    console.error('Erro ao editar decoração:', erro);
+    res.status(400).json({ erro: 'Não foi possível guardar as alterações.' });
+  }
+});
+
+// DELETE /api/decoracoes/:id — apaga uma decoração (os orçamentos já feitos não mudam: têm uma cópia da linha).
+router.delete('/:id', async (req, res) => {
+  try {
+    const decoracao = await Decoracao.findByIdAndDelete(req.params.id);
+    if (!decoracao) return res.status(404).json({ erro: 'Decoração não encontrada.' });
+    res.json({ sucesso: true });
+  } catch (erro) {
+    res.status(400).json({ erro: 'Não foi possível apagar a decoração.' });
+  }
+});
+
+module.exports = router;
 });
 
 // ===== routes/eventos ==================================================================
@@ -4019,6 +4192,7 @@ const parceirosRouter = require('./routes/parceiros');
 const financasRouter = require('./routes/financas');
 const eventosRouter = require('./routes/eventos');
 const clientesRouter = require('./routes/clientes');
+const decoracoesRouter = require('./routes/decoracoes');
 const { router: authRouter } = require('./routes/auth');
 const { router: adminAuthRouter } = require('./routes/adminAuth');
 const AdminUser = require('./models/AdminUser');
@@ -4064,6 +4238,7 @@ app.use('/api/parceiros', parceirosRouter);
 app.use('/api/financas', financasRouter);
 app.use('/api/eventos', eventosRouter);
 app.use('/api/clientes', clientesRouter);
+app.use('/api/decoracoes', decoracoesRouter);
 
 // ---------- robots.txt, sitemap.xml e página 404 ----------
 
