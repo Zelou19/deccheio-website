@@ -535,6 +535,51 @@ function inicioDoPeriodo(periodo, agora) {
   return null; // "tudo"
 }
 
+// Orçamentos com o que já foi pago e o que falta (só conta como "contratado" o que foi aceite/concluído
+// ou já tem algum pagamento). "devido": faltam 7 dias ou menos para o evento (o restante paga-se na
+// semana antes); "atrasado": o evento já passou e ainda falta receber.
+function construirLista(orcamentos, pagamentos, agora, hoje) {
+  const pagoPorOrcamento = {};
+  pagamentos.forEach((p) => {
+    const chave = String(p.orcamentoId);
+    pagoPorOrcamento[chave] = (pagoPorOrcamento[chave] || 0) + p.valor;
+  });
+  return orcamentos.map((o) => {
+    const total = totalOrcamento(o);
+    const pago = arredondar(pagoPorOrcamento[String(o._id)] || 0);
+    const contratado = ESTADOS_CONTRATADOS.includes(o.status) || pago > 0;
+    const data = o.dataEvento ? new Date(o.dataEvento) : null;
+    const falta = contratado ? Math.max(0, arredondar(total - pago)) : 0;
+    const atrasado = falta > 0 && !!data && data < hoje;
+    const devido = falta > 0 && !!data && data.getTime() - 7 * DIA <= agora.getTime();
+    return {
+      _id: o._id,
+      nome: o.nome,
+      tipoEvento: o.tipoEvento,
+      status: o.status,
+      dataEvento: o.dataEvento || null,
+      total,
+      pago,
+      falta,
+      contratado,
+      convertido: Boolean(o.eventoId),
+      atrasado,
+      devido,
+      situacao: falta <= 0 ? 'pago' : (atrasado ? 'atrasado' : (devido ? 'a_vencer' : 'em_dia')),
+      createdAt: o.createdAt,
+      updatedAt: o.updatedAt,
+    };
+  });
+}
+
+// Intervalo de datas dos filtros (?de=AAAA-MM-DD&ate=AAAA-MM-DD, ambos inclusivos)
+function lerIntervalo(query) {
+  const de = /^\d{4}-\d{2}-\d{2}$/.test(query.de || '') ? new Date(`${query.de}T00:00:00.000Z`) : null;
+  const ate = /^\d{4}-\d{2}-\d{2}$/.test(query.ate || '') ? new Date(`${query.ate}T23:59:59.999Z`) : null;
+  return { de, ate };
+}
+const dentroDe = (data, { de, ate }) => (!de || new Date(data) >= de) && (!ate || new Date(data) <= ate);
+
 // GET /api/financas/resumo?periodo=mes|ano|tudo — tudo o que o dashboard precisa, numa só resposta.
 router.get('/resumo', async (req, res) => {
   try {
@@ -552,37 +597,7 @@ router.get('/resumo', async (req, res) => {
         .select('nome dataEvento horaMontagem horaInicio horaFim estado equipa tipoEvento localEvento').lean(),
     ]);
 
-    const pagoPorOrcamento = {};
-    pagamentos.forEach((p) => {
-      const chave = String(p.orcamentoId);
-      pagoPorOrcamento[chave] = (pagoPorOrcamento[chave] || 0) + p.valor;
-    });
-
-    const lista = orcamentos.map((o) => {
-      const total = totalOrcamento(o);
-      const pago = arredondar(pagoPorOrcamento[String(o._id)] || 0);
-      const contratado = ESTADOS_CONTRATADOS.includes(o.status) || pago > 0;
-      const data = o.dataEvento ? new Date(o.dataEvento) : null;
-      const falta = contratado ? Math.max(0, arredondar(total - pago)) : 0;
-      return {
-        _id: o._id,
-        nome: o.nome,
-        tipoEvento: o.tipoEvento,
-        status: o.status,
-        dataEvento: o.dataEvento || null,
-        total,
-        pago,
-        falta,
-        contratado,
-        convertido: Boolean(o.eventoId),
-        // Atrasado: o evento já passou e ainda falta receber. Devido: faltam 7 dias ou menos para o
-        // evento (o restante paga-se na semana antes — ver notas padrão dos orçamentos).
-        atrasado: falta > 0 && !!data && data < hoje,
-        devido: falta > 0 && !!data && data.getTime() - 7 * DIA <= agora.getTime(),
-        createdAt: o.createdAt,
-        updatedAt: o.updatedAt,
-      };
-    });
+    const lista = construirLista(orcamentos, pagamentos, agora, hoje);
     const porId = Object.fromEntries(lista.map((o) => [String(o._id), o]));
 
     // ----- Totais do período -----
@@ -835,6 +850,290 @@ router.post('/despesas', async (req, res) => {
   }
 });
 
+// GET /api/financas/pagamentos?de=&ate=&tipo=&orcamentoId= — histórico de pagamentos + valores em falta
+router.get('/pagamentos', async (req, res) => {
+  try {
+    const agora = new Date();
+    const hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+    const intervalo = lerIntervalo(req.query);
+    const [orcamentos, pagamentos] = await Promise.all([
+      Orcamento.find().select('-imagens -imagensFlores -fotosInternas').lean(),
+      Pagamento.find().sort({ data: -1 }).lean(),
+    ]);
+    const lista = construirLista(orcamentos, pagamentos, agora, hoje);
+    const porId = Object.fromEntries(lista.map((o) => [String(o._id), o]));
+
+    let filtrados = pagamentos.filter((p) => dentroDe(p.data, intervalo));
+    if (['sinal', 'pagamento'].includes(req.query.tipo)) filtrados = filtrados.filter((p) => p.tipo === req.query.tipo);
+    if (req.query.orcamentoId && mongoose.isValidObjectId(req.query.orcamentoId)) {
+      filtrados = filtrados.filter((p) => String(p.orcamentoId) === req.query.orcamentoId);
+    }
+
+    const emFalta = lista
+      .filter((o) => o.falta > 0)
+      .sort((a, b) => {
+        const ordem = { atrasado: 0, a_vencer: 1, em_dia: 2 };
+        if (ordem[a.situacao] !== ordem[b.situacao]) return ordem[a.situacao] - ordem[b.situacao];
+        const da = a.dataEvento ? new Date(a.dataEvento).getTime() : Infinity;
+        const db = b.dataEvento ? new Date(b.dataEvento).getTime() : Infinity;
+        return da - db;
+      });
+
+    res.json({
+      pagamentos: filtrados.map((p) => ({
+        _id: p._id,
+        data: p.data,
+        valor: p.valor,
+        tipo: p.tipo,
+        metodo: p.metodo || '',
+        nota: p.nota || '',
+        criadoPor: p.criadoPor || '',
+        orcamentoId: p.orcamentoId,
+        orcamentoNome: porId[String(p.orcamentoId)] ? porId[String(p.orcamentoId)].nome : 'Orçamento apagado',
+        tipoEvento: porId[String(p.orcamentoId)] ? porId[String(p.orcamentoId)].tipoEvento : '',
+      })),
+      totais: {
+        recebido: soma(filtrados, (p) => p.valor),
+        sinais: soma(filtrados.filter((p) => p.tipo === 'sinal'), (p) => p.valor),
+        n: filtrados.length,
+        emFalta: soma(emFalta, (o) => o.falta),
+        emAtraso: soma(emFalta.filter((o) => o.situacao === 'atrasado'), (o) => o.falta),
+        aVencer: soma(emFalta.filter((o) => o.situacao === 'a_vencer'), (o) => o.falta),
+      },
+      emFalta,
+      orcamentos: lista
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, 300)
+        .map(({ _id, nome, tipoEvento, total, pago, falta, status }) => ({ _id, nome, tipoEvento, total, pago, falta, status })),
+    });
+  } catch (erro) {
+    console.error('Erro ao listar pagamentos:', erro);
+    res.status(500).json({ erro: 'Não foi possível carregar os pagamentos.' });
+  }
+});
+
+// PATCH /api/financas/pagamentos/:id — corrige um pagamento
+router.patch('/pagamentos/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Pagamento não encontrado.' });
+    const tem = (c) => Object.prototype.hasOwnProperty.call(req.body, c);
+    const set = {};
+    if (tem('valor')) {
+      set.valor = valorValido(req.body.valor);
+      if (!set.valor) return res.status(400).json({ erro: 'Indica um valor válido (maior que 0).' });
+    }
+    if (tem('data')) {
+      set.data = dataValida(req.body.data);
+      if (!set.data) return res.status(400).json({ erro: 'A data não é válida.' });
+    }
+    if (tem('tipo')) set.tipo = req.body.tipo === 'sinal' ? 'sinal' : 'pagamento';
+    if (tem('metodo')) set.metodo = String(req.body.metodo || '').trim().slice(0, 30);
+    if (tem('nota')) set.nota = String(req.body.nota || '').trim().slice(0, 300);
+    if (tem('orcamentoId')) {
+      if (!mongoose.isValidObjectId(req.body.orcamentoId) || !(await Orcamento.exists({ _id: req.body.orcamentoId }))) {
+        return res.status(400).json({ erro: 'O orçamento escolhido não existe.' });
+      }
+      set.orcamentoId = req.body.orcamentoId;
+    }
+    const pagamento = await Pagamento.findByIdAndUpdate(req.params.id, { $set: set }, { new: true, runValidators: true }).lean();
+    if (!pagamento) return res.status(404).json({ erro: 'Pagamento não encontrado.' });
+    res.json(pagamento);
+  } catch (erro) {
+    console.error('Erro ao editar pagamento:', erro);
+    res.status(400).json({ erro: 'Não foi possível guardar o pagamento.' });
+  }
+});
+
+// GET /api/financas/despesas?de=&ate=&categoria=&orcamentoId= — despesas, por categoria e por evento
+router.get('/despesas', async (req, res) => {
+  try {
+    const agora = new Date();
+    const hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+    const intervalo = lerIntervalo(req.query);
+    const [orcamentos, pagamentos, despesas] = await Promise.all([
+      Orcamento.find().select('-imagens -imagensFlores -fotosInternas').lean(),
+      Pagamento.find().select('orcamentoId valor').lean(),
+      Despesa.find().sort({ data: -1 }).lean(),
+    ]);
+    const lista = construirLista(orcamentos, pagamentos, agora, hoje);
+    const porId = Object.fromEntries(lista.map((o) => [String(o._id), o]));
+
+    let filtradas = despesas.filter((d) => dentroDe(d.data, intervalo));
+    if (Despesa.CATEGORIAS_DESPESA.includes(req.query.categoria)) filtradas = filtradas.filter((d) => d.categoria === req.query.categoria);
+    if (req.query.orcamentoId === 'sem') filtradas = filtradas.filter((d) => !d.orcamentoId);
+    else if (req.query.orcamentoId && mongoose.isValidObjectId(req.query.orcamentoId)) {
+      filtradas = filtradas.filter((d) => String(d.orcamentoId) === req.query.orcamentoId);
+    }
+
+    const porCategoria = Despesa.CATEGORIAS_DESPESA
+      .map((categoria) => ({ categoria, total: soma(filtradas.filter((d) => d.categoria === categoria), (d) => d.valor) }))
+      .filter((c) => c.total > 0)
+      .sort((a, b) => b.total - a.total);
+
+    const acumulado = {};
+    filtradas.filter((d) => d.orcamentoId).forEach((d) => {
+      const chave = String(d.orcamentoId);
+      acumulado[chave] = (acumulado[chave] || 0) + d.valor;
+    });
+    const porEvento = Object.entries(acumulado)
+      .map(([id, total]) => ({ orcamentoId: id, nome: porId[id] ? porId[id].nome : 'Orçamento apagado', tipoEvento: porId[id] ? porId[id].tipoEvento : '', total: arredondar(total) }))
+      .sort((a, b) => b.total - a.total);
+
+    res.json({
+      despesas: filtradas.map((d) => ({
+        _id: d._id,
+        data: d.data,
+        descricao: d.descricao,
+        valor: d.valor,
+        categoria: d.categoria,
+        nota: d.nota || '',
+        orcamentoId: d.orcamentoId || null,
+        orcamentoNome: d.orcamentoId ? (porId[String(d.orcamentoId)] ? porId[String(d.orcamentoId)].nome : 'Orçamento apagado') : '',
+        criadoPor: d.criadoPor || '',
+      })),
+      totais: {
+        total: soma(filtradas, (d) => d.valor),
+        n: filtradas.length,
+        semEvento: soma(filtradas.filter((d) => !d.orcamentoId), (d) => d.valor),
+      },
+      porCategoria,
+      porEvento,
+      categorias: Despesa.CATEGORIAS_DESPESA,
+      orcamentos: lista
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, 300)
+        .map(({ _id, nome, tipoEvento }) => ({ _id, nome, tipoEvento })),
+    });
+  } catch (erro) {
+    console.error('Erro ao listar despesas:', erro);
+    res.status(500).json({ erro: 'Não foi possível carregar as despesas.' });
+  }
+});
+
+// PATCH /api/financas/despesas/:id — corrige uma despesa
+router.patch('/despesas/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Despesa não encontrada.' });
+    const tem = (c) => Object.prototype.hasOwnProperty.call(req.body, c);
+    const set = {};
+    const unset = {};
+    if (tem('descricao')) {
+      set.descricao = String(req.body.descricao || '').trim().slice(0, 120);
+      if (!set.descricao) return res.status(400).json({ erro: 'Escreve uma descrição para a despesa.' });
+    }
+    if (tem('valor')) {
+      set.valor = valorValido(req.body.valor);
+      if (!set.valor) return res.status(400).json({ erro: 'Indica um valor válido (maior que 0).' });
+    }
+    if (tem('data')) {
+      set.data = dataValida(req.body.data);
+      if (!set.data) return res.status(400).json({ erro: 'A data não é válida.' });
+    }
+    if (tem('categoria')) set.categoria = Despesa.CATEGORIAS_DESPESA.includes(req.body.categoria) ? req.body.categoria : 'Outro';
+    if (tem('nota')) set.nota = String(req.body.nota || '').trim().slice(0, 300);
+    if (tem('orcamentoId')) {
+      if (!req.body.orcamentoId) unset.orcamentoId = 1;
+      else if (!mongoose.isValidObjectId(req.body.orcamentoId) || !(await Orcamento.exists({ _id: req.body.orcamentoId }))) {
+        return res.status(400).json({ erro: 'O orçamento escolhido não existe.' });
+      } else set.orcamentoId = req.body.orcamentoId;
+    }
+    const update = { $set: set };
+    if (Object.keys(unset).length) update.$unset = unset;
+    const despesa = await Despesa.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true }).lean();
+    if (!despesa) return res.status(404).json({ erro: 'Despesa não encontrada.' });
+    res.json(despesa);
+  } catch (erro) {
+    console.error('Erro ao editar despesa:', erro);
+    res.status(400).json({ erro: 'Não foi possível guardar a despesa.' });
+  }
+});
+
+// GET /api/financas/estatisticas?ano=AAAA — estatísticas mês a mês e lucro por evento
+router.get('/estatisticas', async (req, res) => {
+  try {
+    const agora = new Date();
+    const hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+    const [orcamentos, pagamentos, despesas, eventos] = await Promise.all([
+      Orcamento.find().select('-imagens -imagensFlores -fotosInternas').lean(),
+      Pagamento.find().select('orcamentoId valor data').lean(),
+      Despesa.find().select('orcamentoId valor data').lean(),
+      Evento.find({ estado: { $ne: 'cancelado' } }).select('dataEvento valorTotal estado').lean(),
+    ]);
+
+    const anoAtual = agora.getUTCFullYear();
+    const anosSet = new Set([anoAtual]);
+    [...pagamentos, ...despesas].forEach((x) => anosSet.add(new Date(x.data).getUTCFullYear()));
+    eventos.forEach((e) => { if (e.dataEvento) anosSet.add(new Date(e.dataEvento).getUTCFullYear()); });
+    const anosDisponiveis = [...anosSet].sort((a, b) => b - a);
+    const pedido = Number(req.query.ano);
+    const ano = anosSet.has(pedido) ? pedido : anoAtual;
+
+    const meses = Array.from({ length: 12 }, (_, i) => ({ mes: i + 1, receitas: 0, despesas: 0, lucro: 0, margem: null, pagamentos: 0, eventos: 0, valorEventos: 0 }));
+    pagamentos.filter((p) => new Date(p.data).getUTCFullYear() === ano).forEach((p) => {
+      const m = meses[new Date(p.data).getUTCMonth()];
+      m.receitas = arredondar(m.receitas + p.valor);
+      m.pagamentos += 1;
+    });
+    despesas.filter((d) => new Date(d.data).getUTCFullYear() === ano).forEach((d) => {
+      const m = meses[new Date(d.data).getUTCMonth()];
+      m.despesas = arredondar(m.despesas + d.valor);
+    });
+    eventos.filter((e) => e.dataEvento && new Date(e.dataEvento).getUTCFullYear() === ano).forEach((e) => {
+      const m = meses[new Date(e.dataEvento).getUTCMonth()];
+      m.eventos += 1;
+      m.valorEventos = arredondar(m.valorEventos + (e.valorTotal || 0));
+    });
+    meses.forEach((m) => {
+      m.lucro = arredondar(m.receitas - m.despesas);
+      m.margem = m.receitas > 0 ? Math.round((m.lucro / m.receitas) * 100) : null;
+    });
+
+    const receitas = soma(meses, (m) => m.receitas);
+    const gastos = soma(meses, (m) => m.despesas);
+    const comAtividade = meses.filter((m) => m.receitas > 0 || m.despesas > 0);
+    const melhor = comAtividade.length ? comAtividade.reduce((a, b) => (b.lucro > a.lucro ? b : a)) : null;
+
+    // Lucro por evento: orçamentos contratados cujo evento é neste ano (ou, sem data, criados neste ano)
+    const lista = construirLista(orcamentos, pagamentos, agora, hoje);
+    const gastoPorOrcamento = {};
+    despesas.filter((d) => d.orcamentoId).forEach((d) => {
+      const chave = String(d.orcamentoId);
+      gastoPorOrcamento[chave] = (gastoPorOrcamento[chave] || 0) + d.valor;
+    });
+    const lucroPorEvento = lista
+      .filter((o) => o.contratado && new Date(o.dataEvento || o.createdAt).getUTCFullYear() === ano)
+      .map((o) => {
+        const gasto = arredondar(gastoPorOrcamento[String(o._id)] || 0);
+        const lucroPrevisto = arredondar(o.total - gasto);
+        return {
+          _id: o._id, nome: o.nome, tipoEvento: o.tipoEvento, dataEvento: o.dataEvento, total: o.total, pago: o.pago, falta: o.falta,
+          despesas: gasto, lucro: arredondar(o.pago - gasto), lucroPrevisto,
+          margem: o.total > 0 ? Math.round((lucroPrevisto / o.total) * 100) : null,
+        };
+      })
+      .sort((a, b) => new Date(b.dataEvento || 0) - new Date(a.dataEvento || 0));
+
+    res.json({
+      ano,
+      anosDisponiveis,
+      meses,
+      totais: {
+        receitas,
+        despesas: gastos,
+        lucro: arredondar(receitas - gastos),
+        margem: receitas > 0 ? Math.round(((receitas - gastos) / receitas) * 100) : null,
+        eventos: soma(meses, (m) => m.eventos),
+        pagamentos: soma(meses, (m) => m.pagamentos),
+      },
+      melhorMes: melhor ? { mes: melhor.mes, lucro: melhor.lucro } : null,
+      lucroPorEvento,
+    });
+  } catch (erro) {
+    console.error('Erro ao calcular estatísticas:', erro);
+    res.status(500).json({ erro: 'Não foi possível calcular as estatísticas.' });
+  }
+});
+
 router.delete('/despesas/:id', async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Despesa não encontrada.' });
@@ -1068,7 +1367,7 @@ async function conflitosDe(id) {
   return calcularConflitos(todos).get(String(id)) || [];
 }
 
-// GET /api/eventos — todos os eventos (a agenda filtra por vista no navegador), já com conflitos
+// GET /api/eventos — todos os eventos (o calendário filtra por vista no navegador), já com conflitos
 router.get('/', async (req, res) => {
   try {
     const filtro = {};
