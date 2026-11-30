@@ -588,7 +588,7 @@ form.addEventListener('submit', async (event) => {
       return;
     }
 
-    window.location.href = '/admin/';
+    window.location.href = resultado.admin && resultado.admin.role === 'funcionario' ? '/admin/funcionario.html' : '/admin/';
   } catch (erro) {
     feedback.textContent = 'Não foi possível entrar. Tenta novamente.';
     feedback.classList.add('erro');
@@ -598,8 +598,10 @@ form.addEventListener('submit', async (event) => {
 });
 
 // Se já houver sessão válida, salta logo para o painel
-fetch('/api/admin/auth/me').then((resposta) => {
-  if (resposta.ok) window.location.href = '/admin/';
+fetch('/api/admin/auth/me').then(async (resposta) => {
+  if (!resposta.ok) return;
+  const dados = await resposta.json().catch(() => ({}));
+  window.location.href = dados.admin && dados.admin.role === 'funcionario' ? '/admin/funcionario.html' : '/admin/';
 });
 </script>
 </body>

@@ -604,6 +604,8 @@ main.ficha { max-width: 860px; padding-bottom: 90px; }
         <p class="sub">Quem trabalha neste evento. Se a mesma pessoa estiver em dois eventos no mesmo dia, o painel avisa.</p>
         <div id="equipa-lista"></div>
         <button type="button" class="btn-pequeno" id="btn-add-equipa">+ Adicionar pessoa</button>
+        <datalist id="lista-funcionarios"></datalist>
+        <p class="form-dica" id="dica-funcionarios" style="font-size:.8rem;color:var(--taupe);margin:8px 0 0" hidden>Escolhe um funcionário da lista (começa a escrever o nome) para ele ver este evento e o que tem de fazer no telemóvel dele.</p>
       </section>
 
       <section class="painel">
@@ -676,15 +678,17 @@ const $ = (id) => document.getElementById(id);
 
 const CAMPOS = ['nome', 'nomeFestejado', 'email', 'telefone', 'tipoEvento', 'numeroConvidados', 'valorTotal', 'dataEvento', 'horaMontagem', 'horaInicio', 'horaFim', 'localEvento', 'morada', 'linkMapa', 'notas'];
 let eventoAtual = null;
+let FUNCIONARIOS = [];
 let orcamentoDoPedido = '';
 let checklistAtual = [];
 
 function adicionarLinhaEquipa(m = {}) {
   const linha = document.createElement('div');
   linha.className = 'linha-lista linha-equipa';
-  linha.innerHTML = `<input type="text" class="eq-nome" maxlength="80" placeholder="Nome" aria-label="Nome da pessoa" value="${esc(m.nome || '')}">
-    <input type="text" class="eq-funcao" maxlength="80" placeholder="Função (ex: montagem)" aria-label="Função" value="${esc(m.funcao || '')}">
+  linha.innerHTML = `<input type="text" class="eq-nome" maxlength="80" list="lista-funcionarios" placeholder="Nome" aria-label="Nome da pessoa" value="${esc(m.nome || '')}">
+    <input type="text" class="eq-funcao" maxlength="80" placeholder="O que vai fazer (ex: montagem do arco)" aria-label="O que vai fazer" maxlength="200" value="${esc(m.funcao || '')}">
     <button type="button" class="btn-x" aria-label="Remover pessoa" title="Remover">&times;</button>`;
+  if (m.funcionarioId) linha.dataset.fid = m.funcionarioId;
   $('equipa-lista').appendChild(linha);
 }
 
@@ -707,7 +711,11 @@ document.addEventListener('click', (evento) => {
 
 function lerEquipa() {
   return [...document.querySelectorAll('#equipa-lista .linha-equipa')]
-    .map((l) => ({ nome: l.querySelector('.eq-nome').value.trim(), funcao: l.querySelector('.eq-funcao').value.trim() }))
+    .map((l) => {
+      const nome = l.querySelector('.eq-nome').value.trim();
+      const conta = FUNCIONARIOS.find((f) => f.username.toLowerCase() === nome.toLowerCase());
+      return { nome, funcao: l.querySelector('.eq-funcao').value.trim(), funcionarioId: conta ? conta._id : (l.dataset.fid || undefined) };
+    })
     .filter((m) => m.nome);
 }
 function lerMateriais() {
@@ -914,6 +922,11 @@ async function iniciar() {
   preencher(await resposta.json());
 }
 
+fetch('/api/admin/auth/funcionarios').then((r) => (r.ok ? r.json() : [])).then((l) => {
+  FUNCIONARIOS = l || [];
+  $('lista-funcionarios').innerHTML = FUNCIONARIOS.map((f) => `<option value="${esc(f.username)}"></option>`).join('');
+  $('dica-funcionarios').hidden = !FUNCIONARIOS.length;
+}).catch(() => {});
 $('estado-carregamento').hidden = false;
 protegerPaginaAdmin().then((admin) => { if (admin) iniciar(); });
 

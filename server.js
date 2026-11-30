@@ -343,7 +343,7 @@ const adminUserSchema = new mongoose.Schema(
     // comparação no login não depender de maiúsculas/minúsculas.
     email: { type: String, trim: true, lowercase: true, unique: true, sparse: true },
     senhaHash: { type: String, required: true, select: false },
-    role: { type: String, enum: ['owner', 'admin'], default: 'admin' },
+    role: { type: String, enum: ['owner', 'admin', 'funcionario'], default: 'admin' },
   },
   { timestamps: true }
 );
@@ -1468,7 +1468,7 @@ const eventoSchema = new mongoose.Schema(
 
     // Quem trabalha no evento
     equipa: {
-      type: [{ nome: { type: String, required: true, trim: true }, funcao: { type: String, trim: true } }],
+      type: [{ nome: { type: String, required: true, trim: true }, funcao: { type: String, trim: true }, funcionarioId: { type: mongoose.Schema.Types.ObjectId, ref: 'AdminUser' } }],
       default: [],
     },
 
@@ -1739,7 +1739,7 @@ const limparLink = (v) => (/^https?:\/\//i.test(texto(v, 500)) ? texto(v, 500) :
 function limparEquipa(lista) {
   if (!Array.isArray(lista)) return undefined;
   return lista
-    .map((m) => ({ nome: texto(m && m.nome, 80), funcao: texto(m && m.funcao, 80) }))
+    .map((m) => ({ nome: texto(m && m.nome, 80), funcao: texto(m && m.funcao, 200), funcionarioId: m && mongoose.isValidObjectId(m.funcionarioId) ? m.funcionarioId : undefined }))
     .filter((m) => m.nome)
     .slice(0, 20);
 }
@@ -2568,7 +2568,7 @@ function dadosPublicos(admin) {
 }
 
 // Middleware: exige sessão de admin válida (qualquer role)
-function requireAdmin(req, res, next) {
+function requireStaff(req, res, next) { // qualquer sessão válida do painel, incluindo funcionários
   const token = req.cookies?.[NOME_COOKIE];
   if (!token) return res.status(401).json({ erro: 'Não autorizado.' });
 
@@ -2580,13 +2580,23 @@ function requireAdmin(req, res, next) {
   }
 }
 
+// Todas as rotas do painel usam este: os funcionários têm uma área só deles (/api/staff) e
+// ficam de fora de tudo o resto, mesmo que tentem chamar a API diretamente.
+function requireAdmin(req, res, next) {
+  requireStaff(req, res, () => {
+    if (req.admin.role === 'funcionario') return res.status(403).json({ erro: 'Sem acesso.' });
+    next();
+  });
+}
+
 // Para rotas públicas que mostram mais coisas a um admin com sessão, sem bloquear ninguém:
 // devolve os dados do admin se houver sessão válida, ou null.
 function adminOpcional(req) {
   const token = req.cookies?.[NOME_COOKIE];
   if (!token) return null;
   try {
-    return jwt.verify(token, JWT_SECRET);
+    const dados = jwt.verify(token, JWT_SECRET);
+    return dados.role === 'funcionario' ? null : dados; // um funcionário não conta como admin
   } catch (erro) {
     return null;
   }
@@ -2639,7 +2649,7 @@ router.post('/logout', (req, res) => {
 });
 
 // GET /api/admin/auth/me — devolve o admin autenticado (ou 401 se não houver sessão)
-router.get('/me', requireAdmin, async (req, res) => {
+router.get('/me', requireStaff, async (req, res) => {
   try {
     const admin = await AdminUser.findById(req.admin.id);
     if (!admin) return res.status(401).json({ erro: 'Sessão inválida ou expirada.' });
@@ -2652,7 +2662,7 @@ router.get('/me', requireAdmin, async (req, res) => {
 });
 
 // POST /api/admin/auth/senha — o próprio admin muda a sua palavra-passe
-router.post('/senha', requireAdmin, async (req, res) => {
+router.post('/senha', requireStaff, async (req, res) => {
   try {
     const { senhaAtual, novaSenha } = req.body;
     if (!senhaAtual || !novaSenha) {
@@ -2742,10 +2752,21 @@ router.get('/utilizadores', requireOwner, async (req, res) => {
   }
 });
 
-// POST /api/admin/auth/utilizadores — cria um novo admin (só o owner pode)
+// GET /api/admin/auth/funcionarios — contas de funcionário (para atribuir aos eventos)
+router.get('/funcionarios', requireAdmin, async (req, res) => {
+  try {
+    const lista = await AdminUser.find({ role: 'funcionario' }).select('username').sort({ username: 1 }).lean();
+    res.json(lista.map((u) => ({ _id: u._id, username: u.username })));
+  } catch (erro) {
+    res.status(500).json({ erro: 'Não foi possível carregar os funcionários.' });
+  }
+});
+
+// POST /api/admin/auth/utilizadores — cria um novo admin ou funcionário (só o owner pode)
 router.post('/utilizadores', requireOwner, async (req, res) => {
   try {
     const { username, senha } = req.body;
+    const role = req.body.role === 'funcionario' ? 'funcionario' : 'admin';
     if (!username || !senha) {
       return res.status(400).json({ erro: 'Preenche o utilizador e a palavra-passe.' });
     }
@@ -2759,7 +2780,7 @@ router.post('/utilizadores', requireOwner, async (req, res) => {
     }
 
     const senhaHash = await bcrypt.hash(senha, 10);
-    const admin = await AdminUser.create({ username: username.trim(), senhaHash, role: 'admin' });
+    const admin = await AdminUser.create({ username: username.trim(), senhaHash, role });
 
     res.status(201).json(dadosPublicos(admin));
   } catch (erro) {
@@ -2789,7 +2810,45 @@ router.delete('/utilizadores/:id', requireOwner, async (req, res) => {
   }
 });
 
-module.exports = { router, requireAdmin, requireOwner, adminOpcional };
+module.exports = { router, requireAdmin, requireOwner, requireStaff, adminOpcional };
+});
+
+// ===== routes/staff ====================================================================
+// Área dos funcionários: só veem os eventos em que a dona os pôs, e só o que precisam para trabalhar
+// (sem preços, pagamentos nem contactos do cliente). Não podem alterar nada.
+__define('routes/staff', function (module, exports, require, __dirname, __filename) {
+const express = require('express');
+const router = express.Router();
+const Evento = require('../models/Evento');
+const { requireStaff } = require('./adminAuth');
+
+router.get('/meus-eventos', requireStaff, async (req, res) => {
+  try {
+    const desde = new Date(Date.now() - 30 * 86400000);
+    const eventos = await Evento.find({
+      'equipa.funcionarioId': req.admin.id,
+      estado: { $ne: 'cancelado' },
+      $or: [{ dataEvento: { $gte: desde } }, { dataEvento: null }, { dataEvento: { $exists: false } }],
+    }).select('nome tipoEvento estado dataEvento horaMontagem horaInicio horaFim localEvento morada linkMapa equipa materiais notas')
+      .sort({ dataEvento: 1, horaInicio: 1 }).lean();
+    res.json(eventos.map((e) => {
+      const eu = (e.equipa || []).find((m) => String(m.funcionarioId) === String(req.admin.id));
+      return {
+        _id: e._id, nome: e.nome, tipoEvento: e.tipoEvento, estado: e.estado, dataEvento: e.dataEvento,
+        horaMontagem: e.horaMontagem, horaInicio: e.horaInicio, horaFim: e.horaFim,
+        localEvento: e.localEvento, morada: e.morada, linkMapa: e.linkMapa, notas: e.notas,
+        minhaFuncao: eu ? (eu.funcao || '') : '',
+        equipa: (e.equipa || []).map((m) => ({ nome: m.nome, funcao: m.funcao || '' })),
+        materiais: (e.materiais || []).map((m) => ({ nome: m.nome, quantidade: m.quantidade, nota: m.nota || '' })),
+      };
+    }));
+  } catch (erro) {
+    console.error('Erro ao listar eventos do funcionário:', erro);
+    res.status(500).json({ erro: 'Não foi possível carregar os teus eventos.' });
+  }
+});
+
+module.exports = router;
 });
 
 // ===== routes/auth =====================================================================
@@ -4917,6 +4976,7 @@ const reviewsRouter = require('./routes/reviews');
 const parceirosRouter = require('./routes/parceiros');
 const financasRouter = require('./routes/financas');
 const eventosRouter = require('./routes/eventos');
+const staffRouter = require('./routes/staff');
 const clientesRouter = require('./routes/clientes');
 const decoracoesRouter = require('./routes/decoracoes');
 const tarefasRouter = require('./routes/tarefas');
@@ -5030,6 +5090,7 @@ app.use('/api/reviews', reviewsRouter);
 app.use('/api/parceiros', parceirosRouter);
 app.use('/api/financas', financasRouter);
 app.use('/api/eventos', eventosRouter);
+app.use('/api/staff', staffRouter);
 app.use('/api/clientes', clientesRouter);
 app.use('/api/decoracoes', decoracoesRouter);
 app.use('/api/tarefas', tarefasRouter);

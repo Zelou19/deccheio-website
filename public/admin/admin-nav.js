@@ -20,6 +20,10 @@
     else document.documentElement.removeAttribute('data-tema');
   }
   aplicarTema(lerTema());
+  // Funcionários só têm a sua própria página
+  fetch('/api/admin/auth/me').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (d && d.admin && d.admin.role === 'funcionario') window.location.replace('/admin/funcionario.html');
+  }).catch(function () {});
   var ativo = host.getAttribute('data-ativo') || '';
 
   // [chave, endereço, texto, soDona]  — agrupados

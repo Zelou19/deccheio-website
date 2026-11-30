@@ -739,6 +739,8 @@ textarea { resize: vertical; }
     <form id="form-novo-utilizador" class="auth-form" style="max-width: 360px;">
       <input type="text" id="novo-username" placeholder="Nome de utilizador" required autocomplete="off">
       <input type="password" id="novo-senha" placeholder="Palavra-passe (mín. 6 caracteres)" required minlength="6" autocomplete="new-password">
+      <label for="novo-role" style="font-size:.85rem;color:var(--taupe)">Tipo de acesso</label>
+      <select id="novo-role"><option value="funcionario">Funcionário — só vê os eventos que lhe atribuíres</option><option value="admin">Administrador — vê e altera tudo</option></select>
       <button type="submit" class="btn btn-primary">Adicionar utilizador</button>
     </form>
     <p id="utilizador-feedback" class="form-feedback" role="status" aria-live="polite"></p>
@@ -796,7 +798,7 @@ const emailFeedback = document.getElementById('email-feedback');
 const formNovoUtilizador = document.getElementById('form-novo-utilizador');
 const utilizadorFeedback = document.getElementById('utilizador-feedback');
 
-const ROTULOS_ROLE = { owner: 'Dono da conta', admin: 'Admin' };
+const ROTULOS_ROLE = { owner: 'Dono da conta', admin: 'Administrador', funcionario: 'Funcionário' };
 
 function escaparHtml(texto) {
   const div = document.createElement('div');
@@ -888,7 +890,7 @@ formNovoUtilizador.addEventListener('submit', async (event) => {
   const resposta = await fetch('/api/admin/auth/utilizadores', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, senha }),
+    body: JSON.stringify({ username, senha, role: document.getElementById('novo-role').value }),
   });
   const resultado = await resposta.json();
 

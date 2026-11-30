@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Os meus eventos — De Cheio</title>
+<style>
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/fraunces-opsz.woff2) format('woff2-variations'), url(/fonts/fraunces-opsz.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Work Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/work-sans.woff2) format('woff2-variations'), url(/fonts/work-sans.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+:root {
+  --bg: #FAF6EF;
+  --bg-alt: #F1E9DC;
+  --ink: #322D28;
+  --taupe: #8C8175;
+  --gold: #B08B4F;
+  --wine: #6B2A34;
+
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Work Sans', sans-serif;
+
+  --wrap: 1120px;
+}
+html[data-tema="escuro"]{color-scheme:dark;--bg:#171413;--bg-alt:#221E1B;--ink:#EDE6DB;--taupe:#A99E90;--gold:#C9A468;--wine:#B9626F;--card:#211D1A;--linha:#3A342F;--rgb-borda:237,230,219}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Work Sans',system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 80px}
+.topo{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+@media(min-width:640px){.topo{flex-direction:row;justify-content:space-between;align-items:flex-start}}
+.eyebrow{margin:0;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}
+h1{margin:4px 0 2px;font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.9rem}
+.ola{margin:0;color:var(--taupe);font-size:.92rem}
+.acoes{display:flex;flex-wrap:wrap;gap:8px}
+.acoes button{font:inherit;font-size:.85rem;padding:.55em 1em;border-radius:999px;border:1px solid rgba(var(--rgb-borda,50,45,40),.25);background:transparent;color:var(--ink);cursor:pointer}
+h2{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.15rem;margin:26px 0 10px}
+.ev{background:var(--card,#FFFDF9);border:1px solid rgba(var(--rgb-borda,50,45,40),.12);border-left:5px solid var(--gold);border-radius:16px;padding:16px;margin-bottom:14px}
+.ev.hoje{border-left-color:var(--wine)}
+.ev-data{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ev-dia{font-family:'Fraunces',Georgia,serif;font-size:1.35rem}
+.ev-quando{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--wine);font-weight:600}
+.ev-nome{margin:2px 0 0;font-size:1.05rem;font-weight:600;overflow-wrap:anywhere}
+.ev-tipo{color:var(--taupe);font-size:.85rem}
+.tarefa{margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--bg-alt,#F1E9DC)}
+.tarefa small{display:block;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--taupe);margin-bottom:2px}
+.tarefa strong{font-weight:600;overflow-wrap:anywhere}
+.linha{display:flex;gap:10px;padding:6px 0;font-size:.92rem;border-top:1px solid rgba(var(--rgb-borda,50,45,40),.08)}
+.linha:first-of-type{border-top:0}
+.linha b{flex:0 0 96px;font-weight:600;color:var(--taupe);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.linha span{min-width:0;overflow-wrap:anywhere}
+.linha a{color:var(--wine)}
+.vazio{padding:28px 18px;text-align:center;color:var(--taupe);background:var(--card,#FFFDF9);border:1px dashed rgba(var(--rgb-borda,50,45,40),.2);border-radius:16px}
+details.passados>summary{cursor:pointer;font-weight:600;color:var(--wine);padding:6px 0;list-style:none}
+details.passados>summary::before{content:"▸ "}details.passados[open]>summary::before{content:"▾ "}
+.erro{color:var(--wine);margin:12px 0}
+dialog{border:0;border-radius:18px;padding:22px;background:var(--card,#FFFDF9);color:var(--ink);width:min(380px,calc(100% - 32px))}
+dialog::backdrop{background:rgba(40,30,25,.5)}
+dialog input{width:100%;margin:6px 0 10px;padding:.7em .9em;border:1px solid rgba(var(--rgb-borda,50,45,40),.25);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+dialog .bt{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+dialog button{font:inherit;padding:.6em 1.2em;border-radius:999px;border:1px solid rgba(var(--rgb-borda,50,45,40),.25);background:transparent;color:var(--ink);cursor:pointer}
+dialog button.p{background:#8E3A47;border-color:#8E3A47;color:#fff}
+#msg-senha{font-size:.88rem;margin:4px 0 0;min-height:1.2em}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="topo">
+    <div>
+      <p class="eyebrow">De Cheio</p>
+      <h1>Os meus eventos</h1>
+      <p class="ola" id="ola"></p>
+    </div>
+    <div class="acoes">
+      <button type="button" id="btn-tema" aria-pressed="false">Modo escuro</button>
+      <button type="button" id="btn-senha">Palavra-passe</button>
+      <button type="button" id="btn-sair">Sair</button>
+    </div>
+  </div>
+  <p class="erro" id="erro" hidden></p>
+  <div id="proximos"></div>
+  <details class="passados" id="passados" hidden><summary>Já realizados (últimos 30 dias)</summary><div id="lista-passados"></div></details>
+</main>
+
+<dialog id="dlg-senha">
+  <h2 style="margin:0 0 8px">Mudar palavra-passe</h2>
+  <form id="form-senha">
+    <label for="s-atual">Palavra-passe atual</label><input type="password" id="s-atual" autocomplete="current-password" required>
+    <label for="s-nova">Nova palavra-passe (mín. 6 caracteres)</label><input type="password" id="s-nova" autocomplete="new-password" minlength="6" required>
+    <p id="msg-senha" role="status"></p>
+    <div class="bt"><button type="button" id="s-fechar">Fechar</button><button type="submit" class="p">Guardar</button></div>
+  </form>
+</dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// modo escuro (mesma escolha do painel)
+function lerTema() { try { return localStorage.getItem('deccheio_tema') === 'escuro'; } catch (e) { return false; } }
+function pintarTema() {
+  document.documentElement.toggleAttribute('data-tema', false);
+  if (lerTema()) document.documentElement.setAttribute('data-tema', 'escuro'); else document.documentElement.removeAttribute('data-tema');
+  $('btn-tema').textContent = lerTema() ? 'Modo claro' : 'Modo escuro';
+}
+$('btn-tema').addEventListener('click', () => { try { localStorage.setItem('deccheio_tema', lerTema() ? 'claro' : 'escuro'); } catch (e) {} pintarTema(); });
+pintarTema();
+
+const dia = (iso) => String(iso).slice(0, 10);
+const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function quando(iso) {
+  if (!iso) return '';
+  const dias = Math.round((new Date(dia(iso) + 'T00:00:00') - new Date(hojeISO() + 'T00:00:00')) / 86400000);
+  if (dias === 0) return 'Hoje'; if (dias === 1) return 'Amanhã'; if (dias > 1) return `Daqui a ${dias} dias`;
+  return dias === -1 ? 'Ontem' : `Há ${-dias} dias`;
+}
+function dataExtenso(iso) {
+  if (!iso) return 'Data por definir';
+  return new Date(dia(iso) + 'T12:00:00').toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+function horas(e) {
+  const p = [];
+  if (e.horaMontagem) p.push('Montagem ' + e.horaMontagem);
+  if (e.horaInicio) p.push('Início ' + e.horaInicio);
+  if (e.horaFim) p.push('Fim ' + e.horaFim);
+  return p.join(' · ');
+}
+function cartao(e) {
+  const hoje = e.dataEvento && dia(e.dataEvento) === hojeISO();
+  const local = [e.localEvento, e.morada].filter(Boolean).join(' — ');
+  const mapa = e.linkMapa && /^https?:\/\//i.test(e.linkMapa) ? ` · <a href="${esc(e.linkMapa)}" target="_blank" rel="noopener">Abrir mapa</a>` : '';
+  const outros = (e.equipa || []).map((m) => esc(m.nome) + (m.funcao ? ` <small>(${esc(m.funcao)})</small>` : '')).join(', ');
+  const mats = (e.materiais || []).map((m) => `${esc(m.nome)} ×${esc(m.quantidade)}${m.nota ? ` (${esc(m.nota)})` : ''}`).join(', ');
+  return `<article class="ev${hoje ? ' hoje' : ''}">
+    <div class="ev-data"><span class="ev-dia">${esc(dataExtenso(e.dataEvento))}</span><span class="ev-quando">${esc(quando(e.dataEvento))}</span></div>
+    <p class="ev-nome">${esc(e.nome)}</p><p class="ev-tipo">${esc(e.tipoEvento || '')}</p>
+    ${e.minhaFuncao ? `<div class="tarefa"><small>O que tens de fazer</small><strong>${esc(e.minhaFuncao)}</strong></div>` : ''}
+    ${horas(e) ? `<div class="linha"><b>Horas</b><span>${esc(horas(e))}</span></div>` : ''}
+    ${local || mapa ? `<div class="linha"><b>Local</b><span>${esc(local)}${mapa}</span></div>` : ''}
+    ${outros ? `<div class="linha"><b>Equipa</b><span>${outros}</span></div>` : ''}
+    ${mats ? `<div class="linha"><b>Material</b><span>${mats}</span></div>` : ''}
+    ${e.notas ? `<div class="linha"><b>Notas</b><span style="white-space:pre-wrap">${esc(e.notas)}</span></div>` : ''}
+  </article>`;
+}
+
+async function iniciar() {
+  const me = await fetch('/api/admin/auth/me');
+  if (!me.ok) { window.location.href = '/admin/login.html'; return; }
+  const { admin } = await me.json();
+  if (admin.role !== 'funcionario') { window.location.href = '/admin/'; return; }
+  $('ola').textContent = 'Olá, ' + admin.username + ' — aqui estão os eventos em que vais trabalhar.';
+  try {
+    const r = await fetch('/api/staff/meus-eventos'); if (!r.ok) throw new Error();
+    const todos = await r.json(); const hoje = hojeISO();
+    const proximos = todos.filter((e) => !e.dataEvento || dia(e.dataEvento) >= hoje);
+    const passados = todos.filter((e) => e.dataEvento && dia(e.dataEvento) < hoje).reverse();
+    $('proximos').innerHTML = proximos.length ? proximos.map(cartao).join('') : '<div class="vazio">Ainda não tens eventos atribuídos. Quando a dona te pôr num evento, aparece aqui.</div>';
+    if (passados.length) { $('passados').hidden = false; $('lista-passados').innerHTML = passados.map(cartao).join(''); }
+  } catch (e) { $('erro').textContent = 'Não foi possível carregar os teus eventos. Tenta atualizar a página.'; $('erro').hidden = false; }
+}
+$('btn-sair').addEventListener('click', async () => { await fetch('/api/admin/auth/logout', { method: 'POST' }); window.location.href = '/admin/login.html'; });
+$('btn-senha').addEventListener('click', () => { $('msg-senha').textContent = ''; $('dlg-senha').showModal(); });
+$('s-fechar').addEventListener('click', () => $('dlg-senha').close());
+$('form-senha').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const r = await fetch('/api/admin/auth/senha', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ senhaAtual: $('s-atual').value, novaSenha: $('s-nova').value }) });
+  const d = await r.json().catch(() => ({}));
+  $('msg-senha').textContent = r.ok ? 'Palavra-passe alterada.' : (d.erro || 'Não foi possível alterar.');
+  if (r.ok) { $('s-atual').value = ''; $('s-nova').value = ''; }
+});
+iniciar();
+</script>
+</body>
+</html>
