@@ -865,6 +865,28 @@ router.get('/avisos', async (req, res) => {
         href: `/admin/chat.html?id=${p._id}`,
       }));
 
+    // Orçamentos: respostas dos clientes (aceites/recusados nos últimos 7 dias) e os que ainda faltam enviar
+    lista
+      .filter((o) => (o.status === 'aceite' || o.status === 'recusado') && agora - new Date(o.updatedAt) <= 7 * DIA)
+      .forEach((o) => avisos.push({
+        id: `orcamento-${o.status}:${o._id}:${new Date(o.updatedAt).getTime()}`,
+        nivel: o.status === 'aceite' ? 'aviso' : 'info',
+        titulo: `Orçamento ${o.status === 'aceite' ? 'aceite' : 'recusado'}: ${o.nome}`,
+        detalhe: o.status === 'aceite' ? 'O cliente aceitou — falta marcar o sinal / evento' : 'O cliente recusou o orçamento',
+        href: `/admin/orcamento.html?id=${o._id}`,
+      }));
+    lista
+      .filter((o) => (o.status === 'novo' || o.status === 'em_analise'))
+      .sort((a, b) => new Date(a.createdAt || a.updatedAt) - new Date(b.createdAt || b.updatedAt))
+      .slice(0, 5)
+      .forEach((o) => avisos.push({
+        id: `orcamento-por-enviar:${o._id}`,
+        nivel: 'info',
+        titulo: `Orçamento por enviar: ${o.nome}`,
+        detalhe: o.status === 'novo' ? 'Ainda não foi enviado ao cliente' : 'Em análise — ainda não foi enviado',
+        href: `/admin/orcamento.html?id=${o._id}`,
+      }));
+
     // Tarefas atrasadas ou para hoje (o prazo é um dia guardado à meia-noite UTC)
     const hojeUTC = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
     tarefas.forEach((t) => {
