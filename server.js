@@ -237,6 +237,98 @@ function listaEvento(tipoEvento) {
 module.exports = { listaPara, listaEvento };
 });
 
+// ===== config/modelosMensagem ==========================================================
+__define('config/modelosMensagem', function (module, exports, require, __dirname, __filename) {
+// Modelos de mensagem para responder a clientes. Os textos podem ter campos entre {{ }} que são
+// trocados pelos dados do pedido quando o modelo é usado na conversa (ex: {{nome}} -> "Ana").
+// Para acrescentar um campo novo, é só juntá-lo a CAMPOS e a valoresDoPedido().
+// MODELOS_BASE são os exemplos que o botão "Criar modelos de exemplo" põe na lista; depois cada um
+// edita-se à vontade na página "Modelos de mensagens" do painel.
+
+// rotulo = como aparece, entre [ ], quando o pedido não tem esse dado (para a equipa ver o que falta)
+const CAMPOS = [
+  { chave: 'nome', rotulo: 'nome do cliente', descricao: 'Primeiro nome do cliente' },
+  { chave: 'nomeCompleto', rotulo: 'nome completo do cliente', descricao: 'Nome completo do cliente' },
+  { chave: 'tipoEvento', rotulo: 'tipo de evento', descricao: 'Tipo de evento, em minúsculas (ex: casamento)' },
+  { chave: 'dataEvento', rotulo: 'data do evento', descricao: 'Data do evento (ex: 15 de maio de 2027)' },
+  { chave: 'localEvento', rotulo: 'local do evento', descricao: 'Local do evento' },
+  { chave: 'nomeFestejado', rotulo: 'nome dos festejados', descricao: 'Noivos, aniversariante, empresa...' },
+  { chave: 'convidados', rotulo: 'número de convidados', descricao: 'Número de convidados' },
+];
+
+const MODELOS_BASE = [
+  {
+    titulo: 'Agradecer o pedido',
+    texto: 'Olá {{nome}}, muito obrigado pelo seu pedido de orçamento para {{tipoEvento}}!\n\nVamos ver com todo o carinho a sua ideia e entramos em contacto consigo em breve com uma proposta. Entretanto, se tiver mais fotos de inspiração ou algum detalhe que queira partilhar, pode enviá-los aqui na conversa.\n\nEquipa De Cheio',
+  },
+  {
+    titulo: 'Pedir mais detalhes',
+    texto: 'Olá {{nome}}, para conseguirmos preparar o orçamento do seu {{tipoEvento}} gostávamos de saber mais alguns detalhes:\n\n- Data prevista e local do evento\n- Número aproximado de convidados\n- Estilo, cores ou flores que lhe agradam\n\nSe tiver fotos de inspiração, são muito bem-vindas.\n\nEquipa De Cheio',
+  },
+  {
+    titulo: 'Proposta enviada',
+    texto: 'Olá {{nome}}, enviámos-lhe a proposta de orçamento para o seu {{tipoEvento}} de {{dataEvento}}.\n\nFique à vontade para nos dizer o que acha e o que gostaria de ajustar. Estamos disponíveis para esclarecer qualquer dúvida.\n\nEquipa De Cheio',
+  },
+  {
+    titulo: 'Reservar a data (sinal)',
+    texto: 'Olá {{nome}}, que bom que a proposta lhe agradou!\n\nPara reservarmos a data ({{dataEvento}}), pedimos um sinal de 300 €, que pode ser pago em numerário ou por transferência bancária. O restante é pago na semana anterior ao evento.\n\nAssim que recebermos o sinal, a data fica reservada para si.\n\nEquipa De Cheio',
+  },
+  {
+    titulo: 'Confirmar os detalhes do evento',
+    texto: 'Olá {{nome}}, estamos a preparar o {{tipoEvento}} de {{nomeFestejado}} para {{dataEvento}}, em {{localEvento}}.\n\nPode confirmar-nos a hora a que podemos iniciar a montagem e como é o acesso ao espaço?\n\nEquipa De Cheio',
+  },
+  {
+    titulo: 'Lembrete: ementa e seating plan',
+    texto: 'Olá {{nome}}, falta pouco para o {{tipoEvento}}!\n\nLembramos que a ementa e o seating plan devem ser-nos enviados com 15 dias de antecedência em relação ao evento ({{dataEvento}}).\n\nEquipa De Cheio',
+  },
+  {
+    titulo: 'Agradecer e pedir avaliação',
+    texto: 'Olá {{nome}}, foi um prazer decorar o seu {{tipoEvento}}!\n\nSe puder, deixe-nos a sua avaliação no nosso site — ajuda-nos muito e conta-nos como correu.\n\nUm grande abraço,\nEquipa De Cheio',
+  },
+];
+
+function primeiroNome(nome) {
+  return String(nome || '').trim().split(/\s+/)[0] || '';
+}
+
+function dataExtenso(data) {
+  if (!data) return '';
+  const d = new Date(data);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+// Os valores de cada campo para um pedido (texto vazio quando o pedido não tem esse dado)
+function valoresDoPedido(pedido) {
+  const p = pedido || {};
+  return {
+    nome: primeiroNome(p.nome),
+    nomeCompleto: String(p.nome || '').trim(),
+    tipoEvento: p.tipoEvento ? String(p.tipoEvento).toLowerCase() : '',
+    dataEvento: dataExtenso(p.dataEvento),
+    localEvento: String(p.localEvento || '').trim(),
+    nomeFestejado: String(p.nomeFestejado || '').trim(),
+    convidados: p.numeroConvidados ? String(p.numeroConvidados) : '',
+  };
+}
+
+// Troca os {{campos}} pelos valores. O que o pedido não tem fica como [rótulo] e vem em `emFalta`;
+// campos que não existem ficam como estão (provavelmente um erro de escrita do modelo).
+function preencher(texto, valores) {
+  const emFalta = [];
+  const resultado = String(texto || '').replace(/\{\{\s*([A-Za-z]+)\s*\}\}/g, (inteiro, chave) => {
+    const campo = CAMPOS.find((c) => c.chave === chave);
+    if (!campo) return inteiro;
+    if (valores[chave]) return valores[chave];
+    if (!emFalta.includes(campo.rotulo)) emFalta.push(campo.rotulo);
+    return `[${campo.rotulo}]`;
+  });
+  return { texto: resultado, emFalta };
+}
+
+module.exports = { CAMPOS, MODELOS_BASE, valoresDoPedido, preencher };
+});
+
 // ===== models/AdminUser ================================================================
 __define('models/AdminUser', function (module, exports, require, __dirname, __filename) {
 const mongoose = require('mongoose');
@@ -519,6 +611,23 @@ const despesaSchema = new mongoose.Schema(
 
 module.exports = mongoose.model('Despesa', despesaSchema);
 module.exports.CATEGORIAS_DESPESA = CATEGORIAS_DESPESA;
+});
+
+// ===== models/ModeloMensagem ===========================================================
+__define('models/ModeloMensagem', function (module, exports, require, __dirname, __filename) {
+const mongoose = require('mongoose');
+
+// Um modelo de mensagem para responder a clientes (ver config/modelosMensagem).
+const modeloMensagemSchema = new mongoose.Schema(
+  {
+    titulo: { type: String, required: true, trim: true, maxlength: 80 },
+    texto: { type: String, required: true, trim: true, maxlength: 3000 },
+    criadoPor: { type: String, trim: true },
+  },
+  { timestamps: true }
+);
+
+module.exports = mongoose.model('ModeloMensagem', modeloMensagemSchema);
 });
 
 // ===== models/Tarefa ===================================================================
@@ -1197,7 +1306,7 @@ router.get('/estatisticas', async (req, res) => {
     const pedido = Number(req.query.ano);
     const ano = anosSet.has(pedido) ? pedido : anoAtual;
 
-    const meses = Array.from({ length: 12 }, (_, i) => ({ mes: i + 1, receitas: 0, despesas: 0, lucro: 0, margem: null, pagamentos: 0, eventos: 0, valorEventos: 0 }));
+    const meses = Array.from({ length: 12 }, (_, i) => ({ mes: i + 1, receitas: 0, despesas: 0, lucro: 0, margem: null, pagamentos: 0, eventos: 0, realizados: 0, valorEventos: 0 }));
     pagamentos.filter((p) => new Date(p.data).getUTCFullYear() === ano).forEach((p) => {
       const m = meses[new Date(p.data).getUTCMonth()];
       m.receitas = arredondar(m.receitas + p.valor);
@@ -1210,6 +1319,7 @@ router.get('/estatisticas', async (req, res) => {
     eventos.filter((e) => e.dataEvento && new Date(e.dataEvento).getUTCFullYear() === ano).forEach((e) => {
       const m = meses[new Date(e.dataEvento).getUTCMonth()];
       m.eventos += 1;
+      if (e.estado === 'realizado') m.realizados += 1;
       m.valorEventos = arredondar(m.valorEventos + (e.valorTotal || 0));
     });
     meses.forEach((m) => {
@@ -1242,6 +1352,27 @@ router.get('/estatisticas', async (req, res) => {
       })
       .sort((a, b) => new Date(b.dataEvento || 0) - new Date(a.dataEvento || 0));
 
+    // Eventos que já passaram mas continuam como "agendado" (ninguém os marcou como realizados)
+    const passadosPorMarcar = eventos.filter((e) => e.estado === 'agendado' && e.dataEvento
+      && new Date(e.dataEvento).getUTCFullYear() === ano && new Date(e.dataEvento) < hoje).length;
+    const valorMedioEvento = lucroPorEvento.length ? arredondar(soma(lucroPorEvento, (e) => e.total) / lucroPorEvento.length) : null;
+
+    // Funil dos orçamentos criados neste ano. Taxa de aceitação = aceites ÷ enviados ao cliente
+    // (enviados + aceites + recusados); os que ainda estão "novo" ou "em análise" não contam.
+    const doAno = orcamentos.filter((o) => new Date(o.createdAt).getUTCFullYear() === ano);
+    const funil = { novo: 0, em_analise: 0, enviado: 0, aceite: 0, recusado: 0, concluido: 0 };
+    doAno.forEach((o) => { if (funil[o.status] !== undefined) funil[o.status] += 1; });
+    const aceites = funil.aceite + funil.concluido;
+    const enviados = funil.enviado + funil.recusado + aceites;
+    const orcamentosAno = {
+      ...funil,
+      total: doAno.length,
+      aceites,
+      enviados,
+      taxaAceitacao: enviados > 0 ? Math.round((aceites / enviados) * 100) : null,
+      valorAceite: arredondar(soma(doAno.filter((o) => o.status === 'aceite' || o.status === 'concluido'), totalOrcamento)),
+    };
+
     res.json({
       ano,
       anosDisponiveis,
@@ -1252,8 +1383,13 @@ router.get('/estatisticas', async (req, res) => {
         lucro: arredondar(receitas - gastos),
         margem: receitas > 0 ? Math.round(((receitas - gastos) / receitas) * 100) : null,
         eventos: soma(meses, (m) => m.eventos),
+        realizados: soma(meses, (m) => m.realizados),
+        agendados: soma(meses, (m) => m.eventos - m.realizados),
+        passadosPorMarcar,
+        valorMedioEvento,
         pagamentos: soma(meses, (m) => m.pagamentos),
       },
+      orcamentos: orcamentosAno,
       melhorMes: melhor ? { mes: melhor.mes, lucro: melhor.lucro } : null,
       lucroPorEvento,
     });
@@ -3951,6 +4087,309 @@ router.delete('/:id', async (req, res) => {
 module.exports = router;
 });
 
+// ===== routes/modelosMensagens =========================================================
+__define('routes/modelosMensagens', function (module, exports, require, __dirname, __filename) {
+const express = require('express');
+const mongoose = require('mongoose');
+const router = express.Router();
+const ModeloMensagem = require('../models/ModeloMensagem');
+const QuoteRequest = require('../models/QuoteRequest');
+const { CAMPOS, MODELOS_BASE, valoresDoPedido, preencher } = require('../config/modelosMensagem');
+const { requireAdmin } = require('./adminAuth');
+
+router.use(requireAdmin);
+
+const texto = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
+const ordenados = () => ModeloMensagem.find().sort({ createdAt: 1, _id: 1 }).lean();
+
+// Lê titulo/texto do pedido. Devolve { dados } ou { erro }. Com `parcial`, só valida o que veio.
+function lerCampos(corpo, parcial) {
+  const tem = (campo) => Object.prototype.hasOwnProperty.call(corpo, campo);
+  const dados = {};
+  if (!parcial || tem('titulo')) {
+    dados.titulo = texto(corpo.titulo, 80);
+    if (!dados.titulo) return { erro: 'Dá um nome ao modelo.' };
+  }
+  if (!parcial || tem('texto')) {
+    dados.texto = texto(corpo.texto, 3000);
+    if (!dados.texto) return { erro: 'Escreve a mensagem do modelo.' };
+  }
+  return { dados };
+}
+
+// GET /api/modelos-mensagens — os modelos e os campos que se podem usar neles
+router.get('/', async (req, res) => {
+  try {
+    res.json({ modelos: await ordenados(), campos: CAMPOS });
+  } catch (erro) {
+    console.error('Erro ao listar modelos de mensagem:', erro);
+    res.status(500).json({ erro: 'Não foi possível carregar os modelos.' });
+  }
+});
+
+// POST /api/modelos-mensagens — cria um modelo
+router.post('/', async (req, res) => {
+  try {
+    const { dados, erro } = lerCampos(req.body || {}, false);
+    if (erro) return res.status(400).json({ erro });
+    const criado = await ModeloMensagem.create({ ...dados, criadoPor: req.admin && req.admin.username });
+    res.status(201).json(criado);
+  } catch (erro) {
+    console.error('Erro ao criar modelo de mensagem:', erro);
+    res.status(400).json({ erro: 'Não foi possível guardar o modelo.' });
+  }
+});
+
+// POST /api/modelos-mensagens/base — acrescenta os modelos de exemplo (sem repetir os que já existem)
+router.post('/base', async (req, res) => {
+  try {
+    const existentes = await ModeloMensagem.find().select('titulo').lean();
+    const jaTem = new Set(existentes.map((m) => m.titulo.toLowerCase()));
+    const novos = MODELOS_BASE.filter((m) => !jaTem.has(m.titulo.toLowerCase()));
+    if (novos.length) {
+      await ModeloMensagem.insertMany(novos.map((m) => ({ ...m, criadoPor: req.admin && req.admin.username })), { ordered: true });
+    }
+    res.status(201).json({ modelos: await ordenados(), campos: CAMPOS });
+  } catch (erro) {
+    console.error('Erro ao criar modelos de exemplo:', erro);
+    res.status(400).json({ erro: 'Não foi possível criar os modelos de exemplo.' });
+  }
+});
+
+// POST /api/modelos-mensagens/:id/preencher  { pedidoId } — o texto do modelo com os dados do pedido
+router.post('/:id/preencher', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Modelo não encontrado.' });
+    const pedidoId = req.body && req.body.pedidoId;
+    if (!mongoose.isValidObjectId(pedidoId)) return res.status(400).json({ erro: 'Pedido inválido.' });
+
+    const [modelo, pedido] = await Promise.all([
+      ModeloMensagem.findById(req.params.id).lean(),
+      QuoteRequest.findById(pedidoId).select('nome nomeFestejado tipoEvento dataEvento localEvento numeroConvidados').lean(),
+    ]);
+    if (!modelo) return res.status(404).json({ erro: 'Modelo não encontrado.' });
+    if (!pedido) return res.status(404).json({ erro: 'Pedido não encontrado.' });
+
+    res.json(preencher(modelo.texto, valoresDoPedido(pedido)));
+  } catch (erro) {
+    console.error('Erro ao preencher modelo de mensagem:', erro);
+    res.status(400).json({ erro: 'Não foi possível usar o modelo.' });
+  }
+});
+
+// PATCH /api/modelos-mensagens/:id — edita o nome e/ou o texto
+router.patch('/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Modelo não encontrado.' });
+    const { dados, erro } = lerCampos(req.body || {}, true);
+    if (erro) return res.status(400).json({ erro });
+    if (!Object.keys(dados).length) return res.status(400).json({ erro: 'Nada para atualizar.' });
+
+    const atualizado = await ModeloMensagem.findByIdAndUpdate(req.params.id, { $set: dados }, { new: true, runValidators: true });
+    if (!atualizado) return res.status(404).json({ erro: 'Modelo não encontrado.' });
+    res.json(atualizado);
+  } catch (erro) {
+    console.error('Erro ao atualizar modelo de mensagem:', erro);
+    res.status(400).json({ erro: 'Não foi possível guardar o modelo.' });
+  }
+});
+
+// DELETE /api/modelos-mensagens/:id
+router.delete('/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Modelo não encontrado.' });
+    const apagado = await ModeloMensagem.findByIdAndDelete(req.params.id);
+    if (!apagado) return res.status(404).json({ erro: 'Modelo não encontrado.' });
+    res.json({ ok: true });
+  } catch (erro) {
+    console.error('Erro ao apagar modelo de mensagem:', erro);
+    res.status(400).json({ erro: 'Não foi possível apagar o modelo.' });
+  }
+});
+
+module.exports = router;
+});
+
+// ===== routes/pesquisa =================================================================
+__define('routes/pesquisa', function (module, exports, require, __dirname, __filename) {
+const express = require('express');
+const router = express.Router();
+const Cliente = require('../models/Cliente');
+const Evento = require('../models/Evento');
+const Orcamento = require('../models/Orcamento');
+const QuoteRequest = require('../models/QuoteRequest');
+const Decoracao = require('../models/Decoracao');
+const { requireAdmin } = require('./adminAuth');
+
+router.use(requireAdmin);
+
+const POR_GRUPO = 15; // resultados mostrados por tipo (o total vem sempre)
+
+// Os tipos que se podem pesquisar e os estados de cada um (a página usa isto para os filtros)
+const TIPOS = [
+  { chave: 'clientes', rotulo: 'Clientes', estados: [] },
+  {
+    chave: 'eventos', rotulo: 'Eventos',
+    estados: [{ valor: 'agendado', rotulo: 'Agendado' }, { valor: 'realizado', rotulo: 'Realizado' }, { valor: 'cancelado', rotulo: 'Cancelado' }],
+  },
+  {
+    chave: 'orcamentos', rotulo: 'Orçamentos',
+    estados: [
+      { valor: 'novo', rotulo: 'Novo' }, { valor: 'em_analise', rotulo: 'Em análise' }, { valor: 'enviado', rotulo: 'Enviado' },
+      { valor: 'aceite', rotulo: 'Aceite' }, { valor: 'recusado', rotulo: 'Recusado' }, { valor: 'concluido', rotulo: 'Concluído' },
+    ],
+  },
+  {
+    chave: 'pedidos', rotulo: 'Pedidos',
+    estados: [{ valor: 'nao_respondido', rotulo: 'Não respondido' }, { valor: 'em_andamento', rotulo: 'Em andamento' }, { valor: 'concluido', rotulo: 'Concluído' }],
+  },
+  { chave: 'materiais', rotulo: 'Materiais e decorações', estados: [] },
+];
+const rotuloEstado = (tipo, valor) => {
+  const t = TIPOS.find((x) => x.chave === tipo);
+  const e = t && t.estados.find((x) => x.valor === valor);
+  return e ? e.rotulo : valor || '';
+};
+
+// Cada palavra pesquisada ignora maiúsculas e acentos ("joao" encontra "João", "cecilia" encontra "Cecília")
+const VARIANTES = { a: 'aàáâãäAÀÁÂÃÄ', e: 'eèéêëEÈÉÊË', i: 'iìíîïIÌÍÎÏ', o: 'oòóôõöOÒÓÔÕÖ', u: 'uùúûüUÙÚÛÜ', c: 'cçCÇ', n: 'nñNÑ' };
+function regexDaPalavra(palavra) {
+  const simples = palavra.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const padrao = [...simples]
+    .map((ch) => (VARIANTES[ch] ? `[${VARIANTES[ch]}]` : ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+    .join('');
+  return new RegExp(padrao, 'i');
+}
+
+// Todas as palavras têm de aparecer, cada uma em pelo menos um dos campos
+function condicaoTexto(palavras, campos) {
+  return palavras.map((palavra) => {
+    const rx = regexDaPalavra(palavra);
+    return { $or: campos.map((campo) => ({ [campo]: rx })) };
+  });
+}
+
+const dataValida = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(new Date(`${v}T00:00:00Z`).getTime());
+const dataCurta = (d) => (d ? new Date(d).toLocaleDateString('pt-PT', { timeZone: 'UTC' }) : '');
+const euros = (n) => `${Math.round(n).toLocaleString('pt-PT')} €`;
+const junta = (...partes) => partes.filter(Boolean).join(' · ');
+
+function totalOrcamento(o) {
+  const subtotal = (o.itens || []).reduce((t, i) => t + (i.quantidade || 0) * (i.precoUnitario || 0), 0);
+  return Math.max(0, subtotal - (o.desconto || 0));
+}
+
+// Corre a consulta de um tipo: devolve { total, itens }
+async function procurar(Modelo, filtro, ordem, campos, formatar) {
+  const [total, docs] = await Promise.all([
+    Modelo.countDocuments(filtro),
+    Modelo.find(filtro).sort(ordem).limit(POR_GRUPO).select(campos).lean(),
+  ]);
+  return { total, itens: docs.map(formatar) };
+}
+
+// GET /api/pesquisa/filtros — os tipos e estados para os filtros da página
+router.get('/filtros', (req, res) => res.json({ tipos: TIPOS }));
+
+// GET /api/pesquisa?q=&tipo=&estado=&de=&ate=
+//   q       palavras a procurar (nomes, emails, telefones, locais, notas, materiais...)
+//   tipo    todos (por defeito) | clientes | eventos | orcamentos | pedidos | materiais
+//   estado  só com um tipo que tenha estados (ver /filtros)
+//   de/ate  intervalo (AAAA-MM-DD) da DATA DO EVENTO — por isso só se aplica a eventos, orçamentos e pedidos
+router.get('/', async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim().slice(0, 100);
+    const palavras = q.split(/\s+/).filter(Boolean).slice(0, 6);
+    const tipo = String(req.query.tipo || 'todos');
+    const estado = String(req.query.estado || '');
+    const de = String(req.query.de || '');
+    const ate = String(req.query.ate || '');
+
+    if (tipo !== 'todos' && !TIPOS.some((t) => t.chave === tipo)) return res.status(400).json({ erro: 'Tipo de pesquisa inválido.' });
+    if ((de && !dataValida(de)) || (ate && !dataValida(ate))) return res.status(400).json({ erro: 'Data inválida.' });
+    if (de && ate && de > ate) return res.status(400).json({ erro: 'A data inicial é depois da data final.' });
+    if (estado) {
+      const t = TIPOS.find((x) => x.chave === tipo);
+      if (!t || !t.estados.some((e) => e.valor === estado)) return res.status(400).json({ erro: 'Esse estado não existe para o tipo escolhido.' });
+    }
+
+    const temFiltros = Boolean(estado || de || ate);
+    if (!palavras.length && !temFiltros) return res.json({ pesquisou: false, grupos: [] });
+
+    const intervalo = (de || ate) ? { ...(de && { $gte: new Date(`${de}T00:00:00Z`) }), ...(ate && { $lte: new Date(`${ate}T23:59:59.999Z`) }) } : null;
+    const quer = (chave) => tipo === 'todos' || tipo === chave;
+    const grupos = [];
+
+    if (quer('clientes') && !intervalo) {
+      const filtro = { $and: condicaoTexto(palavras, ['nome', 'email', 'telefone', 'morada', 'notas']) };
+      if (!palavras.length) delete filtro.$and;
+      const r = await procurar(Cliente, filtro, { nome: 1 }, 'nome email telefone', (c) => ({
+        id: c._id, titulo: c.nome, detalhe: junta(c.email, c.telefone), href: `/admin/cliente.html?id=${c._id}`,
+      }));
+      grupos.push({ tipo: 'clientes', rotulo: 'Clientes', ...r });
+    }
+
+    if (quer('eventos')) {
+      const filtro = {};
+      if (palavras.length) filtro.$and = condicaoTexto(palavras, ['nome', 'nomeFestejado', 'email', 'telefone', 'tipoEvento', 'localEvento', 'morada', 'notas']);
+      if (intervalo) filtro.dataEvento = intervalo;
+      if (estado) filtro.estado = estado;
+      const r = await procurar(Evento, filtro, { dataEvento: -1 }, 'nome tipoEvento dataEvento localEvento estado', (e) => ({
+        id: e._id, titulo: e.nome, detalhe: junta(e.tipoEvento, dataCurta(e.dataEvento), e.localEvento), estado: rotuloEstado('eventos', e.estado), href: `/admin/evento.html?id=${e._id}`,
+      }));
+      grupos.push({ tipo: 'eventos', rotulo: 'Eventos', ...r });
+    }
+
+    if (quer('orcamentos')) {
+      const filtro = {};
+      if (palavras.length) filtro.$and = condicaoTexto(palavras, ['nome', 'nomeFestejado', 'email', 'telefone', 'tipoEvento', 'localEvento', 'tema', 'palavrasChave', 'flores', 'notas', 'notasInternas']);
+      if (intervalo) filtro.dataEvento = intervalo;
+      if (estado) filtro.status = estado;
+      const r = await procurar(Orcamento, filtro, { updatedAt: -1 }, 'nome tipoEvento dataEvento status desconto itens.quantidade itens.precoUnitario', (o) => ({
+        id: o._id, titulo: o.nome, detalhe: junta(o.tipoEvento, dataCurta(o.dataEvento), euros(totalOrcamento(o))), estado: rotuloEstado('orcamentos', o.status), href: `/admin/orcamento.html?id=${o._id}`,
+      }));
+      grupos.push({ tipo: 'orcamentos', rotulo: 'Orçamentos', ...r });
+    }
+
+    if (quer('pedidos')) {
+      const filtro = {};
+      if (palavras.length) filtro.$and = condicaoTexto(palavras, ['nome', 'nomeFestejado', 'email', 'telefone', 'tipoEvento', 'localEvento', 'mensagem']);
+      if (intervalo) filtro.dataEvento = intervalo;
+      if (estado) filtro.status = estado;
+      const r = await procurar(QuoteRequest, filtro, { createdAt: -1 }, 'nome tipoEvento dataEvento status', (p) => ({
+        id: p._id, titulo: p.nome, detalhe: junta(p.tipoEvento, dataCurta(p.dataEvento)), estado: rotuloEstado('pedidos', p.status), href: `/admin/chat.html?id=${p._id}`,
+      }));
+      grupos.push({ tipo: 'pedidos', rotulo: 'Pedidos', ...r });
+    }
+
+    // Materiais: os das decorações da galeria e os já associados a eventos (sem data/estado próprios)
+    if (quer('materiais') && !intervalo && palavras.length) {
+      const deDecoracoes = await procurar(Decoracao, { $and: condicaoTexto(palavras, ['nome', 'categoria', 'descricao', 'materiais.nome']) }, { nome: 1 }, 'nome categoria materiais', (d) => {
+        const certos = (d.materiais || []).filter((m) => palavras.some((w) => regexDaPalavra(w).test(m.nome))).map((m) => `${m.nome} ×${m.quantidade}`);
+        return { id: d._id, titulo: d.nome, detalhe: junta('Decoração', d.categoria, certos.length && `Materiais: ${certos.join(', ')}`), href: '/admin/decoracoes.html' };
+      });
+      const rxs = palavras.map(regexDaPalavra);
+      const deEventos = await procurar(Evento, { $and: condicaoTexto(palavras, ['materiais.nome']) }, { dataEvento: -1 }, 'nome dataEvento materiais', (e) => {
+        const certos = (e.materiais || []).filter((m) => rxs.some((rx) => rx.test(m.nome))).map((m) => `${m.nome} ×${m.quantidade}`);
+        return { id: e._id, titulo: certos.join(', ') || 'Material', detalhe: junta('No evento', e.nome, dataCurta(e.dataEvento)), href: `/admin/evento.html?id=${e._id}` };
+      });
+      grupos.push({
+        tipo: 'materiais', rotulo: 'Materiais e decorações',
+        total: deDecoracoes.total + deEventos.total,
+        itens: [...deDecoracoes.itens, ...deEventos.itens].slice(0, POR_GRUPO),
+      });
+    }
+
+    res.json({ pesquisou: true, porGrupo: POR_GRUPO, semData: Boolean(intervalo) && ['todos', 'clientes', 'materiais'].includes(tipo), grupos });
+  } catch (erro) {
+    console.error('Erro na pesquisa:', erro);
+    res.status(500).json({ erro: 'Não foi possível pesquisar.' });
+  }
+});
+
+module.exports = router;
+});
+
 // ===== routes/reviews ==================================================================
 __define('routes/reviews', function (module, exports, require, __dirname, __filename) {
 const express = require('express');
@@ -4417,6 +4856,8 @@ const eventosRouter = require('./routes/eventos');
 const clientesRouter = require('./routes/clientes');
 const decoracoesRouter = require('./routes/decoracoes');
 const tarefasRouter = require('./routes/tarefas');
+const modelosMensagensRouter = require('./routes/modelosMensagens');
+const pesquisaRouter = require('./routes/pesquisa');
 const { router: authRouter } = require('./routes/auth');
 const { router: adminAuthRouter } = require('./routes/adminAuth');
 const AdminUser = require('./models/AdminUser');
@@ -4464,6 +4905,8 @@ app.use('/api/eventos', eventosRouter);
 app.use('/api/clientes', clientesRouter);
 app.use('/api/decoracoes', decoracoesRouter);
 app.use('/api/tarefas', tarefasRouter);
+app.use('/api/modelos-mensagens', modelosMensagensRouter);
+app.use('/api/pesquisa', pesquisaRouter);
 
 // ---------- robots.txt, sitemap.xml e página 404 ----------
 
