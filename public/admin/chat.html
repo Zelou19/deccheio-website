@@ -1280,7 +1280,7 @@ textarea { resize: vertical; }
         <option value="em_andamento">Em andamento</option>
         <option value="concluido">Concluído</option>
       </select>
-      <a id="btn-add-calendario" href="#" target="_blank" rel="noopener" class="btn-toggle-fechar" hidden>Adicionar ao calendário</a>
+      <a id="btn-add-calendario" href="#" class="btn-toggle-fechar" hidden>Criar evento no calendário</a>
       <button type="button" id="btn-fechar-conversa" class="btn-toggle-fechar">Fechar conversa</button>
     </div>
 
@@ -1527,12 +1527,9 @@ function renderizarPedido(pedido) {
   elStatus.dataset.status = pedido.status;
   selectStatus.value = pedido.status;
 
-  if (pedido.dataEvento) {
-    btnAddCalendario.hidden = false;
-    btnAddCalendario.href = linkGoogleCalendar(pedido);
-  } else {
-    btnAddCalendario.hidden = true;
-  }
+  // Cria o evento no painel (já preenchido com os dados do pedido); daí passa para o Google Calendar sozinho
+  btnAddCalendario.hidden = false;
+  btnAddCalendario.href = '/admin/evento.html?pedido=' + encodeURIComponent(pedido._id);
 
   // A checklist só vem nas respostas que a trazem (o GET do pedido); as de enviar mensagem, etc., não.
   // Enquanto houver um pedido de checklist em curso não se redesenha, para não "saltar" a meio.
