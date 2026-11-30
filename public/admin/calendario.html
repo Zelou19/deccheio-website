@@ -604,6 +604,21 @@ body:not([data-vista="google"]) #vista-google { display: none; }
   <p class="form-feedback erro" id="agenda-erro" hidden></p>
   <div id="agenda-corpo" class="so-agenda"></div>
 
+  <section class="painel" id="ligar-google" aria-labelledby="lg-t">
+    <h2 id="lg-t">Ver os eventos no Google Calendar</h2>
+    <p class="sub">Todos os eventos marcados aparecem sozinhos no teu Google Calendar (e no telemóvel), sem copiares nada à mão.</p>
+    <ol class="calendario-ajuda" style="padding-left:1.2em;margin:.6em 0 1em">
+      <li>Carrega em <strong>Copiar endereço</strong>.</li>
+      <li>No Google Calendar (no computador): <strong>Outros calendários</strong> → <strong>+</strong> → <strong>A partir do URL</strong>.</li>
+      <li>Cola o endereço e carrega em <strong>Adicionar calendário</strong>.</li>
+    </ol>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button type="button" class="btn btn-primary" id="btn-copiar-ics" style="width:auto;padding:.6em 1.3em">Copiar endereço</button>
+      <span class="form-feedback" id="ics-feedback" role="status" aria-live="polite"></span>
+    </div>
+    <p class="calendario-ajuda" style="margin-top:12px">O Google atualiza de poucas em poucas horas. É só para ver — para alterar um evento, faz-o aqui no painel. Não partilhes este endereço: quem o tiver vê os eventos.</p>
+  </section>
+
   <section class="painel" id="vista-google" aria-labelledby="google-t">
     <h2 id="google-t">Calendários Google</h2>
     <p class="sub">Os calendários Google da equipa, todos juntos. Só aparecem a quem tiver sessão iniciada numa conta com acesso.</p>
@@ -941,6 +956,17 @@ if (/^\d{4}-\d{2}-\d{2}$/.test(params.get('data') || '')) ref = deChave(params.g
 
 protegerPaginaAdmin().then((admin) => { if (admin) carregar(); });
 
+
+document.getElementById('btn-copiar-ics')?.addEventListener('click', async () => {
+  const fb = document.getElementById('ics-feedback');
+  try {
+    const r = await fetch('/api/calendario-google/link');
+    if (!r.ok) throw new Error();
+    const { url } = await r.json();
+    try { await navigator.clipboard.writeText(url); fb.textContent = 'Endereço copiado. Agora cola-o no Google Calendar.'; fb.className = 'form-feedback'; }
+    catch (e) { window.prompt('Copia este endereço:', url); fb.textContent = ''; }
+  } catch (e) { fb.textContent = 'Não foi possível obter o endereço. Tenta de novo.'; fb.className = 'form-feedback erro'; }
+});
 </script>
 </body>
 </html>

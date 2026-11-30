@@ -4914,6 +4914,70 @@ app.get('/api/config', (req, res) => {
   res.json({ googleClientId: process.env.GOOGLE_CLIENT_ID || '' });
 });
 
+// ----- Ligação ao Google Calendar (subscrição por endereço .ics) -----
+// A dona cola o endereço no Google Calendar ("Outros calendários" → "A partir do URL") e os eventos
+// marcados aparecem lá sozinhos, atualizados pelo Google de tempos a tempos. O endereço leva um código
+// secreto (derivado do JWT_SECRET ou de CALENDARIO_TOKEN), por isso só quem o tem consegue ler.
+const { requireAdmin: exigirAdmin } = require('./routes/adminAuth');
+const EventoICS = require('./models/Evento');
+const tokenCalendario = () => process.env.CALENDARIO_TOKEN
+  || crypto.createHmac('sha256', process.env.JWT_SECRET).update('calendario-ics').digest('hex').slice(0, 32);
+const icsTexto = (v) => String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const icsLinha = (l) => { // linhas com mais de 75 bytes são dobradas, como manda a norma
+  const partes = []; let resto = l;
+  while (Buffer.byteLength(resto) > 75) { let n = 74; while (Buffer.byteLength(resto.slice(0, n)) > 74) n--; partes.push(resto.slice(0, n)); resto = ' ' + resto.slice(n); }
+  partes.push(resto); return partes.join('\r\n');
+};
+function gerarICS(eventos) {
+  const agora = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Deccheio//Eventos//PT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'X-WR-CALNAME:Deccheio — eventos', 'X-WR-TIMEZONE:Europe/Lisbon'];
+  eventos.forEach((e) => {
+    if (!e.dataEvento) return;
+    const dia = new Date(e.dataEvento).toISOString().slice(0, 10).replace(/-/g, '');
+    const hm = (h) => (/^\d\d:\d\d$/.test(h || '') ? h.replace(':', '') + '00' : null);
+    const ini = hm(e.horaMontagem) || hm(e.horaInicio);
+    const fim = hm(e.horaFim);
+    L.push('BEGIN:VEVENT', `UID:evento-${e._id}@deccheio`, `DTSTAMP:${agora}`);
+    if (ini) {
+      L.push(`DTSTART;TZID=Europe/Lisbon:${dia}T${ini}`);
+      L.push(`DTEND;TZID=Europe/Lisbon:${dia}T${fim && fim > ini ? fim : String(Math.min(235900, Number(ini) + 20000)).padStart(6, '0')}`);
+    } else {
+      const seguinte = new Date(new Date(e.dataEvento).getTime() + 86400000).toISOString().slice(0, 10).replace(/-/g, '');
+      L.push(`DTSTART;VALUE=DATE:${dia}`, `DTEND;VALUE=DATE:${seguinte}`);
+    }
+    L.push(`SUMMARY:${icsTexto(`${e.tipoEvento || 'Evento'} — ${e.nome}`)}`);
+    const local = [e.morada, e.localEvento].filter(Boolean)[0];
+    if (local) L.push(`LOCATION:${icsTexto(local)}`);
+    const desc = [
+      e.telefone && `Telefone: ${e.telefone}`,
+      e.horaMontagem && `Montagem: ${e.horaMontagem}`,
+      e.horaInicio && `Início: ${e.horaInicio}`,
+      e.numeroConvidados && `Convidados: ${e.numeroConvidados}`,
+      e.equipa && e.equipa.length && `Equipa: ${e.equipa.map((m) => m.nome).join(', ')}`,
+      e.linkMapa,
+    ].filter(Boolean).join('\n');
+    if (desc) L.push(`DESCRIPTION:${icsTexto(desc)}`);
+    L.push('END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  return L.map(icsLinha).join('\r\n') + '\r\n';
+}
+app.get('/api/calendario-google/feed.ics', async (req, res) => {
+  const dado = Buffer.from(String(req.query.t || ''));
+  const certo = Buffer.from(tokenCalendario());
+  if (dado.length !== certo.length || !crypto.timingSafeEqual(dado, certo)) return res.status(404).end();
+  try {
+    const desde = new Date(Date.now() - 90 * 86400000);
+    const eventos = await EventoICS.find({ estado: { $ne: 'cancelado' }, dataEvento: { $gte: desde } }).lean();
+    res.set('Content-Type', 'text/calendar; charset=utf-8').set('Cache-Control', 'private, max-age=300').send(gerarICS(eventos));
+  } catch (erro) { console.error('Erro no calendário .ics:', erro); res.status(500).end(); }
+});
+app.get('/api/calendario-google/link', exigirAdmin, (req, res) => {
+  const base = enderecoDoSite(req);
+  res.json({ url: `${base}/api/calendario-google/feed.ics?t=${tokenCalendario()}` });
+});
+
 app.use('/api/auth', authRouter);
 app.use('/api/admin/auth', adminAuthRouter);
 app.use('/api/quotes', quotesRouter);
