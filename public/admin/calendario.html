@@ -599,6 +599,7 @@ body:not([data-vista="google"]) #vista-google { display: none; }
     </div>
     <h2 id="agenda-titulo" class="so-agenda"></h2>
     <a class="btn btn-primary" id="btn-novo-evento" href="/admin/evento.html" style="width:auto; padding: 0.6em 1.3em;">+ Novo evento</a>
+    <button type="button" class="btn btn-secondary" id="btn-de-pedido" style="width:auto; padding: 0.6em 1.3em;">+ Evento a partir de um pedido</button>
   </div>
 
   <p class="form-feedback erro" id="agenda-erro" hidden></p>
@@ -967,6 +968,43 @@ document.getElementById('btn-copiar-ics')?.addEventListener('click', async () =>
     catch (e) { window.prompt('Copia este endereço:', url); fb.textContent = ''; }
   } catch (e) { fb.textContent = 'Não foi possível obter o endereço. Tenta de novo.'; fb.className = 'form-feedback erro'; }
 });
+</script>
+
+<dialog class="dlg" id="dlg-pedido" aria-labelledby="dp-t" style="max-width:560px;width:calc(100% - 32px)">
+  <h2 id="dp-t">Escolhe o pedido</h2>
+  <p class="sub" style="margin:0 0 10px">O evento fica já com o nome, contactos, tipo, data, local e convidados do pedido. Só falta acertar as horas.</p>
+  <input type="search" id="dp-busca" placeholder="Procurar pelo nome…" aria-label="Procurar pedido" style="width:100%;margin-bottom:10px">
+  <div id="dp-lista" style="max-height:50vh;overflow:auto"></div>
+  <div style="margin-top:12px;text-align:right"><button type="button" class="btn-cancelar" id="dp-fechar">Fechar</button></div>
+</dialog>
+<style>
+#dlg-pedido{border:0;border-radius:18px;padding:22px;background:#FFFDF9;color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}#dlg-pedido::backdrop{background:rgba(40,30,25,.45)}#dlg-pedido h2{margin:0 0 6px;font-family:"Fraunces",Georgia,serif}#dlg-pedido #dp-busca{padding:.7em .9em;border:1px solid rgba(50,45,40,.2);border-radius:10px;background:#FAF5EE;font:inherit}#dp-fechar{border:1px solid rgba(50,45,40,.25);background:transparent;border-radius:999px;padding:.5em 1.2em;font:inherit;cursor:pointer}
+.dp-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(50,45,40,.12);border-radius:12px;margin-bottom:8px;background:#FFFDF9;color:inherit;text-decoration:none}
+.dp-item:hover{border-color:var(--gold)}.dp-item small{display:block;color:var(--taupe)}.dp-item .dp-tag{font-size:.72rem;background:#EADFCF;border-radius:20px;padding:2px 9px;white-space:nowrap}
+</style>
+<script>
+(function () {
+  const dlg = document.getElementById('dlg-pedido'); let pedidos = null;
+  const esc2 = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function desenhar() {
+    const q = document.getElementById('dp-busca').value.trim().toLowerCase();
+    const l = (pedidos || []).filter((p) => !q || `${p.nome} ${p.nomeFestejado || ''}`.toLowerCase().includes(q));
+    document.getElementById('dp-lista').innerHTML = l.length ? l.map((p) => `<a class="dp-item" href="/admin/evento.html?pedido=${esc2(p._id)}">
+      <span><strong>${esc2(p.nome)}</strong><small>${esc2(p.tipoEvento || '')}${p.dataEvento ? ' · ' + new Date(p.dataEvento).toLocaleDateString('pt-PT', { timeZone: 'UTC' }) : ' · sem data'}${p.localEvento ? ' · ' + esc2(p.localEvento) : ''}</small></span>
+      ${p.temEvento ? '<span class="dp-tag">já tem evento</span>' : ''}</a>`).join('') : '<p class="grafico-vazio">Nenhum pedido encontrado.</p>';
+  }
+  document.getElementById('btn-de-pedido').addEventListener('click', async () => {
+    dlg.showModal();
+    if (!pedidos) {
+      document.getElementById('dp-lista').textContent = 'A carregar…';
+      try { const r = await fetch('/api/eventos/pedidos'); if (!r.ok) throw 0; pedidos = await r.json(); }
+      catch (e) { document.getElementById('dp-lista').textContent = 'Não foi possível carregar os pedidos.'; return; }
+    }
+    desenhar();
+  });
+  document.getElementById('dp-busca').addEventListener('input', desenhar);
+  document.getElementById('dp-fechar').addEventListener('click', () => dlg.close());
+})();
 </script>
 </body>
 </html>

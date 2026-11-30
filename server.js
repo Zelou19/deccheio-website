@@ -1765,6 +1765,7 @@ function lerCampos(corpo) {
     .forEach(([campo, max]) => { if (tem(campo)) dados[campo] = texto(corpo[campo], max); });
   if (tem('email')) dados.email = texto(corpo.email, 120).toLowerCase();
   if (tem('linkMapa')) dados.linkMapa = limparLink(corpo.linkMapa);
+  if (tem('orcamentoId') && mongoose.isValidObjectId(corpo.orcamentoId)) dados.orcamentoId = corpo.orcamentoId;
   ['horaMontagem', 'horaInicio', 'horaFim'].forEach((campo) => { if (tem(campo)) dados[campo] = limparHora(corpo[campo]); });
 
   if (tem('dataEvento')) {
@@ -1817,6 +1818,47 @@ router.get('/', async (req, res) => {
   } catch (erro) {
     console.error('Erro ao listar eventos:', erro);
     res.status(500).json({ erro: 'Não foi possível carregar os eventos.' });
+  }
+});
+
+// GET /api/eventos/pedidos — pedidos de orçamento para escolher ao criar um evento a partir de um pedido
+router.get('/pedidos', async (req, res) => {
+  try {
+    const QuoteRequest = require('../models/QuoteRequest');
+    const pedidos = await QuoteRequest.find().select('nome nomeFestejado tipoEvento dataEvento localEvento status fechado createdAt')
+      .sort({ createdAt: -1 }).limit(100).lean();
+    const ids = pedidos.map((p) => p._id);
+    const orcs = await Orcamento.find({ pedidoId: { $in: ids } }).select('_id pedidoId').lean();
+    const porOrc = new Map(orcs.map((o) => [String(o._id), String(o.pedidoId)]));
+    const comEvento = new Set((await Evento.find({ orcamentoId: { $in: orcs.map((o) => o._id) } }).select('orcamentoId').lean())
+      .map((e) => porOrc.get(String(e.orcamentoId))));
+    res.json(pedidos.map((p) => ({ ...p, temEvento: comEvento.has(String(p._id)) })));
+  } catch (erro) {
+    console.error('Erro ao listar pedidos para evento:', erro);
+    res.status(500).json({ erro: 'Não foi possível carregar os pedidos.' });
+  }
+});
+
+// GET /api/eventos/de-pedido/:pedidoId — dados de um pedido já no formato da ficha do evento (para pré-preencher)
+router.get('/de-pedido/:pedidoId', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.pedidoId)) return res.status(404).json({ erro: 'Pedido não encontrado.' });
+    const QuoteRequest = require('../models/QuoteRequest');
+    const pedido = await QuoteRequest.findById(req.params.pedidoId)
+      .select('nome nomeFestejado email telefone tipoEvento dataEvento localEvento numeroConvidados mensagem').lean();
+    if (!pedido) return res.status(404).json({ erro: 'Pedido não encontrado.' });
+    // Se já houver um orçamento para este pedido, traz o valor dele (o mais recente)
+    const orc = await Orcamento.findOne({ pedidoId: pedido._id }).sort({ updatedAt: -1 });
+    res.json({
+      nome: pedido.nome, nomeFestejado: pedido.nomeFestejado || '', email: pedido.email || '', telefone: pedido.telefone || '',
+      tipoEvento: pedido.tipoEvento || '', dataEvento: pedido.dataEvento ? new Date(pedido.dataEvento).toISOString().slice(0, 10) : '',
+      localEvento: pedido.localEvento || '', numeroConvidados: pedido.numeroConvidados || '',
+      valorTotal: orc ? orc.calcularTotal() : '', orcamentoId: orc ? String(orc._id) : '',
+      notas: pedido.mensagem ? `Pedido do cliente: ${pedido.mensagem}` : '',
+    });
+  } catch (erro) {
+    console.error('Erro ao ler pedido para evento:', erro);
+    res.status(500).json({ erro: 'Não foi possível ler o pedido.' });
   }
 });
 

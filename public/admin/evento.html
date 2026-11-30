@@ -676,6 +676,7 @@ const $ = (id) => document.getElementById(id);
 
 const CAMPOS = ['nome', 'nomeFestejado', 'email', 'telefone', 'tipoEvento', 'numeroConvidados', 'valorTotal', 'dataEvento', 'horaMontagem', 'horaInicio', 'horaFim', 'localEvento', 'morada', 'linkMapa', 'notas'];
 let eventoAtual = null;
+let orcamentoDoPedido = '';
 let checklistAtual = [];
 
 function adicionarLinhaEquipa(m = {}) {
@@ -850,6 +851,7 @@ function feedbackGuardar(texto, erro) {
 $('form-evento').addEventListener('submit', async (evento) => {
   evento.preventDefault();
   const dados = lerFormulario();
+  if (!idEvento && orcamentoDoPedido) dados.orcamentoId = orcamentoDoPedido;
   if (!dados.nome.trim()) { feedbackGuardar('Indica o nome do cliente ou do evento.', true); $('ev-nome').focus(); return; }
 
   $('btn-guardar').disabled = true;
@@ -892,6 +894,18 @@ async function iniciar() {
     $('painel-checklist').hidden = true;
     const data = params.get('data');
     if (/^\d{4}-\d{2}-\d{2}$/.test(data || '')) $('ev-dataEvento').value = data;
+    const pedido = params.get('pedido');
+    if (pedido) {
+      try {
+        const r = await fetch('/api/eventos/de-pedido/' + encodeURIComponent(pedido));
+        if (r.ok) {
+          const d = await r.json();
+          CAMPOS.forEach((c) => { const el = $('ev-' + c); if (el && d[c] !== undefined && d[c] !== '' && !(c === 'dataEvento' && el.value)) el.value = d[c]; });
+          orcamentoDoPedido = d.orcamentoId || '';
+          $('ficha-titulo').textContent = 'Novo evento (a partir do pedido de ' + d.nome + ')';
+        }
+      } catch (e) { /* o formulário fica em branco, como antes */ }
+    }
     return;
   }
   const resposta = await fetch(`/api/eventos/${idEvento}`);
