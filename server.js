@@ -2813,6 +2813,52 @@ router.delete('/utilizadores/:id', requireOwner, async (req, res) => {
 module.exports = { router, requireAdmin, requireOwner, requireStaff, adminOpcional };
 });
 
+// ===== models/TarefaEquipa =============================================================
+__define('models/TarefaEquipa', function (module, exports, require, __dirname, __filename) {
+const mongoose = require('mongoose');
+// Lista de tarefas que a dona cria uma vez ("Montar arco de flores") e depois escolhe ao pôr
+// um funcionário num evento. O evento guarda uma cópia do texto, por isso apagar daqui não mexe nos eventos já feitos.
+const schema = new mongoose.Schema({
+  nome: { type: String, required: true, trim: true, maxlength: 120 },
+  descricao: { type: String, trim: true, maxlength: 400 },
+}, { timestamps: true });
+module.exports = mongoose.model('TarefaEquipa', schema);
+});
+
+// ===== routes/tarefasEquipa ============================================================
+__define('routes/tarefasEquipa', function (module, exports, require, __dirname, __filename) {
+const express = require('express');
+const mongoose = require('mongoose');
+const router = express.Router();
+const TarefaEquipa = require('../models/TarefaEquipa');
+const { requireAdmin } = require('./adminAuth');
+router.use(requireAdmin);
+
+router.get('/', async (req, res) => {
+  try { res.json(await TarefaEquipa.find().sort({ nome: 1 }).lean()); }
+  catch (e) { res.status(500).json({ erro: 'Não foi possível carregar as tarefas.' }); }
+});
+router.post('/', async (req, res) => {
+  try {
+    const nome = String((req.body && req.body.nome) || '').trim().slice(0, 120);
+    const descricao = String((req.body && req.body.descricao) || '').trim().slice(0, 400);
+    if (!nome) return res.status(400).json({ erro: 'Escreve o nome da tarefa.' });
+    const existe = await TarefaEquipa.findOne({ nome: new RegExp('^' + nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') });
+    if (existe) return res.status(409).json({ erro: 'Essa tarefa já existe.' });
+    res.status(201).json(await TarefaEquipa.create({ nome, descricao: descricao || undefined }));
+  } catch (e) { res.status(500).json({ erro: 'Não foi possível guardar a tarefa.' }); }
+});
+router.delete('/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Tarefa não encontrada.' });
+    const r = await TarefaEquipa.findByIdAndDelete(req.params.id);
+    if (!r) return res.status(404).json({ erro: 'Tarefa não encontrada.' });
+    res.json({ sucesso: true });
+  } catch (e) { res.status(500).json({ erro: 'Não foi possível remover a tarefa.' }); }
+});
+module.exports = router;
+});
+
 // ===== routes/staff ====================================================================
 // Área dos funcionários: só veem os eventos em que a dona os pôs, e só o que precisam para trabalhar
 // (sem preços, pagamentos nem contactos do cliente). Não podem alterar nada.
@@ -2832,12 +2878,12 @@ router.get('/meus-eventos', requireStaff, async (req, res) => {
     }).select('nome tipoEvento estado dataEvento horaMontagem horaInicio horaFim localEvento morada linkMapa equipa materiais notas')
       .sort({ dataEvento: 1, horaInicio: 1 }).lean();
     res.json(eventos.map((e) => {
-      const eu = (e.equipa || []).find((m) => String(m.funcionarioId) === String(req.admin.id));
+      const minhas = (e.equipa || []).filter((m) => String(m.funcionarioId) === String(req.admin.id) && m.funcao).map((m) => m.funcao);
       return {
         _id: e._id, nome: e.nome, tipoEvento: e.tipoEvento, estado: e.estado, dataEvento: e.dataEvento,
         horaMontagem: e.horaMontagem, horaInicio: e.horaInicio, horaFim: e.horaFim,
         localEvento: e.localEvento, morada: e.morada, linkMapa: e.linkMapa, notas: e.notas,
-        minhaFuncao: eu ? (eu.funcao || '') : '',
+        minhasTarefas: minhas,
         equipa: (e.equipa || []).map((m) => ({ nome: m.nome, funcao: m.funcao || '' })),
         materiais: (e.materiais || []).map((m) => ({ nome: m.nome, quantidade: m.quantidade, nota: m.nota || '' })),
       };
@@ -4977,6 +5023,7 @@ const parceirosRouter = require('./routes/parceiros');
 const financasRouter = require('./routes/financas');
 const eventosRouter = require('./routes/eventos');
 const staffRouter = require('./routes/staff');
+const tarefasEquipaRouter = require('./routes/tarefasEquipa');
 const clientesRouter = require('./routes/clientes');
 const decoracoesRouter = require('./routes/decoracoes');
 const tarefasRouter = require('./routes/tarefas');
@@ -5091,6 +5138,7 @@ app.use('/api/parceiros', parceirosRouter);
 app.use('/api/financas', financasRouter);
 app.use('/api/eventos', eventosRouter);
 app.use('/api/staff', staffRouter);
+app.use('/api/tarefas-equipa', tarefasEquipaRouter);
 app.use('/api/clientes', clientesRouter);
 app.use('/api/decoracoes', decoracoesRouter);
 app.use('/api/tarefas', tarefasRouter);

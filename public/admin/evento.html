@@ -605,7 +605,8 @@ main.ficha { max-width: 860px; padding-bottom: 90px; }
         <div id="equipa-lista"></div>
         <button type="button" class="btn-pequeno" id="btn-add-equipa">+ Adicionar pessoa</button>
         <datalist id="lista-funcionarios"></datalist>
-        <p class="form-dica" id="dica-funcionarios" style="font-size:.8rem;color:var(--taupe);margin:8px 0 0" hidden>Escolhe um funcionário da lista (começa a escrever o nome) para ele ver este evento e o que tem de fazer no telemóvel dele.</p>
+        <datalist id="lista-tarefas-equipa"></datalist>
+        <p class="form-dica" id="dica-funcionarios" style="font-size:.8rem;color:var(--taupe);margin:8px 0 0" hidden>Escolhe um funcionário da lista (começa a escrever o nome) para ele ver este evento e o que tem de fazer no telemóvel dele. Para dar mais de uma tarefa à mesma pessoa, acrescenta outra linha com o mesmo nome. <a href="/admin/tarefas-equipa.html">Gerir a lista de tarefas</a></p>
       </section>
 
       <section class="painel">
@@ -686,7 +687,7 @@ function adicionarLinhaEquipa(m = {}) {
   const linha = document.createElement('div');
   linha.className = 'linha-lista linha-equipa';
   linha.innerHTML = `<input type="text" class="eq-nome" maxlength="80" list="lista-funcionarios" placeholder="Nome" aria-label="Nome da pessoa" value="${esc(m.nome || '')}">
-    <input type="text" class="eq-funcao" maxlength="80" placeholder="O que vai fazer (ex: montagem do arco)" aria-label="O que vai fazer" maxlength="200" value="${esc(m.funcao || '')}">
+    <input type="text" class="eq-funcao" list="lista-tarefas-equipa" placeholder="O que vai fazer (ex: montagem do arco)" aria-label="O que vai fazer" maxlength="200" value="${esc(m.funcao || '')}">
     <button type="button" class="btn-x" aria-label="Remover pessoa" title="Remover">&times;</button>`;
   if (m.funcionarioId) linha.dataset.fid = m.funcionarioId;
   $('equipa-lista').appendChild(linha);
@@ -926,6 +927,9 @@ fetch('/api/admin/auth/funcionarios').then((r) => (r.ok ? r.json() : [])).then((
   FUNCIONARIOS = l || [];
   $('lista-funcionarios').innerHTML = FUNCIONARIOS.map((f) => `<option value="${esc(f.username)}"></option>`).join('');
   $('dica-funcionarios').hidden = !FUNCIONARIOS.length;
+}).catch(() => {});
+fetch('/api/tarefas-equipa').then((r) => (r.ok ? r.json() : [])).then((l) => {
+  $('lista-tarefas-equipa').innerHTML = (l || []).map((t) => `<option value="${esc(t.nome)}"></option>`).join('');
 }).catch(() => {});
 $('estado-carregamento').hidden = false;
 protegerPaginaAdmin().then((admin) => { if (admin) iniciar(); });
