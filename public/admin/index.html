@@ -888,6 +888,7 @@ textarea { resize: vertical; }
 @media (max-width: 860px) { .painel-linha { grid-template-columns: 1fr; } .secoes { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .secoes { grid-template-columns: 1fr; } }
 
+.stats-bar{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.stats-bar>*{min-width:0}.stats-bar .stat-num,.stats-bar .stat-sub{overflow-wrap:anywhere}@media(max-width:640px){.stats-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 </head>
