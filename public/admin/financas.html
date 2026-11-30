@@ -873,6 +873,8 @@ textarea { resize: vertical; }
 }
 
 .stats-bar{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.stats-bar>*{min-width:0}.stats-bar .stat-num,.stats-bar .stat-sub{overflow-wrap:anywhere}@media(max-width:640px){.stats-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mais-detalhes>summary{cursor:pointer;font-weight:600;color:var(--wine);padding:8px 0 14px;list-style:none}.mais-detalhes>summary::before{content:"▾ "}.mais-detalhes:not([open])>summary::before{content:"▸ "}
+@media(max-width:640px){.fin-bar .stat-num{font-size:1.5rem;white-space:nowrap}}
 </style>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 </head>
@@ -901,12 +903,12 @@ textarea { resize: vertical; }
     <div class="stats-bar fin-bar">
       <div class="stat-card kpi-recebido">
         <span class="stat-num" id="kpi-recebido">—</span>
-        <span class="stat-label">Recebido</span>
+        <span class="stat-label">Já recebeste</span>
         <span class="stat-sub" id="kpi-recebido-sub"></span>
       </div>
       <div class="stat-card kpi-falta">
         <span class="stat-num" id="kpi-falta">—</span>
-        <span class="stat-label">Em falta</span>
+        <span class="stat-label">Ainda te devem</span>
         <span class="stat-sub" id="kpi-falta-sub"></span>
       </div>
       <div class="stat-card kpi-despesas">
@@ -916,25 +918,30 @@ textarea { resize: vertical; }
       </div>
       <div class="stat-card kpi-lucro" id="kpi-lucro-card">
         <span class="stat-num" id="kpi-lucro">—</span>
-        <span class="stat-label">Lucro estimado</span>
+        <span class="stat-label">O que sobra</span>
         <span class="stat-sub" id="kpi-lucro-sub"></span>
       </div>
     </div>
 
-    <div class="graficos graficos-1">
+    <div class="graficos" style="grid-template-columns:1fr;margin-bottom:18px">
+      <section class="painel-grafico" aria-labelledby="g-falta-t">
+        <h2 id="g-falta-t">Quem te deve</h2>
+        <p class="grafico-sub" id="falta-sub">Pagamentos por receber</p>
+        <div id="lista-falta"></div>
+        <p style="margin:12px 0 0"><a class="btn btn-primary" href="/admin/pagamentos.html" style="width:auto;padding:.6em 1.2em">Registar pagamento / ver todos</a></p>
+      </section>
+    </div>
+
+    <details class="mais-detalhes" open>
+      <summary>Gráficos e movimentos</summary>
+    <div class="graficos" style="grid-template-columns:1fr;margin-bottom:18px">
       <section class="painel-grafico" aria-labelledby="g-rd-t">
         <h2 id="g-rd-t">Receitas e despesas</h2>
         <p class="grafico-sub">Últimos 6 meses</p>
         <div id="grafico-receitas"></div>
         <div class="legenda-linha"><span><i style="background:#2E6B4F"></i>Receitas</span><span><i style="background:#6B2A34"></i>Despesas</span></div>
       </section>
-      <section class="painel-grafico" aria-labelledby="g-falta-t">
-        <h2 id="g-falta-t">Valores em falta</h2>
-        <p class="grafico-sub" id="falta-sub">Pagamentos por receber</p>
-        <div id="lista-falta"></div>
-      </section>
     </div>
-
     <div class="graficos graficos-2" style="margin-bottom: 18px;">
       <section class="painel-grafico" aria-labelledby="g-orc-t">
         <h2 id="g-orc-t">Orçamentos por estado</h2>
@@ -947,6 +954,7 @@ textarea { resize: vertical; }
         <div id="lista-movimentos"></div>
       </section>
     </div>
+    </details>
 
     
 
@@ -1021,11 +1029,11 @@ function renderizarFinancas() {
   document.getElementById('kpi-recebido').textContent = eur(kpis.recebido);
   document.getElementById('kpi-recebido-sub').textContent = quando;
   document.getElementById('kpi-falta').textContent = eur(kpis.emFalta);
-  document.getElementById('kpi-falta-sub').textContent = kpis.emAtraso > 0 ? `${eur(kpis.emAtraso)} já deviam estar pagos` : 'de orçamentos contratados';
+  document.getElementById('kpi-falta-sub').textContent = kpis.emAtraso > 0 ? `${eur(kpis.emAtraso)} já deviam estar pagos` : 'de clientes que já aceitaram';
   document.getElementById('kpi-despesas').textContent = eur(kpis.despesas);
   document.getElementById('kpi-despesas-sub').textContent = quando;
   document.getElementById('kpi-lucro').textContent = eur(kpis.lucro);
-  document.getElementById('kpi-lucro-sub').textContent = `${eur(kpis.lucroPrevisto)} se receberes tudo o que falta`;
+  document.getElementById('kpi-lucro-sub').textContent = `${eur(kpis.lucroPrevisto)} se te pagarem tudo`;
   document.getElementById('kpi-lucro-card').classList.toggle('negativo', kpis.lucro < 0);
 
   graficoReceitas();
@@ -1064,16 +1072,16 @@ function graficoReceitas() {
 function listaFalta() {
   const el = document.getElementById('lista-falta');
   const itens = dadosFin.emFaltaLista || [];
-  document.getElementById('falta-sub').textContent = dadosFin.kpis.emFalta > 0 ? `${eur(dadosFin.kpis.emFalta)} por receber` : 'Pagamentos por receber';
+  document.getElementById('falta-sub').textContent = dadosFin.kpis.emFalta > 0 ? `${eur(dadosFin.kpis.emFalta)} por receber` : 'Ninguém te deve nada';
   if (!itens.length) {
-    el.innerHTML = '<p class="grafico-vazio">Não há valores em falta. Quando registares um sinal num orçamento, o resto aparece aqui.</p>';
+    el.innerHTML = '<p class="grafico-vazio">Ninguém te deve nada neste momento.</p>';
     return;
   }
   el.innerHTML = '<ul class="falta-lista">' + itens.map((o) => {
-    const etiqueta = o.atrasado ? '<span class="etiqueta atrasado">atrasado</span>' : (o.devido ? '<span class="etiqueta devido">a vencer</span>' : '');
+    const etiqueta = o.atrasado ? '<span class="etiqueta atrasado">Em atraso</span>' : (o.devido ? '<span class="etiqueta devido">Evento esta semana</span>' : '');
     const evento = o.dataEvento ? ` · evento a ${new Date(o.dataEvento).toLocaleDateString('pt-PT')}` : '';
     return `<li><a class="falta-item" href="/admin/orcamento.html?id=${esc(o._id)}">
-      <span class="falta-info"><strong>${esc(o.nome)}${etiqueta}</strong><small>pago ${eur(o.pago)} de ${eur(o.total)}${esc(evento)}</small></span>
+      <span class="falta-info"><strong>${esc(o.nome)}${etiqueta}</strong><small>já pagou ${eur(o.pago)} de ${eur(o.total)}${esc(evento)}</small></span>
       <span class="falta-valor">${eur(o.falta)}</span>
     </a></li>`;
   }).join('') + '</ul>';
