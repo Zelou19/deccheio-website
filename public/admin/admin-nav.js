@@ -19,7 +19,6 @@
       ['painel', '/admin/', 'Painel'],
       ['pedidos', '/admin/pedidos.html', 'Pedidos'],
       ['orcamentos', '/admin/orcamentos.html', 'Orçamentos'],
-      ['decoracoes', '/admin/decoracoes.html', 'Galeria de decorações'],
       ['calendario', '/admin/calendario.html', 'Calendário'],
       ['clientes', '/admin/clientes.html', 'Clientes'],
     ]],
