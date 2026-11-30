@@ -610,13 +610,6 @@ main.ficha { max-width: 860px; padding-bottom: 90px; }
       </section>
 
       <section class="painel">
-        <h2>Materiais</h2>
-        <p class="sub">O que é preciso levar para este evento.</p>
-        <div id="materiais-lista"></div>
-        <button type="button" class="btn-pequeno" id="btn-add-material">+ Adicionar material</button>
-      </section>
-
-      <section class="painel">
         <h2>Notas</h2>
         <div class="form-row" style="margin:0;"><textarea id="ev-notas" rows="4" maxlength="4000" placeholder="Detalhes importantes, pedidos especiais, contactos no local..."></textarea></div>
       </section>
@@ -712,18 +705,7 @@ function adicionarLinhaEquipa(m = {}) {
   $('equipa-lista').appendChild(linha);
 }
 
-function adicionarLinhaMaterial(m = {}) {
-  const linha = document.createElement('div');
-  linha.className = 'linha-lista linha-material';
-  linha.innerHTML = `<input type="text" class="mt-nome" maxlength="120" placeholder="Material" aria-label="Material" value="${esc(m.nome || '')}">
-    <input type="number" class="mt-qtd" min="0" step="1" aria-label="Quantidade" value="${m.quantidade == null ? 1 : esc(m.quantidade)}">
-    <input type="text" class="mt-nota" maxlength="200" placeholder="Nota (opcional)" aria-label="Nota" value="${esc(m.nota || '')}">
-    <button type="button" class="btn-x" aria-label="Remover material" title="Remover">&times;</button>`;
-  $('materiais-lista').appendChild(linha);
-}
-
 $('btn-add-equipa').addEventListener('click', () => { adicionarLinhaEquipa(); $('equipa-lista').lastElementChild.querySelector('select').focus(); });
-$('btn-add-material').addEventListener('click', () => { adicionarLinhaMaterial(); $('materiais-lista').lastElementChild.querySelector('input').focus(); });
 document.addEventListener('click', (evento) => {
   const botao = evento.target.closest('.btn-x');
   if (botao && botao.closest('.linha-lista')) botao.closest('.linha-lista').remove();
@@ -741,12 +723,6 @@ function lerEquipa() {
     })
     .filter((m) => m.nome);
 }
-function lerMateriais() {
-  return [...document.querySelectorAll('#materiais-lista .linha-material')]
-    .map((l) => ({ nome: l.querySelector('.mt-nome').value.trim(), quantidade: Number(l.querySelector('.mt-qtd').value) || 0, nota: l.querySelector('.mt-nota').value.trim() }))
-    .filter((m) => m.nome);
-}
-
 function linkGoogleCalendar(e) {
   const dia = String(e.dataEvento).slice(0, 10).replace(/-/g, '');
   let datas;
@@ -793,8 +769,6 @@ function preencher(e) {
 
   $('equipa-lista').innerHTML = '';
   (e.equipa || []).forEach(adicionarLinhaEquipa);
-  $('materiais-lista').innerHTML = '';
-  (e.materiais || []).forEach(adicionarLinhaMaterial);
 
   $('ficha-titulo').textContent = e.nome || 'Novo evento';
   document.title = `${e.nome || 'Novo evento'} — Admin — De Cheio`;
@@ -869,7 +843,6 @@ function lerFormulario() {
   CAMPOS.forEach((c) => { dados[c] = $(`ev-${c}`).value; });
   dados.estado = $('ev-estado').value;
   dados.equipa = lerEquipa();
-  dados.materiais = lerMateriais();
   return dados;
 }
 

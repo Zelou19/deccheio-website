@@ -142,7 +142,6 @@ function cartao(e) {
   const local = [e.localEvento, e.morada].filter(Boolean).join(' — ');
   const mapa = e.linkMapa && /^https?:\/\//i.test(e.linkMapa) ? ` · <a href="${esc(e.linkMapa)}" target="_blank" rel="noopener">Abrir mapa</a>` : '';
   const outros = (e.equipa || []).map((m) => esc(m.nome) + (m.funcao ? ` <small>(${esc(m.funcao)})</small>` : '')).join(', ');
-  const mats = (e.materiais || []).map((m) => `${esc(m.nome)} ×${esc(m.quantidade)}${m.nota ? ` (${esc(m.nota)})` : ''}`).join(', ');
   return `<article class="ev${hoje ? ' hoje' : ''}">
     <div class="ev-data"><span class="ev-dia">${esc(dataExtenso(e.dataEvento))}</span><span class="ev-quando">${esc(quando(e.dataEvento))}</span></div>
     <p class="ev-nome">${esc(e.nome)}</p><p class="ev-tipo">${esc(e.tipoEvento || '')}</p>
@@ -150,7 +149,6 @@ function cartao(e) {
     ${horas(e) ? `<div class="linha"><b>Horas</b><span>${esc(horas(e))}</span></div>` : ''}
     ${local || mapa ? `<div class="linha"><b>Local</b><span>${esc(local)}${mapa}</span></div>` : ''}
     ${outros ? `<div class="linha"><b>Equipa</b><span>${outros}</span></div>` : ''}
-    ${mats ? `<div class="linha"><b>Material</b><span>${mats}</span></div>` : ''}
     ${e.notas ? `<div class="linha"><b>Notas</b><span style="white-space:pre-wrap">${esc(e.notas)}</span></div>` : ''}
   </article>`;
 }
