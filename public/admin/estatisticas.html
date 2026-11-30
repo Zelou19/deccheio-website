@@ -948,6 +948,13 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-wi
     <div class="stat-card kpi-falta"><span class="stat-num" id="kpi-margem">—</span><span class="stat-label">Margem</span><span class="stat-sub" id="kpi-eventos-sub"></span></div>
   </div>
 
+  <div class="stats-bar fin-bar">
+    <div class="stat-card kpi-recebido"><span class="stat-num" id="kpi-realizados">—</span><span class="stat-label">Eventos realizados</span><span class="stat-sub" id="kpi-realizados-sub"></span></div>
+    <div class="stat-card kpi-lucro"><span class="stat-num" id="kpi-taxa">—</span><span class="stat-label">Orçamentos aceites</span><span class="stat-sub" id="kpi-taxa-sub"></span></div>
+    <div class="stat-card kpi-falta"><span class="stat-num" id="kpi-valor-aceite">—</span><span class="stat-label">Valor aceite</span><span class="stat-sub">em orçamentos aceites</span></div>
+    <div class="stat-card kpi-despesas"><span class="stat-num" id="kpi-medio">—</span><span class="stat-label">Valor médio por evento</span><span class="stat-sub">dos eventos contratados</span></div>
+  </div>
+
   <section class="painel-grafico" aria-labelledby="g-mes-t">
     <h2 id="g-mes-t">Mês a mês</h2>
     <p class="grafico-sub">Dinheiro recebido e gasto em cada mês</p>
@@ -955,9 +962,23 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-wi
     <div class="legenda-linha"><span><i style="background:#2E6B4F"></i>Receitas</span><span><i style="background:#6B2A34"></i>Despesas</span></div>
   </section>
 
+  <div class="graficos graficos-2" style="margin-bottom:18px;">
+    <section class="painel-grafico" aria-labelledby="g-evm-t" style="margin-bottom:0;">
+      <h2 id="g-evm-t">Eventos por mês</h2>
+      <p class="grafico-sub">Realizados e ainda por realizar (sem os cancelados)</p>
+      <div id="grafico-eventos"></div>
+      <div class="legenda-linha"><span><i style="background:#2E6B4F"></i>Realizados</span><span><i style="background:#B08B4F"></i>Por realizar</span></div>
+    </section>
+    <section class="painel-grafico" aria-labelledby="g-orc-t" style="margin-bottom:0;">
+      <h2 id="g-orc-t">Orçamentos do ano</h2>
+      <p class="grafico-sub" id="funil-sub">Orçamentos criados neste ano, por fase</p>
+      <div id="funil-orcamentos"></div>
+    </section>
+  </div>
+
   <section class="painel-grafico" aria-labelledby="g-tab-t">
     <h2 id="g-tab-t">Tabela mensal</h2>
-    <p class="grafico-sub">Eventos = eventos marcados para esse mês (não cancelados)</p>
+    <p class="grafico-sub">Eventos = eventos marcados para esse mês (não cancelados). Realizados = os que já marcaste como realizados.</p>
     <div class="tabela-wrap"><table class="tabela" id="tabela-meses"></table></div>
   </section>
 
@@ -1055,7 +1076,20 @@ function renderizar() {
   $('kpi-margem').textContent = t.margem == null ? '—' : `${t.margem}%`;
   $('kpi-eventos-sub').textContent = `${t.eventos} ${t.eventos === 1 ? 'evento' : 'eventos'} no ano`;
 
+  const f = dados.orcamentos;
+  $('kpi-realizados').textContent = t.realizados;
+  $('kpi-realizados-sub').textContent = [
+    t.agendados ? `${t.agendados} por realizar` : 'nenhum por realizar',
+    t.passadosPorMarcar ? `${t.passadosPorMarcar} ${t.passadosPorMarcar === 1 ? 'já passou' : 'já passaram'} e ${t.passadosPorMarcar === 1 ? 'continua' : 'continuam'} como agendado${t.passadosPorMarcar === 1 ? '' : 's'}` : '',
+  ].filter(Boolean).join(' · ');
+  $('kpi-taxa').textContent = f.taxaAceitacao == null ? '—' : `${f.taxaAceitacao}%`;
+  $('kpi-taxa-sub').textContent = f.enviados ? `${f.aceites} de ${f.enviados} enviados` : 'ainda sem orçamentos enviados';
+  $('kpi-valor-aceite').textContent = eur(f.valorAceite);
+  $('kpi-medio').textContent = t.valorMedioEvento == null ? '—' : eur(t.valorMedioEvento);
+
   graficoMeses();
+  graficoEventos();
+  funilOrcamentos();
   tabelaMeses();
   tabelaEventos();
 }
@@ -1080,16 +1114,62 @@ function graficoMeses() {
     <line class="eixo" x1="0" y1="${base}" x2="${largura}" y2="${base}"></line>${grupos}</svg>`;
 }
 
+function graficoEventos() {
+  const meses = dados.meses;
+  if (!meses.some((m) => m.eventos > 0)) {
+    $('grafico-eventos').innerHTML = '<p class="grafico-vazio">Ainda não há eventos neste ano.</p>';
+    return;
+  }
+  const max = Math.max(1, ...meses.map((m) => m.eventos));
+  const largura = 360, base = 130, topo = 18, larguraBarra = 10, passo = largura / 12;
+  const altura = (v) => (v > 0 ? Math.max(4, (v / max) * (base - topo)) : 0);
+  const grupos = meses.map((m, i) => {
+    const porRealizar = m.eventos - m.realizados;
+    const x0 = passo * i + (passo - larguraBarra * 2 - 3) / 2;
+    const hr = altura(m.realizados), hp = altura(porRealizar);
+    return `<g><title>${esc(NOMES[i])}: ${m.realizados} realizados, ${porRealizar} por realizar</title>
+      <rect class="barra receita" x="${x0}" y="${base - hr}" width="${larguraBarra}" height="${hr}" rx="3"></rect>
+      <rect class="barra" x="${x0 + larguraBarra + 3}" y="${base - hp}" width="${larguraBarra}" height="${hp}" rx="3"></rect>
+      ${m.realizados > 0 ? `<text class="valor" x="${x0 + larguraBarra / 2}" y="${base - hr - 4}" text-anchor="middle" style="font-size:9px">${m.realizados}</text>` : ''}
+      ${porRealizar > 0 ? `<text class="valor" x="${x0 + larguraBarra * 1.5 + 3}" y="${base - hp - 4}" text-anchor="middle" style="font-size:9px">${porRealizar}</text>` : ''}
+      <text x="${passo * i + passo / 2}" y="146" text-anchor="middle" style="font-size:9px">${CURTOS[i]}</text></g>`;
+  }).join('');
+  const resumo = meses.map((m, i) => `${CURTOS[i]}: ${m.realizados} realizados, ${m.eventos - m.realizados} por realizar`).join('; ');
+  $('grafico-eventos').innerHTML = `<svg class="grafico-svg" viewBox="0 0 ${largura} 152" role="img" aria-label="Eventos por mês de ${dados.ano}. ${esc(resumo)}">
+    <line class="eixo" x1="0" y1="${base}" x2="${largura}" y2="${base}"></line>${grupos}</svg>`;
+}
+
+function funilOrcamentos() {
+  const f = dados.orcamentos;
+  if (!f.total) {
+    $('funil-orcamentos').innerHTML = '<p class="grafico-vazio">Ainda não há orçamentos criados neste ano.</p>';
+    $('funil-sub').textContent = 'Orçamentos criados neste ano, por fase';
+    return;
+  }
+  const linhas = [
+    { nome: 'Novos e em análise', n: f.novo + f.em_analise, cor: '#8C8175' },
+    { nome: 'Enviados, à espera', n: f.enviado, cor: '#B08B4F' },
+    { nome: 'Aceites', n: f.aceites, cor: '#2E6B4F' },
+    { nome: 'Recusados', n: f.recusado, cor: '#6B2A34' },
+  ];
+  const max = Math.max(1, ...linhas.map((l) => l.n));
+  $('funil-sub').textContent = `${f.total} ${f.total === 1 ? 'orçamento criado' : 'orçamentos criados'} neste ano. Taxa de aceitação = aceites ÷ enviados (à espera, aceites e recusados).`;
+  $('funil-orcamentos').innerHTML = `<ul class="tipos-lista">${linhas.map((l) => `<li class="tipo-linha">
+    <span class="tipo-nome" title="${esc(l.nome)}">${esc(l.nome)}</span>
+    <span class="tipo-barra"><span style="width:${(l.n / max) * 100}%;background:${l.cor}"></span></span>
+    <span class="tipo-num">${l.n}</span></li>`).join('')}</ul>`;
+}
+
 function tabelaMeses() {
   const t = dados.totais;
   const linhas = dados.meses.map((m, i) => `<tr>
     <td>${NOMES[i]}</td><td class="num">${eur(m.receitas)}</td><td class="num">${eur(m.despesas)}</td>
     <td class="num ${classeValor(m.lucro)}">${eur(m.lucro)}</td><td class="num">${m.margem == null ? '—' : m.margem + '%'}</td>
-    <td class="num">${m.eventos || '—'}</td><td class="num">${m.valorEventos ? eur(m.valorEventos) : '—'}</td></tr>`).join('');
-  $('tabela-meses').innerHTML = `<thead><tr><th>Mês</th><th class="num">Receitas</th><th class="num">Despesas</th><th class="num">Lucro</th><th class="num">Margem</th><th class="num">Eventos</th><th class="num">Valor dos eventos</th></tr></thead>
+    <td class="num">${m.eventos || '—'}</td><td class="num">${m.realizados || '—'}</td><td class="num">${m.valorEventos ? eur(m.valorEventos) : '—'}</td></tr>`).join('');
+  $('tabela-meses').innerHTML = `<thead><tr><th>Mês</th><th class="num">Receitas</th><th class="num">Despesas</th><th class="num">Lucro</th><th class="num">Margem</th><th class="num">Eventos</th><th class="num">Realizados</th><th class="num">Valor dos eventos</th></tr></thead>
     <tbody>${linhas}</tbody>
     <tfoot><tr><td><strong>Total ${dados.ano}</strong></td><td class="num"><strong>${eur(t.receitas)}</strong></td><td class="num"><strong>${eur(t.despesas)}</strong></td>
-    <td class="num ${classeValor(t.lucro)}"><strong>${eur(t.lucro)}</strong></td><td class="num"><strong>${t.margem == null ? '—' : t.margem + '%'}</strong></td><td class="num"><strong>${t.eventos}</strong></td><td class="num"></td></tr></tfoot>`;
+    <td class="num ${classeValor(t.lucro)}"><strong>${eur(t.lucro)}</strong></td><td class="num"><strong>${t.margem == null ? '—' : t.margem + '%'}</strong></td><td class="num"><strong>${t.eventos}</strong></td><td class="num"><strong>${t.realizados}</strong></td><td class="num"></td></tr></tfoot>`;
 }
 
 function tabelaEventos() {
