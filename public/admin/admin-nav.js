@@ -21,7 +21,6 @@
       ['orcamentos', '/admin/orcamentos.html', 'Orçamentos'],
       ['decoracoes', '/admin/decoracoes.html', 'Galeria de decorações'],
       ['calendario', '/admin/calendario.html', 'Calendário'],
-      ['tarefas', '/admin/tarefas.html', 'Tarefas'],
       ['clientes', '/admin/clientes.html', 'Clientes'],
     ]],
     ['Finanças', [

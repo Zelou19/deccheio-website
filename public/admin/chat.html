@@ -1189,13 +1189,11 @@ textarea { resize: vertical; }
 <body>
 
 <main class="wrap chat-page">
-  <p style="display:flex; justify-content:space-between; align-items:center;">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px;">
     <a href="/admin/pedidos.html">&larr; Voltar aos pedidos</a>
-    <span style="display:flex; gap:18px;">
-      <a href="/admin/conta.html" class="admin-sair" style="text-decoration:none;">A minha conta</a>
-      <button class="admin-sair" id="btn-sair">Sair</button>
-    </span>
-  </p>
+    <nav id="admin-nav" data-ativo="pedidos" aria-label="Secções do painel"></nav>
+    <script src="/admin/admin-nav.js"></script>
+  </div>
 
   <div id="estado-carregamento">A carregar...</div>
 

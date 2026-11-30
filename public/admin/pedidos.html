@@ -453,6 +453,7 @@ textarea { resize: vertical; }
   .footer-inner { flex-direction: column; gap: 10px; text-align: center; }
   .hero { padding: 60px 0 80px; }
 }
+.ver-graficos{margin:4px 0 22px}.ver-graficos>summary{cursor:pointer;font-weight:600;color:var(--wine);padding:10px 0;list-style:none}.ver-graficos>summary::before{content:"▸ "}.ver-graficos[open]>summary::before{content:"▾ "}
 </style>
 <style>
 .chat-page {
@@ -1213,6 +1214,8 @@ textarea { resize: vertical; }
       </button>
     </div>
 
+    <details class="ver-graficos">
+      <summary>Ver gráficos e resumo</summary>
     <div class="graficos graficos-1">
       <section class="painel-grafico" aria-labelledby="g-meses-t">
         <h2 id="g-meses-t">Pedidos por mês</h2>
@@ -1234,6 +1237,7 @@ textarea { resize: vertical; }
       </section>
     </div>
 
+    </details>
     <div class="lista-titulo">
       <h2>Conversas</h2>
       <span class="lista-contagem" id="lista-contagem"></span>
