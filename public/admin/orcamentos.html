@@ -115,7 +115,7 @@ a { color: inherit; }
   z-index: 50;
   background: rgba(250, 246, 239, 0.92);
   backdrop-filter: blur(6px);
-  border-bottom: 1px solid rgba(50, 45, 40, 0.08);
+  border-bottom: 1px solid rgba(var(--rgb-borda,50,45,40),0.08);
 }
 
 .header-inner {
@@ -244,7 +244,7 @@ a { color: inherit; }
   gap: 40px;
 }
 
-.passos li { border-left: 1px solid rgba(50,45,40,0.15); padding-left: 24px; }
+.passos li { border-left: 1px solid rgba(var(--rgb-borda,50,45,40),0.15); padding-left: 24px; }
 
 .passo-num {
   display: block;
@@ -323,7 +323,7 @@ label {
   height: 100%;
   object-fit: cover;
   border-radius: 6px;
-  border: 1px solid rgba(50,45,40,0.15);
+  border: 1px solid rgba(var(--rgb-borda,50,45,40),0.15);
 }
 
 .imagem-preview-remover {
@@ -356,7 +356,7 @@ input, select, textarea {
   font-family: var(--font-body);
   font-size: 0.95rem;
   padding: 0.7em 0.8em;
-  border: 1px solid rgba(50,45,40,0.25);
+  border: 1px solid rgba(var(--rgb-borda,50,45,40),0.25);
   border-radius: 2px;
   background: var(--bg);
   color: var(--ink);
@@ -378,13 +378,13 @@ textarea { resize: vertical; }
   min-height: 1.2em;
 }
 
-.form-feedback.sucesso { color: #2E6B4F; }
+.form-feedback.sucesso { color: var(--verde-txt,#2E6B4F); }
 .form-feedback.erro { color: var(--wine); }
 
 /* ---------- Footer ---------- */
 .site-footer {
   padding: 40px 0;
-  border-top: 1px solid rgba(50,45,40,0.1);
+  border-top: 1px solid rgba(var(--rgb-borda,50,45,40),0.1);
 }
 
 .footer-inner {
@@ -416,7 +416,7 @@ textarea { resize: vertical; }
     gap: 2px;
     font-size: 0.92rem;
     background: var(--bg);
-    border-bottom: 1px solid rgba(50, 45, 40, 0.08);
+    border-bottom: 1px solid rgba(var(--rgb-borda,50,45,40),0.08);
     padding: 0 20px;
     max-height: 0;
     overflow: hidden;
@@ -437,7 +437,7 @@ textarea { resize: vertical; }
   .site-nav button {
     width: 100%;
     padding: 12px 0;
-    border-bottom: 1px solid rgba(50, 45, 40, 0.06);
+    border-bottom: 1px solid rgba(var(--rgb-borda,50,45,40),0.06);
   }
 
   .site-nav .nav-cta {
@@ -513,13 +513,13 @@ textarea { resize: vertical; }
   border-radius: 14px;
   font-size: 0.92rem;
   line-height: 1.45;
-  box-shadow: 0 1px 3px rgba(50, 45, 40, 0.06);
+  box-shadow: 0 1px 3px rgba(var(--rgb-borda,50,45,40),0.06);
 }
 
 .msg-cliente {
   align-self: flex-start;
   background: var(--bg);
-  border: 1px solid rgba(50,45,40,0.1);
+  border: 1px solid rgba(var(--rgb-borda,50,45,40),0.1);
   border-bottom-left-radius: 4px;
 }
 
@@ -591,7 +591,7 @@ textarea { resize: vertical; }
   cursor: pointer;
   font-size: 0.78rem;
   color: var(--taupe);
-  border: 1px dashed rgba(50,45,40,0.3);
+  border: 1px dashed rgba(var(--rgb-borda,50,45,40),0.3);
   padding: 4px 12px;
   border-radius: 999px;
   white-space: nowrap;
@@ -629,7 +629,7 @@ textarea { resize: vertical; }
   height: 84px;
   object-fit: cover;
   border-radius: 6px;
-  border: 1px solid rgba(50,45,40,0.15);
+  border: 1px solid rgba(var(--rgb-borda,50,45,40),0.15);
   cursor: zoom-in;
 }
 
@@ -714,7 +714,7 @@ textarea { resize: vertical; }
 
 .btn-cancelar {
   background: none;
-  border: 1px solid rgba(50,45,40,0.25);
+  border: 1px solid rgba(var(--rgb-borda,50,45,40),0.25);
   color: var(--ink);
   padding: 0.9em 1.2em;
   border-radius: 2px;
@@ -730,7 +730,7 @@ textarea { resize: vertical; }
   display: flex;
   gap: 4px;
   margin-bottom: 20px;
-  border-bottom: 1px solid rgba(50,45,40,0.12);
+  border-bottom: 1px solid rgba(var(--rgb-borda,50,45,40),0.12);
 }
 
 .aba-btn {
@@ -762,7 +762,7 @@ textarea { resize: vertical; }
 /* ---------- Fechar / reabrir conversa ---------- */
 .btn-toggle-fechar {
   background: none;
-  border: 1px solid rgba(50,45,40,0.25);
+  border: 1px solid rgba(var(--rgb-borda,50,45,40),0.25);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 0.8rem;
@@ -771,7 +771,7 @@ textarea { resize: vertical; }
   cursor: pointer;
   white-space: nowrap;
 }
-.btn-toggle-fechar:hover { background: var(--bg-alt); border-color: rgba(50,45,40,0.4); }
+.btn-toggle-fechar:hover { background: var(--bg-alt); border-color: rgba(var(--rgb-borda,50,45,40),0.4); }
 
 .aviso-fechada {
   background: rgba(140, 129, 117, 0.14);
@@ -817,7 +817,7 @@ textarea { resize: vertical; }
   .chat-box {
     padding: 32px 36px;
     border-radius: 16px;
-    box-shadow: 0 4px 24px rgba(50, 45, 40, 0.06);
+    box-shadow: 0 4px 24px rgba(var(--rgb-borda,50,45,40),0.06);
   }
 
   .chat-mensagens {
@@ -857,7 +857,7 @@ textarea { resize: vertical; }
   align-items: center;
   justify-content: space-between;
   padding: 20px 0;
-  border-bottom: 1px solid rgba(50,45,40,0.1);
+  border-bottom: 1px solid rgba(var(--rgb-borda,50,45,40),0.1);
   margin-bottom: 32px;
 }
 
@@ -1027,7 +1027,7 @@ textarea { resize: vertical; }
 .orc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .orc-chip {
   font-family: var(--font-body); font-size: 0.84rem; color: var(--ink); background: transparent;
-  border: 1px solid rgba(50, 45, 40, 0.18); border-radius: 999px; padding: 0.4em 1em; cursor: pointer;
+  border: 1px solid rgba(var(--rgb-borda,50,45,40),0.18); border-radius: 999px; padding: 0.4em 1em; cursor: pointer;
 }
 .orc-chip:hover { background: var(--bg-alt); }
 .orc-chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
