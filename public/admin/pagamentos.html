@@ -915,6 +915,24 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-wi
 .ano-nav strong { font-family: var(--font-display); font-size: 1.4rem; font-weight: 500; min-width: 64px; text-align: center; }
 @media (max-width: 700px) { dialog.dlg .mov-form { grid-template-columns: 1fr; } dialog.dlg .mov-form .campo.largo, dialog.dlg .acoes-dlg { grid-column: auto; } }
 
+.pg-resumo{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.pg-resumo .stat-num{font-size:1.65rem}
+.pg-topo{margin:0 0 20px}
+.falta-card{border:1px solid rgba(50,45,40,.12);border-left:5px solid var(--gold);border-radius:14px;background:#FFFDF9;padding:16px;margin-bottom:12px}
+.falta-card.atrasado{border-left-color:var(--wine)}
+.falta-card.em_dia{border-left-color:#8C8175}
+.falta-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.falta-nome{color:var(--ink);text-decoration:none;font-weight:600;font-size:1.05rem;overflow-wrap:anywhere}
+.falta-nome small{display:block;font-weight:400;color:var(--taupe);font-size:.82rem;margin-top:2px}
+.falta-card .falta-valor{text-align:right;font-family:"Fraunces",Georgia,serif;font-size:1.6rem;line-height:1.1;white-space:nowrap}
+.falta-valor small{display:block;font-family:inherit;font-size:.72rem;color:var(--taupe);text-transform:uppercase;letter-spacing:.08em}
+.falta-barra{height:8px;border-radius:6px;background:#EADFCF;overflow:hidden;margin:12px 0 8px}
+.falta-barra i{display:block;height:100%;background:#2E6B4F}
+.falta-detalhe{margin:0 0 12px;font-size:.85rem;color:var(--taupe)}
+.falta-btn{width:100%;padding:.75em 1em}
+.pg-hist>summary{cursor:pointer;list-style:none}.pg-hist>summary h2{display:inline;margin:0}.pg-hist>summary::before{content:"▸ ";color:var(--wine)}.pg-hist[open]>summary::before{content:"▾ "}
+.pg-hist[open]>summary{margin-bottom:12px}
+@media(min-width:760px){.falta-btn{width:auto}}
 </style>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 </head>
@@ -924,7 +942,7 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-wi
     <div>
       <p class="eyebrow">Painel de administração</p>
       <h1>Pagamentos</h1>
-      <p class="admin-ola">Sinais e pagamentos recebidos, o que falta receber e o que está em atraso.</p>
+      <p class="admin-ola">Quem ainda te deve dinheiro e o que já recebeste.</p>
     </div>
       <nav id="admin-nav" data-ativo="pagamentos" aria-label="Secções do painel"></nav>
       <script src="/admin/admin-nav.js"></script>
@@ -932,37 +950,23 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-wi
 
   <p class="form-feedback erro" id="erro-geral" hidden></p>
 
-  <div class="stats-bar fin-bar">
-    <div class="stat-card kpi-recebido"><span class="stat-num" id="kpi-recebido">—</span><span class="stat-label">Recebido</span><span class="stat-sub" id="kpi-recebido-sub"></span></div>
-    <div class="stat-card kpi-falta"><span class="stat-num" id="kpi-falta">—</span><span class="stat-label">Em falta</span><span class="stat-sub">de orçamentos contratados</span></div>
-    <div class="stat-card kpi-despesas"><span class="stat-num" id="kpi-atraso">—</span><span class="stat-label">Em atraso</span><span class="stat-sub">o evento já passou</span></div>
-    <div class="stat-card kpi-lucro"><span class="stat-num" id="kpi-vencer">—</span><span class="stat-label">A vencer</span><span class="stat-sub">evento nos próximos 7 dias</span></div>
+  <div class="stats-bar fin-bar pg-resumo">
+    <div class="stat-card kpi-recebido"><span class="stat-num" id="kpi-recebido">—</span><span class="stat-label">Já recebeste</span><span class="stat-sub" id="kpi-recebido-sub"></span></div>
+    <div class="stat-card kpi-falta"><span class="stat-num" id="kpi-falta">—</span><span class="stat-label">Ainda te devem</span><span class="stat-sub" id="kpi-falta-sub"></span></div>
   </div>
+  <span id="kpi-atraso" hidden></span><span id="kpi-vencer" hidden></span>
 
-  <section class="painel-grafico mov-form-painel" id="seccao-registar" aria-labelledby="g-reg-t">
-    <h2 id="g-reg-t">Registar pagamento</h2>
-    <p class="grafico-sub">Sinal ou pagamento recebido de um cliente. O primeiro pagamento faz o orçamento contar como contratado.</p>
-    <form class="mov-form" id="form-pagamento">
-      <div class="campo largo"><label for="pg-orcamento">Orçamento</label><select id="pg-orcamento" required></select></div>
-      <div class="campo"><label for="pg-valor">Valor (€)</label><input type="number" id="pg-valor" min="0.01" step="0.01" required></div>
-      <div class="campo"><label for="pg-tipo">Tipo</label><select id="pg-tipo"><option value="sinal">Sinal</option><option value="pagamento">Pagamento</option></select></div>
-      <div class="campo"><label for="pg-data">Data</label><input type="date" id="pg-data" required></div>
-      <div class="campo"><label for="pg-metodo">Método</label><select id="pg-metodo"><option>Transferência</option><option>Numerário</option><option>MB Way</option><option>Outro</option></select></div>
-      <div class="campo largo"><label for="pg-nota">Nota (opcional)</label><input type="text" id="pg-nota" maxlength="300"></div>
-      <button type="submit" class="btn btn-primary">Guardar pagamento</button>
-    </form>
-    <p class="form-feedback" id="reg-feedback" role="status" aria-live="polite"></p>
-  </section>
+  <div class="pg-topo"><button type="button" class="btn btn-primary" id="btn-novo-pagamento" style="width:auto;padding:.7em 1.4em">+ Registar pagamento</button></div>
 
   <section class="painel-grafico" aria-labelledby="g-falta-t">
-    <h2 id="g-falta-t">Valores em falta</h2>
-    <p class="grafico-sub">O restante de cada orçamento contratado. Considera-se "a vencer" quando faltam 7 dias ou menos para o evento e "atrasado" quando o evento já passou.</p>
+    <h2 id="g-falta-t">Quem te deve</h2>
+    <p class="grafico-sub">Clientes que já aceitaram e ainda não pagaram tudo. Carrega em "Recebi um pagamento" quando te pagarem.</p>
     <div class="chips" id="chips-falta" role="group" aria-label="Filtrar valores em falta"></div>
     <div id="lista-falta"></div>
   </section>
 
-  <section class="painel-grafico" aria-labelledby="g-hist-t">
-    <h2 id="g-hist-t">Histórico de pagamentos</h2>
+  <details class="painel-grafico pg-hist" id="pg-hist">
+    <summary><h2 id="g-hist-t">Pagamentos já recebidos</h2></summary>
     <p class="grafico-sub">Todos os pagamentos registados. Podes corrigir ou apagar.</p>
     <div class="filtros">
       <div class="campo"><label for="f-de">De</label><input type="date" id="f-de"></div>
@@ -973,7 +977,22 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-wi
     </div>
     <p class="total-linha"><span id="hist-resumo"></span><span id="hist-total"></span></p>
     <div id="lista-historico"></div>
-  </section>
+  </details>
+
+  <dialog class="dlg" id="dlg-registar" aria-labelledby="g-reg-t">
+    <h2 id="g-reg-t">Registar pagamento</h2>
+    <p class="grafico-sub">O primeiro pagamento faz o orçamento contar como contratado.</p>
+    <form class="mov-form" id="form-pagamento">
+      <div class="campo largo"><label for="pg-orcamento">Orçamento</label><select id="pg-orcamento" required></select></div>
+      <div class="campo"><label for="pg-valor">Valor (€)</label><input type="number" id="pg-valor" min="0.01" step="0.01" required></div>
+      <div class="campo"><label for="pg-tipo">Tipo</label><select id="pg-tipo"><option value="sinal">Sinal</option><option value="pagamento">Pagamento</option></select></div>
+      <div class="campo"><label for="pg-data">Data</label><input type="date" id="pg-data" required></div>
+      <div class="campo"><label for="pg-metodo">Método</label><select id="pg-metodo"><option>Transferência</option><option>Numerário</option><option>MB Way</option><option>Outro</option></select></div>
+      <div class="campo largo"><label for="pg-nota">Nota (opcional)</label><input type="text" id="pg-nota" maxlength="300"></div>
+      <div class="acoes-dlg"><button type="button" class="btn-cancelar" id="btn-cancelar-registo">Cancelar</button><button type="submit" class="btn btn-primary">Guardar pagamento</button></div>
+    </form>
+    <p class="form-feedback" id="reg-feedback" role="status" aria-live="polite"></p>
+  </dialog>
 
   <dialog class="dlg" id="dlg-editar" aria-labelledby="dlg-titulo">
     <h2 id="dlg-titulo">Corrigir pagamento</h2>
@@ -1044,7 +1063,7 @@ function cabecalho(titulo, sub, ativo) { return ''; }
 let dados = null;
 let filtroFalta = 'todos';
 let editandoId = null;
-const SITUACOES = { todos: 'Todos', atrasado: 'Atrasados', a_vencer: 'A vencer', em_dia: 'Em dia' };
+const SITUACOES = { todos: 'Todos', atrasado: 'Em atraso', a_vencer: 'Evento esta semana', em_dia: 'Mais tarde' };
 
 function consulta() {
   const p = new URLSearchParams();
@@ -1075,8 +1094,7 @@ function renderizarKpis() {
   $('kpi-recebido').textContent = eur(t.recebido);
   $('kpi-recebido-sub').textContent = `${t.n} ${t.n === 1 ? 'pagamento' : 'pagamentos'}${consulta() ? ' (com filtros)' : ''}`;
   $('kpi-falta').textContent = eur(t.emFalta);
-  $('kpi-atraso').textContent = eur(t.emAtraso);
-  $('kpi-vencer').textContent = eur(t.aVencer);
+  $('kpi-falta-sub').textContent = t.emAtraso > 0 ? `${eur(t.emAtraso)} já deviam estar pagos` : (t.emFalta > 0 ? 'de clientes que já aceitaram' : 'Está tudo pago');
 }
 
 function preencherSelects() {
@@ -1090,22 +1108,36 @@ function preencherSelects() {
   if (guardar.f) $('f-orcamento').value = guardar.f;
 }
 
+function textoPrazo(o) {
+  if (!o.dataEvento) return '';
+  const dias = Math.round((new Date(dataISO(o.dataEvento) + 'T00:00:00') - new Date(hojeLocalISO() + 'T00:00:00')) / 86400000);
+  if (dias < 0) return `O evento foi a ${dataPT(o.dataEvento)}`;
+  if (dias === 0) return 'O evento é hoje';
+  if (dias === 1) return 'O evento é amanhã';
+  return `Evento a ${dataPT(o.dataEvento)} (daqui a ${dias} dias)`;
+}
+
 function renderizarFalta() {
   const todas = dados.emFalta || [];
   const conta = (s) => (s === 'todos' ? todas.length : todas.filter((o) => o.situacao === s).length);
-  $('chips-falta').innerHTML = Object.entries(SITUACOES).map(([chave, rotulo]) => `<button type="button" class="chip" data-sit="${chave}" aria-pressed="${chave === filtroFalta}">${rotulo}<b>${conta(chave)}</b></button>`).join('');
-  const itens = filtroFalta === 'todos' ? todas : todas.filter((o) => o.situacao === filtroFalta);
+  $('chips-falta').innerHTML = todas.length > 3 ? Object.entries(SITUACOES).map(([chave, rotulo]) => `<button type="button" class="chip" data-sit="${chave}" aria-pressed="${chave === filtroFalta}">${rotulo}<b>${conta(chave)}</b></button>`).join('') : '';
+  const itens = filtroFalta === 'todos' || todas.length <= 3 ? todas : todas.filter((o) => o.situacao === filtroFalta);
   if (!itens.length) {
-    $('lista-falta').innerHTML = `<p class="grafico-vazio">${todas.length ? 'Nada nesta situação.' : 'Não há valores em falta. Quando registares um sinal num orçamento, o restante aparece aqui.'}</p>`;
+    $('lista-falta').innerHTML = `<p class="grafico-vazio">${todas.length ? 'Nada nesta situação.' : 'Ninguém te deve nada neste momento. Quando um cliente pagar o sinal, o que falta aparece aqui.'}</p>`;
     return;
   }
   $('lista-falta').innerHTML = itens.map((o) => {
-    const etiqueta = o.situacao === 'atrasado' ? '<span class="etiqueta atrasado">atrasado</span>' : (o.situacao === 'a_vencer' ? '<span class="etiqueta devido">a vencer</span>' : '');
-    return `<div class="falta-linha">
-      <a class="falta-info" href="/admin/orcamento.html?id=${esc(o._id)}"><strong>${esc(o.nome)}${etiqueta}</strong>
-        <small>${esc(o.tipoEvento || '')}${o.dataEvento ? ' · evento a ' + dataPT(o.dataEvento) : ''} · pago ${eur(o.pago)} de ${eur(o.total)}</small></a>
-      <span class="falta-valor">${eur(o.falta)}</span>
-      <button type="button" class="btn-pequeno" data-registar="${esc(o._id)}" data-falta="${o.falta}" data-pago="${o.pago}">Registar pagamento</button>
+    const pct = o.total > 0 ? Math.min(100, Math.round((o.pago / o.total) * 100)) : 0;
+    const etiqueta = o.situacao === 'atrasado' ? '<span class="etiqueta atrasado">Em atraso</span>' : (o.situacao === 'a_vencer' ? '<span class="etiqueta devido">Evento esta semana</span>' : '');
+    return `<div class="falta-card ${o.situacao}">
+      <div class="falta-topo">
+        <a class="falta-nome" href="/admin/orcamento.html?id=${esc(o._id)}">${esc(o.nome)}<small>${esc(o.tipoEvento || '')}</small></a>
+        <span class="falta-valor"><small>Deve</small>${eur(o.falta)}</span>
+      </div>
+      ${etiqueta}
+      <div class="falta-barra" role="img" aria-label="Pago ${pct}%"><i style="width:${pct}%"></i></div>
+      <p class="falta-detalhe">Já pagou ${eur(o.pago)} de ${eur(o.total)}${textoPrazo(o) ? ' · ' + textoPrazo(o) : ''}</p>
+      <button type="button" class="btn btn-primary falta-btn" data-registar="${esc(o._id)}" data-falta="${o.falta}" data-pago="${o.pago}">Recebi um pagamento</button>
     </div>`;
   }).join('');
 }
@@ -1141,8 +1173,9 @@ $('lista-falta').addEventListener('click', (evento) => {
   $('pg-orcamento').value = b.dataset.registar;
   $('pg-valor').value = b.dataset.falta;
   $('pg-tipo').value = Number(b.dataset.pago) > 0 ? 'pagamento' : 'sinal';
-  $('seccao-registar').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  setTimeout(() => $('pg-valor').focus(), 350);
+  mensagem($('reg-feedback'), '', false);
+  $('dlg-registar').showModal();
+  $('pg-valor').focus();
 });
 
 ['f-de', 'f-ate', 'f-tipo', 'f-orcamento'].forEach((id) => $(id).addEventListener('change', carregar));
@@ -1158,8 +1191,8 @@ $('form-pagamento').addEventListener('submit', async (evento) => {
       orcamentoId: $('pg-orcamento').value, valor: $('pg-valor').value, tipo: $('pg-tipo').value,
       data: $('pg-data').value, metodo: $('pg-metodo').value, nota: $('pg-nota').value,
     }) });
-    mensagem($('reg-feedback'), 'Pagamento guardado.', false);
     $('pg-valor').value = ''; $('pg-nota').value = '';
+    $('dlg-registar').close();
     await carregar();
   } catch (erro) {
     mensagem($('reg-feedback'), erro.message, true);
@@ -1192,6 +1225,8 @@ $('lista-historico').addEventListener('click', async (evento) => {
   $('dlg-editar').showModal();
 });
 
+$('btn-novo-pagamento').addEventListener('click', () => { mensagem($('reg-feedback'), '', false); $('pg-valor').value = ''; $('pg-tipo').value = 'sinal'; $('dlg-registar').showModal(); });
+$('btn-cancelar-registo').addEventListener('click', () => $('dlg-registar').close());
 $('btn-cancelar-edicao').addEventListener('click', () => $('dlg-editar').close());
 $('form-editar').addEventListener('submit', async (evento) => {
   evento.preventDefault();
@@ -1214,7 +1249,7 @@ protegerPaginaAdmin().then(async (admin) => {
   await carregar();
   // vindo de outro sítio com ?orcamento=ID, deixa o orçamento já escolhido
   const pre = new URLSearchParams(window.location.search).get('orcamento');
-  if (pre && [...$('pg-orcamento').options].some((o) => o.value === pre)) $('pg-orcamento').value = pre;
+  if (pre && [...$('pg-orcamento').options].some((o) => o.value === pre)) { $('pg-orcamento').value = pre; $('dlg-registar').showModal(); }
 });
 
 </script>
