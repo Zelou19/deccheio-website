@@ -969,6 +969,7 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-wi
       <nav id="admin-nav" data-ativo="calendario" aria-label="Secções do painel"></nav>
       <script src="/admin/admin-nav.js"></script>
   </div>
+  <script src="/admin/planta-desenho.js"></script>
 
   <p class="form-feedback erro" id="pl-erro" hidden></p>
 
@@ -1005,6 +1006,19 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-wi
           <div><label for="pl-rot">Rotação (°)</label><input type="number" id="pl-rot" min="-360" max="360" step="5"></div>
           <div id="pl-lug-box"><label for="pl-lug">Lugares</label><input type="number" id="pl-lug" min="0" max="60" step="1"></div>
         </div>
+        <div class="pl-foto" id="pl-foto-box">
+          <h3 style="margin-top:14px">Como montar <span id="pl-foto-tipo"></span></h3>
+          <p class="pl-dica" style="margin:0 0 8px">A foto e as instruções valem para <b>todos</b> os objetos deste tipo, em todos os eventos. Os funcionários veem-nas ao tocar no objeto.</p>
+          <img id="pl-foto-img" alt="" hidden style="width:100%;border-radius:10px;display:block;margin-bottom:8px">
+          <input type="file" id="pl-foto-ficheiro" accept="image/*" hidden>
+          <div class="pl-linha" style="margin:0 0 8px">
+            <button type="button" id="pl-foto-escolher">Escolher foto</button>
+            <button type="button" id="pl-foto-remover" class="perigo" hidden>Remover foto</button>
+          </div>
+          <label for="pl-foto-texto">Instruções (opcional)</label>
+          <textarea id="pl-foto-texto" rows="3" maxlength="1500" placeholder="ex: toalha por baixo, centro de mesa ao meio, 8 pratos" style="width:100%;padding:.55em .7em;border:1px solid rgba(var(--rgb-borda,50,45,40),.25);border-radius:9px;background:var(--campo,#FAF5EE);color:var(--ink);font:inherit"></textarea>
+          <p class="form-feedback" id="pl-foto-fb" role="status" aria-live="polite" style="margin:6px 0 0"></p>
+        </div>
         <div class="pl-linha">
           <button type="button" id="pl-rodar">Rodar 90°</button>
           <button type="button" id="pl-dup">Duplicar</button>
@@ -1031,23 +1045,7 @@ document.getElementById('btn-sair')?.addEventListener('click', async () => {
   window.location.href = '/admin/login.html';
 });
 
-// ---- tipos de objetos (medidas em metros) ----
-const TIPOS = {
-  mesa_redonda:    { nome: 'Mesa redonda',   w: 1.8, h: 1.8, forma: 'circulo', cor: '#E9D9B4', borda: '#B08B4F', lugares: 8 },
-  mesa_retangular: { nome: 'Mesa comprida',  w: 2.4, h: 1.0, forma: 'rect',    cor: '#E9D9B4', borda: '#B08B4F', lugares: 8 },
-  cadeira:         { nome: 'Cadeira',        w: 0.45, h: 0.45, forma: 'rect',  cor: '#D9CBB5', borda: '#8C8175' },
-  buffet:          { nome: 'Buffet / doces', w: 2.4, h: 0.8, forma: 'rect',    cor: '#F3D9DC', borda: '#B9626F' },
-  bolo:            { nome: 'Bolo',           w: 0.6, h: 0.6, forma: 'circulo', cor: '#F3D9DC', borda: '#B9626F' },
-  arco:            { nome: 'Arco de flores', w: 2.2, h: 0.5, forma: 'arco',    cor: 'none',    borda: '#2E6B4F' },
-  painel:          { nome: 'Painel / fundo', w: 2.4, h: 0.15, forma: 'rect',   cor: '#B08B4F', borda: '#8A6A36' },
-  baloes:          { nome: 'Balões',         w: 1.5, h: 1.0, forma: 'baloes',  cor: '#E9A3AD', borda: '#B9626F' },
-  palco:           { nome: 'Palco',          w: 4.0, h: 2.5, forma: 'rect',    cor: '#CFE3D8', borda: '#2E6B4F' },
-  pista:           { nome: 'Pista de dança', w: 4.0, h: 4.0, forma: 'rect',    cor: '#EDE6F5', borda: '#7A5EA8' },
-  bar:             { nome: 'Bar',            w: 2.0, h: 0.8, forma: 'rect',    cor: '#D6E4F0', borda: '#4A7BA6' },
-  entrada:         { nome: 'Entrada',        w: 1.4, h: 0.3, forma: 'rect',    cor: '#EADFCF', borda: '#6B2A34' },
-  texto:           { nome: 'Texto',          w: 1.5, h: 0.5, forma: 'texto',   cor: 'none',    borda: 'none' },
-};
-const E = 40; // píxeis por metro (antes do zoom)
+const { TIPOS, E, desenharItem } = window.PlantaDesenho;
 let planta = { largura: 12, comprimento: 8, itens: [] };
 let eventoId = null, sel = null, zoom = 1, sujo = false;
 const undo = [];
@@ -1059,44 +1057,7 @@ const n1 = (v) => Math.round(v * 100) / 100;
 function marcarSujo(v) { sujo = v; $('pl-feedback').textContent = v ? 'Alterações por guardar' : ''; }
 function guardarUndo() { undo.push(JSON.stringify(planta)); if (undo.length > 60) undo.shift(); }
 
-function desenharItem(i, selecionado) {
-  const t = TIPOS[i.tipo]; if (!t) return '';
-  const w = i.w * E, h = i.h * E;
-  let f = '';
-  if (t.forma === 'circulo') f = `<ellipse rx="${w / 2}" ry="${h / 2}" fill="${t.cor}" stroke="${t.borda}" stroke-width="1.5"/>`;
-  else if (t.forma === 'rect') f = `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="3" fill="${t.cor}" stroke="${t.borda}" stroke-width="1.5"/>`;
-  else if (t.forma === 'arco') f = `<path d="M ${-w / 2} ${h / 2} A ${w / 2} ${h} 0 0 1 ${w / 2} ${h / 2}" fill="none" stroke="${t.borda}" stroke-width="4" stroke-linecap="round"/><path d="M ${-w / 2} ${h / 2} A ${w / 2} ${h} 0 0 1 ${w / 2} ${h / 2}" fill="none" stroke="#E9A3AD" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h * 1.5}" fill="transparent"/>`;
-  else if (t.forma === 'baloes') f = [[-.28, .1, .3], [.05, -.2, .33], [.3, .12, .28], [-.05, .22, .26]].map(([a, b, r], k) => `<circle cx="${a * w}" cy="${b * h}" r="${r * Math.min(w, h)}" fill="${['#E9A3AD', '#E9D9B4', '#CFE3D8', '#EDE6F5'][k]}" stroke="${t.borda}" stroke-width="1"/>`).join('');
-  else if (t.forma === 'texto') f = `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="transparent" stroke="${selecionado ? 'none' : '#ccc'}" stroke-dasharray="3 3"/>`;
-  // cadeiras à volta das mesas
-  let cad = '';
-  const n = Math.round(i.lugares || 0);
-  if (n > 0 && i.tipo === 'mesa_redonda') {
-    const r = Math.max(w, h) / 2 + 0.28 * E;
-    for (let k = 0; k < n; k++) { const a = (k / n) * 2 * Math.PI; cad += `<circle cx="${Math.cos(a) * r}" cy="${Math.sin(a) * r}" r="${0.2 * E}" fill="#D9CBB5" stroke="#8C8175" stroke-width="1"/>`; }
-  } else if (n > 0 && i.tipo === 'mesa_retangular') {
-    const cima = Math.ceil(n / 2), baixo = n - cima;
-    [[cima, -1], [baixo, 1]].forEach(([q, lado]) => { for (let k = 0; k < q; k++) { const x = (-w / 2) + (w * (k + 0.5)) / q; cad += `<circle cx="${x}" cy="${lado * (h / 2 + 0.28 * E)}" r="${0.2 * E}" fill="#D9CBB5" stroke="#8C8175" stroke-width="1"/>`; } });
-  }
-  const tam = Math.max(9, Math.min(14, Math.min(w, Math.max(h, 40)) / 6 + 6));
-  const rotulo = i.rotulo ? `<text transform="rotate(${-i.rot})" text-anchor="middle" dominant-baseline="central" font-family="Work Sans, Arial, sans-serif" font-size="${i.tipo === 'texto' ? 14 : tam}" fill="#322D28" style="pointer-events:none">${esc(i.rotulo)}</text>` : '';
-  const caixa = selecionado ? `<rect x="${-w / 2 - 6}" y="${-h / 2 - 6}" width="${w + 12}" height="${h + 12}" rx="6" fill="none" stroke="#6B2A34" stroke-width="2" stroke-dasharray="6 4" style="pointer-events:none"/>` : '';
-  return `<g class="item" data-id="${esc(i.id)}" transform="translate(${i.x * E} ${i.y * E}) rotate(${i.rot})">${cad}${f}${rotulo}${caixa}</g>`;
-}
-
-function render() {
-  const W = planta.largura * E, H = planta.comprimento * E;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.setAttribute('width', W * zoom); svg.setAttribute('height', H * zoom);
-  let g = `<rect width="${W}" height="${H}" fill="#FFFFFF"/>`;
-  for (let m = 1; m < planta.largura; m++) g += `<line x1="${m * E}" y1="0" x2="${m * E}" y2="${H}" stroke="${m % 5 === 0 ? '#E3DACB' : '#F1ECE2'}" stroke-width="1"/>`;
-  for (let m = 1; m < planta.comprimento; m++) g += `<line x1="0" y1="${m * E}" x2="${W}" y2="${m * E}" stroke="${m % 5 === 0 ? '#E3DACB' : '#F1ECE2'}" stroke-width="1"/>`;
-  g += `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" fill="none" stroke="#8C8175" stroke-width="2"/>`;
-  g += `<text x="${W / 2}" y="${H - 6}" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#8C8175">${planta.largura} m</text>`;
-  g += `<text transform="translate(12 ${H / 2}) rotate(-90)" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#8C8175">${planta.comprimento} m</text>`;
-  g += planta.itens.map((i) => desenharItem(i, i.id === sel)).join('');
-  svg.innerHTML = g;
-}
+function render() { window.PlantaDesenho.desenhar(svg, planta, sel, zoom); }
 
 // ---- painel do objeto selecionado ----
 function itemSel() { return planta.itens.find((i) => i.id === sel); }
@@ -1109,6 +1070,8 @@ function preencherPainel() {
   $('pl-rotulo').value = i.rotulo || ''; $('pl-w').value = i.w; $('pl-h').value = i.h; $('pl-rot').value = Math.round(i.rot);
   const comLugares = i.tipo === 'mesa_redonda' || i.tipo === 'mesa_retangular';
   $('pl-lug-box').hidden = !comLugares; $('pl-lug').value = i.lugares || 0;
+  $('pl-foto-box').hidden = i.tipo === 'texto';
+  if (i.tipo !== 'texto') mostrarFoto();
 }
 function selecionar(id) { sel = id; render(); preencherPainel(); }
 
@@ -1141,6 +1104,55 @@ svg.addEventListener('pointermove', (ev) => {
 });
 function fimArrasto() { if (arrasto && arrasto.moveu) marcarSujo(true); arrasto = null; }
 svg.addEventListener('pointerup', fimArrasto); svg.addEventListener('pointercancel', fimArrasto);
+
+// ---- foto de montagem por tipo ----
+const fotos = {}; // tipo -> { imagem, instrucoes }
+async function carregarFoto(tipo) {
+  if (fotos[tipo]) return fotos[tipo];
+  try {
+    const r = await fetch('/api/fotos-montagem/' + tipo); if (!r.ok) throw new Error();
+    fotos[tipo] = await r.json();
+  } catch (e) { fotos[tipo] = { imagem: '', instrucoes: '' }; }
+  return fotos[tipo];
+}
+async function mostrarFoto() {
+  const i = itemSel(); if (!i) return;
+  const tipo = i.tipo; $('pl-foto-tipo').textContent = '— ' + TIPOS[tipo].nome.toLowerCase();
+  const f = await carregarFoto(tipo); if (itemSel() !== i) return;
+  $('pl-foto-img').hidden = !f.imagem; if (f.imagem) $('pl-foto-img').src = f.imagem;
+  $('pl-foto-remover').hidden = !f.imagem; $('pl-foto-escolher').textContent = f.imagem ? 'Mudar foto' : 'Escolher foto';
+  $('pl-foto-texto').value = f.instrucoes || ''; $('pl-foto-fb').textContent = '';
+}
+async function guardarFoto(tipo, dados) {
+  const fb = $('pl-foto-fb'); fb.className = 'form-feedback'; fb.textContent = 'A guardar…';
+  try {
+    const r = await fetch('/api/fotos-montagem/' + tipo, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
+    const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.erro || 'Não foi possível guardar.');
+    fotos[tipo] = { ...(fotos[tipo] || {}), ...dados, imagem: dados.imagem === null ? '' : (dados.imagem !== undefined ? dados.imagem : (fotos[tipo] || {}).imagem) };
+    fb.textContent = 'Guardado.'; mostrarFoto();
+  } catch (e) { fb.className = 'form-feedback erro'; fb.textContent = e.message; }
+}
+function reduzirFoto(ficheiro, lado = 1200, qualidade = 0.82) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(ficheiro); const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', qualidade));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Não foi possível ler a imagem.')); };
+    img.src = url;
+  });
+}
+$('pl-foto-escolher').addEventListener('click', () => $('pl-foto-ficheiro').click());
+$('pl-foto-ficheiro').addEventListener('change', async () => {
+  const i = itemSel(); const ficheiro = $('pl-foto-ficheiro').files[0]; $('pl-foto-ficheiro').value = '';
+  if (!i || !ficheiro) return;
+  try { guardarFoto(i.tipo, { imagem: await reduzirFoto(ficheiro) }); }
+  catch (e) { $('pl-foto-fb').className = 'form-feedback erro'; $('pl-foto-fb').textContent = e.message; }
+});
+$('pl-foto-remover').addEventListener('click', () => { const i = itemSel(); if (i && confirm('Remover a foto deste tipo?')) guardarFoto(i.tipo, { imagem: null }); });
+$('pl-foto-texto').addEventListener('change', () => { const i = itemSel(); if (i) guardarFoto(i.tipo, { instrucoes: $('pl-foto-texto').value }); });
 
 // ---- editar campos ----
 function aoEditar(fn) { return () => { const i = itemSel(); if (!i) return; guardarUndo(); fn(i); marcarSujo(true); render(); }; }

@@ -2907,6 +2907,67 @@ router.delete('/:id', async (req, res) => {
 module.exports = router;
 });
 
+// ===== models/FotoMontagem =============================================================
+__define('models/FotoMontagem', function (module, exports, require, __dirname, __filename) {
+const mongoose = require('mongoose');
+// Uma foto (e umas linhas de instruções) por TIPO de objeto da planta — por exemplo, todas as "mesas
+// redondas" partilham a mesma foto de como se monta. Guardada em base64, como as outras imagens do site.
+const schema = new mongoose.Schema({
+  tipo: { type: String, required: true, unique: true, maxlength: 30 },
+  imagem: { type: String },
+  instrucoes: { type: String, trim: true, maxlength: 1500 },
+}, { timestamps: true });
+module.exports = mongoose.model('FotoMontagem', schema);
+});
+
+// ===== routes/fotosMontagem ============================================================
+__define('routes/fotosMontagem', function (module, exports, require, __dirname, __filename) {
+const express = require('express');
+const router = express.Router();
+const FotoMontagem = require('../models/FotoMontagem');
+const { requireAdmin, requireStaff } = require('./adminAuth');
+const TIPOS = ['mesa_redonda', 'mesa_retangular', 'cadeira', 'buffet', 'bolo', 'arco', 'painel', 'baloes', 'palco', 'pista', 'bar', 'entrada', 'texto'];
+
+// lista (sem as imagens, que são pesadas): que tipos já têm foto
+router.get('/', requireAdmin, async (req, res) => {
+  try {
+    const l = await FotoMontagem.find().select('tipo instrucoes imagem updatedAt').lean();
+    res.json(l.map((f) => ({ tipo: f.tipo, instrucoes: f.instrucoes || '', temFoto: Boolean(f.imagem), atualizadaEm: f.updatedAt })));
+  } catch (e) { res.status(500).json({ erro: 'Não foi possível carregar as fotos.' }); }
+});
+// uma foto completa — também para os funcionários
+router.get('/:tipo', requireStaff, async (req, res) => {
+  try {
+    if (!TIPOS.includes(req.params.tipo)) return res.status(404).json({ erro: 'Tipo inválido.' });
+    const f = await FotoMontagem.findOne({ tipo: req.params.tipo }).lean();
+    res.json({ tipo: req.params.tipo, imagem: (f && f.imagem) || '', instrucoes: (f && f.instrucoes) || '' });
+  } catch (e) { res.status(500).json({ erro: 'Não foi possível carregar a foto.' }); }
+});
+router.put('/:tipo', requireAdmin, async (req, res) => {
+  try {
+    if (!TIPOS.includes(req.params.tipo)) return res.status(404).json({ erro: 'Tipo inválido.' });
+    const corpo = req.body || {};
+    const set = {};
+    if (corpo.instrucoes !== undefined) set.instrucoes = String(corpo.instrucoes || '').trim().slice(0, 1500);
+    if (corpo.imagem !== undefined) {
+      if (corpo.imagem === null || corpo.imagem === '') set.imagem = '';
+      else {
+        const img = String(corpo.imagem);
+        if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img)) return res.status(400).json({ erro: 'A foto tem de ser JPG, PNG ou WebP.' });
+        if (img.length > 2_500_000) return res.status(400).json({ erro: 'A foto é demasiado grande.' });
+        set.imagem = img;
+      }
+    }
+    await FotoMontagem.findOneAndUpdate({ tipo: req.params.tipo }, { $set: set }, { upsert: true, new: true, setDefaultsOnInsert: true });
+    res.json({ sucesso: true });
+  } catch (e) {
+    console.error('Erro ao guardar foto de montagem:', e);
+    res.status(500).json({ erro: 'Não foi possível guardar a foto.' });
+  }
+});
+module.exports = router;
+});
+
 // ===== routes/staff ====================================================================
 // Área dos funcionários: só veem os eventos em que a dona os pôs, e só o que precisam para trabalhar
 // (sem preços, pagamentos nem contactos do cliente). Não podem alterar nada.
@@ -2922,7 +2983,7 @@ router.get('/todos-eventos', requireStaff, async (req, res) => {
   try {
     const desde = new Date(Date.now() - 30 * 86400000);
     const eventos = await Evento.find({ estado: { $ne: 'cancelado' }, dataEvento: { $gte: desde } })
-      .select('nome tipoEvento estado dataEvento horaMontagem horaInicio horaFim localEvento morada linkMapa equipa notas')
+      .select('nome tipoEvento estado dataEvento horaMontagem horaInicio horaFim localEvento morada linkMapa equipa notas planta')
       .sort({ dataEvento: 1, horaInicio: 1 }).limit(300).lean();
     res.json(eventos.map((e) => {
       const meu = (e.equipa || []).some((m) => String(m.funcionarioId) === String(req.admin.id));
@@ -2933,6 +2994,7 @@ router.get('/todos-eventos', requireStaff, async (req, res) => {
         meu,
         minhasTarefas: meu ? (e.equipa || []).filter((m) => String(m.funcionarioId) === String(req.admin.id) && m.funcao).map((m) => m.funcao) : [],
         notas: meu ? e.notas : undefined,
+        planta: e.planta && e.planta.itens && e.planta.itens.length ? { largura: e.planta.largura, comprimento: e.planta.comprimento, itens: e.planta.itens } : undefined,
         equipa: (e.equipa || []).map((m) => ({ nome: m.nome, funcao: m.funcao || '' })),
       };
     }));
@@ -2949,7 +3011,7 @@ router.get('/meus-eventos', requireStaff, async (req, res) => {
       'equipa.funcionarioId': req.admin.id,
       estado: { $ne: 'cancelado' },
       $or: [{ dataEvento: { $gte: desde } }, { dataEvento: null }, { dataEvento: { $exists: false } }],
-    }).select('nome tipoEvento estado dataEvento horaMontagem horaInicio horaFim localEvento morada linkMapa equipa materiais notas')
+    }).select('nome tipoEvento estado dataEvento horaMontagem horaInicio horaFim localEvento morada linkMapa equipa materiais notas planta')
       .sort({ dataEvento: 1, horaInicio: 1 }).lean();
     res.json(eventos.map((e) => {
       const minhas = (e.equipa || []).filter((m) => String(m.funcionarioId) === String(req.admin.id) && m.funcao).map((m) => m.funcao);
@@ -2958,6 +3020,7 @@ router.get('/meus-eventos', requireStaff, async (req, res) => {
         horaMontagem: e.horaMontagem, horaInicio: e.horaInicio, horaFim: e.horaFim,
         localEvento: e.localEvento, morada: e.morada, linkMapa: e.linkMapa, notas: e.notas,
         minhasTarefas: minhas,
+        planta: e.planta && e.planta.itens && e.planta.itens.length ? { largura: e.planta.largura, comprimento: e.planta.comprimento, itens: e.planta.itens } : undefined,
         equipa: (e.equipa || []).map((m) => ({ nome: m.nome, funcao: m.funcao || '' })),
         materiais: (e.materiais || []).map((m) => ({ nome: m.nome, quantidade: m.quantidade, nota: m.nota || '' })),
       };
@@ -5098,6 +5161,7 @@ const financasRouter = require('./routes/financas');
 const eventosRouter = require('./routes/eventos');
 const staffRouter = require('./routes/staff');
 const tarefasEquipaRouter = require('./routes/tarefasEquipa');
+const fotosMontagemRouter = require('./routes/fotosMontagem');
 const clientesRouter = require('./routes/clientes');
 const decoracoesRouter = require('./routes/decoracoes');
 const tarefasRouter = require('./routes/tarefas');
@@ -5213,6 +5277,7 @@ app.use('/api/financas', financasRouter);
 app.use('/api/eventos', eventosRouter);
 app.use('/api/staff', staffRouter);
 app.use('/api/tarefas-equipa', tarefasEquipaRouter);
+app.use('/api/fotos-montagem', fotosMontagemRouter);
 app.use('/api/clientes', clientesRouter);
 app.use('/api/decoracoes', decoracoesRouter);
 app.use('/api/tarefas', tarefasRouter);
