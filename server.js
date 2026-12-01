@@ -1909,7 +1909,7 @@ router.post('/', async (req, res) => {
 
 // PATCH /api/eventos/:id — edita a ficha (dados, horários, local, equipa, materiais, estado)
 // PUT /api/eventos/:id/planta — guarda a planta 2D do evento
-const TIPOS_PLANTA = ['mesa_redonda', 'mesa_retangular', 'cadeira', 'buffet', 'bolo', 'arco', 'painel', 'baloes', 'palco', 'pista', 'bar', 'entrada', 'texto'];
+const TIPOS_PLANTA = ['mesa_redonda', 'mesa_retangular', 'mesa_noivos', 'mesa_presentes', 'livro_honra', 'photobooth', 'dj', 'sofa', 'cadeira', 'buffet', 'bolo', 'arco', 'painel', 'baloes', 'palco', 'pista', 'bar', 'entrada', 'texto'];
 router.put('/:id/planta', async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Evento não encontrado.' });
@@ -2926,7 +2926,7 @@ const express = require('express');
 const router = express.Router();
 const FotoMontagem = require('../models/FotoMontagem');
 const { requireAdmin, requireStaff } = require('./adminAuth');
-const TIPOS = ['mesa_redonda', 'mesa_retangular', 'cadeira', 'buffet', 'bolo', 'arco', 'painel', 'baloes', 'palco', 'pista', 'bar', 'entrada', 'texto'];
+const TIPOS = ['mesa_redonda', 'mesa_retangular', 'mesa_noivos', 'mesa_presentes', 'livro_honra', 'photobooth', 'dj', 'sofa', 'cadeira', 'buffet', 'bolo', 'arco', 'painel', 'baloes', 'palco', 'pista', 'bar', 'entrada', 'texto'];
 
 // lista (sem as imagens, que são pesadas): que tipos já têm foto
 router.get('/', requireAdmin, async (req, res) => {

@@ -16,6 +16,12 @@
     pista:           { nome: 'Pista de dança', w: 4.0, h: 4.0, forma: 'rect',    cor: '#EDE6F5', borda: '#7A5EA8' },
     bar:             { nome: 'Bar',            w: 2.0, h: 0.8, forma: 'rect',    cor: '#D6E4F0', borda: '#4A7BA6' },
     entrada:         { nome: 'Entrada',        w: 1.4, h: 0.3, forma: 'rect',    cor: '#EADFCF', borda: '#6B2A34' },
+    mesa_noivos:     { nome: 'Mesa dos noivos', w: 4.0, h: 1.0, forma: 'rect', cor: '#F3E3B5', borda: '#B08B4F', lugares: 4 },
+    mesa_presentes:  { nome: 'Mesa de presentes', w: 1.4, h: 0.8, forma: 'rect', cor: '#F3D9DC', borda: '#B9626F' },
+    livro_honra:     { nome: 'Livro de honra', w: 0.8, h: 0.5, forma: 'rect', cor: '#EADFCF', borda: '#6B2A34' },
+    photobooth:      { nome: 'Photobooth',     w: 2.0, h: 2.0, forma: 'rect', cor: '#EDE6F5', borda: '#7A5EA8' },
+    dj:              { nome: 'DJ / som',       w: 2.0, h: 0.9, forma: 'rect', cor: '#D6E4F0', borda: '#4A7BA6' },
+    sofa:            { nome: 'Sofá / lounge',  w: 2.0, h: 0.9, forma: 'rect', cor: '#E4D8C4', borda: '#8C8175' },
     texto:           { nome: 'Texto',          w: 1.5, h: 0.5, forma: 'texto',   cor: 'none',    borda: 'none' },
   };
   
@@ -34,6 +40,8 @@
     if (n > 0 && i.tipo === 'mesa_redonda') {
       const r = Math.max(w, h) / 2 + 0.28 * E;
       for (let k = 0; k < n; k++) { const a = (k / n) * 2 * Math.PI; cad += `<circle cx="${Math.cos(a) * r}" cy="${Math.sin(a) * r}" r="${0.2 * E}" fill="#D9CBB5" stroke="#8C8175" stroke-width="1"/>`; }
+    } else if (n > 0 && i.tipo === 'mesa_noivos') { // cadeiras só do lado dos convidados
+      for (var q = 0; q < n; q++) { var xq = (-w / 2) + (w * (q + 0.5)) / n; cad += '<circle cx="' + xq + '" cy="' + (h / 2 + 0.28 * E) + '" r="' + (0.2 * E) + '" fill="#D9CBB5" stroke="#8C8175" stroke-width="1"/>'; }
     } else if (n > 0 && i.tipo === 'mesa_retangular') {
       const cima = Math.ceil(n / 2), baixo = n - cima;
       [[cima, -1], [baixo, 1]].forEach(([q, lado]) => { for (let k = 0; k < q; k++) { const x = (-w / 2) + (w * (k + 0.5)) / q; cad += `<circle cx="${x}" cy="${lado * (h / 2 + 0.28 * E)}" r="${0.2 * E}" fill="#D9CBB5" stroke="#8C8175" stroke-width="1"/>`; } });

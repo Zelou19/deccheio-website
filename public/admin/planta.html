@@ -474,6 +474,13 @@ textarea { resize: vertical; }
 .pl-linha{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .pl-linha button{font:inherit;font-size:.82rem;padding:.45em .85em;border-radius:999px;border:1px solid rgba(var(--rgb-borda,50,45,40),.25);background:transparent;color:var(--ink);cursor:pointer}
 .pl-linha button.perigo{color:var(--wine)}
+.pl-dlg{border:0;border-radius:18px;padding:22px;background:var(--card,#FFFDF9);color:var(--ink);width:min(560px,calc(100% - 28px));box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.pl-dlg::backdrop{background:rgba(40,30,25,.5)}
+.pl-modelos{display:grid;gap:8px;margin-top:14px;max-height:50vh;overflow:auto}
+.pl-modelo{text-align:left;font:inherit;border:1px solid rgba(var(--rgb-borda,50,45,40),.2);border-radius:12px;background:transparent;color:var(--ink);padding:10px 14px;cursor:pointer}
+.pl-modelo:hover{border-color:var(--gold)}
+.pl-modelo b{display:block}.pl-modelo small{color:var(--taupe);display:block;margin-top:2px}
+.pl-modelo .sug{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;background:var(--gold);color:#1B1816;border-radius:999px;padding:1px 8px;margin-left:6px}
 .pl-dica{font-size:.8rem;color:var(--taupe);margin:10px 0 0}
 </style>
 <style>
@@ -970,6 +977,7 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-wi
       <script src="/admin/admin-nav.js"></script>
   </div>
   <script src="/admin/planta-desenho.js"></script>
+  <script src="/admin/planta-modelos.js"></script>
 
   <p class="form-feedback erro" id="pl-erro" hidden></p>
 
@@ -977,6 +985,7 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-wi
 
   <div class="pl-acoes">
     <button type="button" class="btn btn-primary" id="pl-guardar">Guardar planta</button>
+    <button type="button" class="pl-sec" id="pl-modelos">Modelos</button>
     <button type="button" class="pl-sec" id="pl-desfazer">Desfazer</button>
     <button type="button" class="pl-sec" id="pl-zmenos" aria-label="Diminuir">−</button>
     <button type="button" class="pl-sec" id="pl-zmais" aria-label="Aumentar">+</button>
@@ -1030,6 +1039,15 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-wi
   </div>
 </main>
 
+<dialog id="dlg-modelos" class="pl-dlg" aria-labelledby="md-t">
+  <h2 id="md-t" style="margin:0 0 6px;font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.4rem">Começar a partir de um modelo</h2>
+  <p class="pl-dica" style="margin:0 0 12px">Cria já uma disposição de partida (mesas, noivos, pista, entrada…). Depois arrastas e ajustas o que quiseres. Se já tens coisas na planta, são substituídas — podes usar "Desfazer".</p>
+  <label for="md-conv" style="display:block;font-size:.82rem;color:var(--taupe);margin-bottom:3px">Número de convidados (para calcular as mesas)</label>
+  <input type="number" id="md-conv" min="1" max="1000" step="1" style="width:140px;padding:.55em .7em;border:1px solid rgba(var(--rgb-borda,50,45,40),.25);border-radius:9px;background:var(--campo,#FAF5EE);color:var(--ink);font:inherit">
+  <div class="pl-modelos" id="md-lista"></div>
+  <div style="margin-top:12px;text-align:right"><button type="button" class="pl-sec" id="md-fechar">Agora não</button></div>
+</dialog>
+
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1068,7 +1086,7 @@ function preencherPainel() {
   if (!i) return;
   $('pl-sel-nome').textContent = TIPOS[i.tipo].nome;
   $('pl-rotulo').value = i.rotulo || ''; $('pl-w').value = i.w; $('pl-h').value = i.h; $('pl-rot').value = Math.round(i.rot);
-  const comLugares = i.tipo === 'mesa_redonda' || i.tipo === 'mesa_retangular';
+  const comLugares = i.tipo === 'mesa_redonda' || i.tipo === 'mesa_retangular' || i.tipo === 'mesa_noivos';
   $('pl-lug-box').hidden = !comLugares; $('pl-lug').value = i.lugares || 0;
   $('pl-foto-box').hidden = i.tipo === 'texto';
   if (i.tipo !== 'texto') mostrarFoto();
@@ -1104,6 +1122,25 @@ svg.addEventListener('pointermove', (ev) => {
 });
 function fimArrasto() { if (arrasto && arrasto.moveu) marcarSujo(true); arrasto = null; }
 svg.addEventListener('pointerup', fimArrasto); svg.addEventListener('pointercancel', fimArrasto);
+
+// ---- modelos ----
+let eventoInfo = {};
+function abrirModelos() {
+  const sug = window.PlantaModelos.sugerido(eventoInfo.tipoEvento);
+  $('md-conv').value = eventoInfo.numeroConvidados || 60;
+  $('md-lista').innerHTML = window.PlantaModelos.lista.map((m) => `<button type="button" class="pl-modelo" data-modelo="${m.chave}"><b>${esc(m.nome)}${m.chave === sug ? '<span class="sug">sugerido</span>' : ''}</b><small>${esc(m.descricao)}</small></button>`).join('')
+    + '<button type="button" class="pl-modelo" data-modelo="__vazio"><b>Em branco</b><small>Começar do zero, só com o espaço vazio.</small></button>';
+  $('dlg-modelos').showModal();
+}
+$('pl-modelos').addEventListener('click', abrirModelos);
+$('md-fechar').addEventListener('click', () => $('dlg-modelos').close());
+$('md-lista').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-modelo]'); if (!b) return;
+  guardarUndo();
+  if (b.dataset.modelo === '__vazio') planta = { largura: planta.largura, comprimento: planta.comprimento, itens: [] };
+  else planta = window.PlantaModelos.gerar(b.dataset.modelo, $('md-conv').value);
+  sel = null; marcarSujo(true); $('dlg-modelos').close(); ajustar(); preencherPainel();
+});
 
 // ---- foto de montagem por tipo ----
 const fotos = {}; // tipo -> { imagem, instrucoes }
@@ -1228,9 +1265,11 @@ async function iniciar() {
     const r = await fetch('/api/eventos/' + encodeURIComponent(eventoId)); if (!r.ok) throw new Error();
     const e = await r.json();
     $('pl-titulo').textContent = e.nome || 'Planta';
+    eventoInfo = { tipoEvento: e.tipoEvento, numeroConvidados: e.numeroConvidados };
     const p = e.planta || {};
     planta = { largura: p.largura || 12, comprimento: p.comprimento || 8, itens: (p.itens || []).filter((i) => TIPOS[i.tipo]) };
     ajustar(); preencherPainel();
+    if (!planta.itens.length) abrirModelos(); // planta vazia: oferece logo os modelos
   } catch (err) { $('pl-erro').textContent = 'Não foi possível carregar o evento.'; $('pl-erro').hidden = false; }
 }
 protegerPaginaAdmin().then((a) => { if (a) iniciar(); });
