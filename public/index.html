@@ -21,6 +21,9 @@
 <meta name="twitter:title" content="DecoraçãoCheio — Decoração de Eventos e Casamentos na Mealhada">
 <meta name="twitter:description" content="Decoração e organização de eventos na Mealhada: casamentos, batizados, aniversários e eventos corporativos. Peça o seu orçamento, gratuito e sem compromisso.">
 <meta name="twitter:image" content="__SITE__/img/partilha.jpg">
+<link rel="preload" href="/fonts/fraunces-opsz.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/work-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/img/fingerprint-heart-512.webp" as="image" type="image/webp">
 <meta name="theme-color" content="#FAF6EF">
 <script type="application/ld+json">
 {
@@ -1018,7 +1021,7 @@ a.parceiro-item:hover img, a.parceiro-item:focus-visible img { opacity: 0.75; }
   <div class="wrap header-inner">
     <a href="#top" class="brand">
       <span class="brand-word">De</span>
-      <img class="brand-heart" src="/img/fingerprint-heart.png" alt="" aria-hidden="true">
+      <img class="brand-heart" src="/img/fingerprint-heart.webp" alt="" aria-hidden="true">
       <span class="brand-word">Cheio</span>
     </a>
     <nav class="site-nav">
@@ -1039,7 +1042,7 @@ a.parceiro-item:hover img, a.parceiro-item:focus-visible img { opacity: 0.75; }
 
   <!-- HERO -->
   <section class="hero">
-    <img class="hero-fundo" src="/img/fingerprint-heart-512.png" alt="" aria-hidden="true">
+    <img class="hero-fundo" src="/img/fingerprint-heart-512.webp" alt="" aria-hidden="true">
     <div class="wrap hero-inner">
       <p class="eyebrow">Decoração &amp; organização de eventos</p>
       <h1>Cada evento é um capítulo único e irrepetível, pensado e criado à expectativa e necessidade do cliente, com a nossa impressão digital.</h1>
@@ -1716,6 +1719,15 @@ elAbas.addEventListener('click', (event) => {
   renderizarGrid();
 });
 
+// Só vai buscar os dados de uma secção quando ela está quase a aparecer no ecrã
+window.quandoVisivel = window.quandoVisivel || function (el, fn) {
+  if (!el || !('IntersectionObserver' in window)) { fn(); return; }
+  const obs = new IntersectionObserver((entradas) => {
+    if (entradas.some((e) => e.isIntersecting)) { obs.disconnect(); fn(); }
+  }, { rootMargin: '600px 0px' });
+  obs.observe(el);
+};
+
 async function carregarEventos() {
   try {
     const resposta = await fetch('/api/categorias');
@@ -1735,7 +1747,7 @@ async function carregarEventos() {
   }
 }
 
-carregarEventos();
+window.quandoVisivel(document.getElementById('eventos'), carregarEventos);
 </script>
 <script>
 const elReviewsGrid = document.getElementById('reviews-grid');
@@ -1828,7 +1840,7 @@ elReviewsGrid.addEventListener('click', (event) => {
   botao.setAttribute('aria-label', aberta ? 'Fechar avaliação' : 'Ler avaliação completa');
 });
 
-carregarReviews();
+window.quandoVisivel(document.getElementById('reviews'), carregarReviews);
 </script>
 <script src="/logo-dourado.js"></script>
 <script>
@@ -1861,7 +1873,7 @@ carregarReviews();
     return el;
   }
 
-  fetch('/api/parceiros')
+  window.quandoVisivel(document.getElementById('reviews'), () => fetch('/api/parceiros')
     .then((r) => (r.ok ? r.json() : []))
     .then(async (parceiros) => {
       parceiros = (parceiros || []).filter((p) => p && p.logo && /^data:image\//.test(p.logo));
@@ -1888,7 +1900,7 @@ carregarReviews();
       pista.style.setProperty('--parceiros-duracao', Math.round((total * LARGURA_ITEM) / VELOCIDADE) + 's');
       secao.hidden = false;
     })
-    .catch(() => {});
+    .catch(() => {}));
 })();
 </script>
 <script type="application/ld+json">

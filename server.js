@@ -5184,6 +5184,8 @@ const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/decora
 app.use(cors({ origin: true, credentials: true }));
 // Limite maior do que o padrão (100kb) porque as fotos (categorias, imagens de inspiração,
 // anexos no chat) vão em base64 no corpo do pedido.
+// Compressão das respostas (HTML, JSON, CSS, JS) — a página e as fotos em base64 pesam muito menos.
+app.use(require('compression')());
 app.use(express.json({ limit: '20mb' }));
 app.use(cookieParser());
 // A página inicial leva o endereço real do site (SITE_URL ou o do Render) nas etiquetas de partilha,
@@ -5191,6 +5193,7 @@ app.use(cookieParser());
 let paginaInicial = null;
 app.get(['/', '/index.html'], (req, res) => {
   if (paginaInicial === null) paginaInicial = require('fs').readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+  res.set('Cache-Control', 'public, max-age=300');
   res.type('html').send(paginaInicial.replace(/__SITE__/g, enderecoDoSite(req)));
 });
 
@@ -5200,7 +5203,12 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), {
+  // Tipos de letra e imagens quase nunca mudam: o navegador guarda-os uma semana.
+  setHeaders(res, ficheiro) {
+    if (/[\\/](fonts|img)[\\/]/.test(ficheiro) || /favicon\.ico$/.test(ficheiro)) res.setHeader('Cache-Control', 'public, max-age=604800');
+  },
+}));
 
 // Config pública para o frontend (nada secreto — só o ID do cliente Google, que é público por natureza)
 app.get('/api/config', (req, res) => {
