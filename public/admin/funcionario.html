@@ -68,6 +68,24 @@ h2{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.15rem;margin
 .mes{font-family:'Fraunces',Georgia,serif;font-size:1.1rem;margin:22px 0 8px}.mes::first-letter{text-transform:uppercase}
 .etq-meu{display:inline-block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;background:var(--wine);color:#fff;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle}
 .ev.outro{border-left-color:var(--linha,#E4D8C4)}
+.aviso{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;background:var(--card,#FFFDF9);border:1px solid var(--gold);border-left:5px solid var(--wine);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.aviso strong{display:block;margin-bottom:2px}.aviso p{margin:0;font-size:.9rem;color:var(--taupe)}
+.aviso button{font:inherit;font-size:.85rem;padding:.45em 1em;border-radius:999px;border:1px solid rgba(var(--rgb-borda,50,45,40),.25);background:transparent;color:var(--ink);cursor:pointer;flex:0 0 auto}
+.etq-novo{display:inline-block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;background:var(--gold);color:#1B1816;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+.cal-topo{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.mes-tit::first-letter{text-transform:uppercase}
+.cal-topo h3{margin:0;font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.2rem}
+.cal-topo button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(var(--rgb-borda,50,45,40),.25);background:transparent;color:var(--ink);font-size:1.1rem;cursor:pointer}
+.cal-grelha{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:8px}
+.cal-sem{text-align:center;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--taupe);padding:4px 0}
+.cal-dia{aspect-ratio:1/1.05;border:1px solid transparent;border-radius:10px;background:var(--card,#FFFDF9);color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:6px;gap:4px}
+.cal-dia.fora{opacity:.35}
+.cal-dia.hoje{border-color:var(--gold)}
+.cal-dia.sel{background:var(--wine);color:#fff}
+.cal-pontos{display:flex;gap:3px;min-height:7px}.cal-pontos i{width:7px;height:7px;border-radius:50%;background:var(--gold)}.cal-pontos i.meu{background:var(--wine)}
+.cal-dia.sel .cal-pontos i,.cal-dia.sel .cal-pontos i.meu{background:#fff}
+.cal-leg{font-size:.78rem;color:var(--taupe);margin:6px 0 14px}.cal-leg i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin:0 4px 0 8px}.cal-leg i.meu{background:var(--wine);margin-left:0}
+.eq-linha{display:block}.eq-linha em{font-style:normal;color:var(--taupe);font-size:.85em}
 .vazio{padding:28px 18px;text-align:center;color:var(--taupe);background:var(--card,#FFFDF9);border:1px dashed rgba(var(--rgb-borda,50,45,40),.2);border-radius:16px}
 details.passados>summary{cursor:pointer;font-weight:600;color:var(--wine);padding:6px 0;list-style:none}
 details.passados>summary::before{content:"▸ "}details.passados[open]>summary::before{content:"▾ "}
@@ -96,11 +114,14 @@ dialog button.p{background:#8E3A47;border-color:#8E3A47;color:#fff}
     </div>
   </div>
   <div class="separadores" role="tablist">
-    <button type="button" role="tab" id="sep-meus" aria-selected="true">Os meus eventos</button>
-    <button type="button" role="tab" id="sep-todos" aria-selected="false">Todos os eventos</button>
+    <button type="button" role="tab" id="sep-meus" aria-selected="true">Meus</button>
+    <button type="button" role="tab" id="sep-cal" aria-selected="false">Calendário</button>
+    <button type="button" role="tab" id="sep-todos" aria-selected="false">Todos</button>
   </div>
+  <div id="avisos"></div>
   <p class="erro" id="erro" hidden></p>
   <div id="proximos"></div>
+  <div id="cal" hidden></div>
   <div id="todos" hidden></div>
   <details class="passados" id="passados" hidden><summary>Já realizados (últimos 30 dias)</summary><div id="lista-passados"></div></details>
 </main>
@@ -148,18 +169,19 @@ function horas(e) {
   if (e.horaFim) p.push('Fim ' + e.horaFim);
   return p.join(' · ');
 }
+const NOVOS = new Set();
 function cartao(e, todos) {
   const hoje = e.dataEvento && dia(e.dataEvento) === hojeISO();
   const local = [e.localEvento, e.morada].filter(Boolean).join(' — ');
   const mapa = e.linkMapa && /^https?:\/\//i.test(e.linkMapa) ? ` · <a href="${esc(e.linkMapa)}" target="_blank" rel="noopener">Abrir mapa</a>` : '';
-  const outros = (e.equipa || []).map((m) => esc(m.nome) + (m.funcao ? ` <small>(${esc(m.funcao)})</small>` : '')).join(', ');
+  const outros = (e.equipa || []).map((m) => `<span class="eq-linha"><strong>${esc(m.nome)}</strong>${m.funcao ? ` — <em>${esc(m.funcao)}</em>` : ''}</span>`).join('');
   return `<article class="ev${hoje ? ' hoje' : ''}${todos && !e.meu ? ' outro' : ''}">
     <div class="ev-data"><span class="ev-dia">${esc(dataExtenso(e.dataEvento))}</span><span class="ev-quando">${esc(quando(e.dataEvento))}</span></div>
-    <p class="ev-nome">${esc(e.nome)}${todos && e.meu ? '<span class="etq-meu">Tu</span>' : ''}</p><p class="ev-tipo">${esc(e.tipoEvento || '')}</p>
+    <p class="ev-nome">${esc(e.nome)}${NOVOS.has(e._id) ? '<span class="etq-novo">Novo</span>' : ''}${todos && e.meu ? '<span class="etq-meu">Tu</span>' : ''}</p><p class="ev-tipo">${esc(e.tipoEvento || '')}</p>
     ${(e.minhasTarefas || []).length ? `<div class="tarefa"><small>O que tens de fazer</small>${e.minhasTarefas.map((t) => `<strong style="display:block">• ${esc(t)}</strong>`).join('')}</div>` : ''}
     ${horas(e) ? `<div class="linha"><b>Horas</b><span>${esc(horas(e))}</span></div>` : ''}
     ${local || mapa ? `<div class="linha"><b>Local</b><span>${esc(local)}${mapa}</span></div>` : ''}
-    ${outros ? `<div class="linha"><b>Equipa</b><span>${outros}</span></div>` : ''}
+    ${outros ? `<div class="linha"><b>Quem vai</b><span>${outros}</span></div>` : ''}
     ${e.notas ? `<div class="linha"><b>Notas</b><span style="white-space:pre-wrap">${esc(e.notas)}</span></div>` : ''}
   </article>`;
 }
@@ -175,6 +197,7 @@ async function iniciar() {
     const todos = await r.json(); const hoje = hojeISO();
     const proximos = todos.filter((e) => !e.dataEvento || dia(e.dataEvento) >= hoje);
     const passados = todos.filter((e) => e.dataEvento && dia(e.dataEvento) < hoje).reverse();
+    avisarNovidades(todos);
     $('proximos').innerHTML = proximos.length ? proximos.map(cartao).join('') : '<div class="vazio">Ainda não tens eventos atribuídos. Quando a dona te pôr num evento, aparece aqui.</div>';
     if (passados.length) { $('passados').hidden = false; $('lista-passados').innerHTML = passados.map(cartao).join(''); }
   } catch (e) { $('erro').textContent = 'Não foi possível carregar os teus eventos. Tenta atualizar a página.'; $('erro').hidden = false; }
@@ -190,22 +213,49 @@ $('form-senha').addEventListener('submit', async (ev) => {
   if (r.ok) { $('s-atual').value = ''; $('s-nova').value = ''; }
 });
 
-let cacheTodos = null;
-function mostrarSeparador(qual) {
-  const todos = qual === 'todos';
-  $('sep-meus').setAttribute('aria-selected', String(!todos)); $('sep-todos').setAttribute('aria-selected', String(todos));
-  $('proximos').hidden = todos; $('passados').hidden = todos || !$('lista-passados').innerHTML; $('todos').hidden = !todos;
-  if (todos) carregarTodos();
+// ----- avisos: eventos/tarefas atribuídos desde a última vez que vieste -----
+function avisarNovidades(meus) {
+  const chave = 'deccheio_func_visto';
+  let vistos = null;
+  try { vistos = JSON.parse(localStorage.getItem(chave)); } catch (e) {}
+  const atual = {}; meus.forEach((e) => { atual[e._id] = (e.minhasTarefas || []).join('|'); });
+  const primeira = !vistos; vistos = vistos || {};
+  const novos = meus.filter((e) => vistos[e._id] === undefined || vistos[e._id] !== atual[e._id]);
+  novos.forEach((e) => NOVOS.add(e._id));
+  if (!novos.length || (primeira && false)) return;
+  const linhas = novos.map((e) => {
+    const t = (e.minhasTarefas || []).join(', ');
+    const novoEv = vistos[e._id] === undefined;
+    return `<p>${novoEv ? 'Foste adicionado a' : 'Tarefas mudaram em'} <b>${esc(e.nome)}</b>${e.dataEvento ? ' (' + esc(new Date(dia(e.dataEvento) + 'T12:00:00').toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })) + ')' : ''}${t ? ' — ' + esc(t) : ''}</p>`;
+  }).join('');
+  $('avisos').innerHTML = `<div class="aviso" role="status"><div><strong>${novos.length === 1 ? 'Tens uma novidade' : 'Tens ' + novos.length + ' novidades'}</strong>${linhas}</div><button type="button" id="aviso-ok">Visto</button></div>`;
+  $('aviso-ok').addEventListener('click', () => {
+    try { localStorage.setItem(chave, JSON.stringify(atual)); } catch (e) {}
+    $('avisos').innerHTML = ''; NOVOS.clear(); document.querySelectorAll('.etq-novo').forEach((x) => x.remove());
+  });
 }
-async function carregarTodos() {
-  if (cacheTodos) return;
+
+// ----- separadores -----
+let cacheTodos = null;
+async function obterTodos() {
+  if (cacheTodos) return cacheTodos;
+  const r = await fetch('/api/staff/todos-eventos'); if (!r.ok) throw new Error();
+  cacheTodos = await r.json(); return cacheTodos;
+}
+let sepAtual = 'meus';
+function mostrarSeparador(qual) {
+  sepAtual = qual;
+  ['meus', 'cal', 'todos'].forEach((k) => $('sep-' + k).setAttribute('aria-selected', String(k === qual)));
+  $('proximos').hidden = qual !== 'meus'; $('passados').hidden = qual !== 'meus' || !$('lista-passados').innerHTML;
+  $('cal').hidden = qual !== 'cal'; $('todos').hidden = qual !== 'todos';
+  if (qual === 'todos') desenharTodos(); if (qual === 'cal') desenharCalendario();
+}
+async function desenharTodos() {
   $('todos').innerHTML = '<p class="ola">A carregar…</p>';
   try {
-    const r = await fetch('/api/staff/todos-eventos'); if (!r.ok) throw new Error();
-    cacheTodos = await r.json(); const hoje = hojeISO();
-    const futuros = cacheTodos.filter((e) => e.dataEvento && dia(e.dataEvento) >= hoje);
+    const todos = await obterTodos(); const hoje = hojeISO();
     let mes = '', html = '';
-    futuros.forEach((e) => {
+    todos.filter((e) => e.dataEvento && dia(e.dataEvento) >= hoje).forEach((e) => {
       const m = new Date(dia(e.dataEvento) + 'T12:00:00').toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' });
       if (m !== mes) { mes = m; html += `<h3 class="mes">${esc(m)}</h3>`; }
       html += cartao(e, true);
@@ -213,7 +263,35 @@ async function carregarTodos() {
     $('todos').innerHTML = html || '<div class="vazio">Não há eventos marcados.</div>';
   } catch (e) { $('todos').innerHTML = ''; $('erro').textContent = 'Não foi possível carregar os eventos.'; $('erro').hidden = false; }
 }
+
+// ----- calendário do mês -----
+let calMes = new Date(); calMes.setDate(1); let calDia = hojeISO();
+async function desenharCalendario() {
+  let todos; try { todos = await obterTodos(); } catch (e) { $('cal').innerHTML = ''; $('erro').textContent = 'Não foi possível carregar os eventos.'; $('erro').hidden = false; return; }
+  const porDia = {}; todos.forEach((e) => { if (e.dataEvento) (porDia[dia(e.dataEvento)] = porDia[dia(e.dataEvento)] || []).push(e); });
+  const ano = calMes.getFullYear(), mes = calMes.getMonth();
+  const inicio = (new Date(ano, mes, 1).getDay() + 6) % 7; // semana a começar à segunda
+  const nDias = new Date(ano, mes + 1, 0).getDate();
+  const pad = (n) => String(n).padStart(2, '0');
+  let cel = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((d) => `<div class="cal-sem">${d}</div>`).join('');
+  for (let i = 0; i < inicio; i++) cel += '<div></div>';
+  for (let d = 1; d <= nDias; d++) {
+    const iso = `${ano}-${pad(mes + 1)}-${pad(d)}`; const evs = porDia[iso] || [];
+    const pontos = evs.slice(0, 3).map((e) => `<i class="${e.meu ? 'meu' : ''}"></i>`).join('');
+    cel += `<button type="button" class="cal-dia${iso === hojeISO() ? ' hoje' : ''}${iso === calDia ? ' sel' : ''}" data-dia="${iso}" aria-label="${d}${evs.length ? ', ' + evs.length + (evs.length === 1 ? ' evento' : ' eventos') : ''}">${d}<span class="cal-pontos">${pontos}</span></button>`;
+  }
+  const titulo = new Date(ano, mes, 1).toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' });
+  const doDia = porDia[calDia] || [];
+  $('cal').innerHTML = `<div class="cal-topo"><button type="button" id="cal-ant" aria-label="Mês anterior">‹</button><h3 class="mes-tit">${esc(titulo)}</h3><button type="button" id="cal-seg" aria-label="Mês seguinte">›</button></div>
+    <div class="cal-grelha">${cel}</div>
+    <p class="cal-leg"><i class="meu"></i>Eventos teus <i></i>Eventos dos colegas</p>
+    ${doDia.length ? doDia.map((e) => cartao(e, true)).join('') : '<div class="vazio">Sem eventos neste dia.</div>'}`;
+  $('cal-ant').onclick = () => { calMes = new Date(ano, mes - 1, 1); desenharCalendario(); };
+  $('cal-seg').onclick = () => { calMes = new Date(ano, mes + 1, 1); desenharCalendario(); };
+  $('cal').querySelectorAll('.cal-dia').forEach((b) => { b.onclick = () => { calDia = b.dataset.dia; desenharCalendario(); }; });
+}
 $('sep-meus').addEventListener('click', () => mostrarSeparador('meus'));
+$('sep-cal').addEventListener('click', () => mostrarSeparador('cal'));
 $('sep-todos').addEventListener('click', () => mostrarSeparador('todos'));
 iniciar();
 </script>
