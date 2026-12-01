@@ -908,7 +908,14 @@ textarea { resize: vertical; }
   font-size: 0.95rem;
   line-height: 1.55;
 }
-.chat-mensagens .msg-esq { align-self: flex-start; }
+.chat-mensagens .msg-esq {
+  align-self: flex-start;
+  background: #FFFDF9;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 12px 12px 0;
+  padding: 14px 16px;
+  box-shadow: 0 1px 6px rgba(50, 45, 40, 0.06);
+}
 .chat-mensagens .msg-dir {
   align-self: flex-end;
   flex-direction: row-reverse;
@@ -941,13 +948,13 @@ textarea { resize: vertical; }
 .msg-texto { white-space: pre-wrap; }
 @media (max-width: 640px) {
   .chat-mensagens .msg { gap: 10px; max-width: 94%; }
-  .chat-mensagens .msg-dir { padding: 12px 14px; }
+  .chat-mensagens .msg-dir, .chat-mensagens .msg-esq { padding: 12px 14px; }
   .msg-avatar { width: 32px; height: 32px; }
   .chat-mensagens { padding-right: 0; }
 }
 @media (min-width: 860px) {
   .chat-mensagens .msg { max-width: 72%; font-size: 1rem; }
-  .chat-mensagens .msg-dir { padding: 16px 20px; }
+  .chat-mensagens .msg-dir, .chat-mensagens .msg-esq { padding: 16px 20px; }
 }
 </style>
 <style>
