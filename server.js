@@ -5194,6 +5194,12 @@ app.get(['/', '/index.html'], (req, res) => {
   res.type('html').send(paginaInicial.replace(/__SITE__/g, enderecoDoSite(req)));
 });
 
+// Páginas privadas nunca entram no Google (além do robots.txt e da meta noindex).
+app.use((req, res, next) => {
+  if (/^\/(admin(\/|$)|login\.html|orcamentos\.html|pedido\.html)/.test(req.path)) res.set('X-Robots-Tag', 'noindex, nofollow');
+  next();
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Config pública para o frontend (nada secreto — só o ID do cliente Google, que é público por natureza)
