@@ -634,6 +634,13 @@ main.ficha { max-width: 860px; padding-bottom: 90px; }
       <p class="form-feedback" id="check-feedback" role="status" aria-live="polite"></p>
     </section>
 
+    <section class="painel" id="painel-planta" hidden>
+      <h2>Planta do evento</h2>
+      <p class="sub">Desenha a disposição do espaço em 2D: mesas, cadeiras, arco, buffet, pista, palco…</p>
+      <a class="btn btn-primary" id="btn-planta" href="#" style="width:auto;padding:.7em 1.4em;display:inline-block;text-decoration:none">Abrir a planta</a>
+      <span class="sub" id="planta-estado" style="margin-left:10px"></span>
+    </section>
+
     <div class="zona-perigo" id="zona-perigo" hidden>
       <button type="button" class="link-perigo" id="btn-apagar">Apagar este evento</button>
     </div>
@@ -770,6 +777,10 @@ function preencher(e) {
   $('equipa-lista').innerHTML = '';
   (e.equipa || []).forEach(adicionarLinhaEquipa);
 
+  $('painel-planta').hidden = !e._id;
+  $('btn-planta').href = '/admin/planta.html?id=' + encodeURIComponent(e._id);
+  const nItens = (e.planta && e.planta.itens ? e.planta.itens.length : 0);
+  $('planta-estado').textContent = nItens ? `Já tem ${nItens} ${nItens === 1 ? 'objeto' : 'objetos'}.` : 'Ainda não tem planta.';
   $('ficha-titulo').textContent = e.nome || 'Novo evento';
   document.title = `${e.nome || 'Novo evento'} — Admin — De Cheio`;
   const etiqueta = $('ficha-estado');

@@ -1491,6 +1491,24 @@ const eventoSchema = new mongoose.Schema(
       default: [],
     },
 
+    // Planta 2D do espaço (desenhada no editor da planta): medidas em metros, posição = centro do objeto
+    planta: {
+      largura: { type: Number, min: 1, max: 200 },
+      comprimento: { type: Number, min: 1, max: 200 },
+      itens: {
+        type: [{
+          _id: false,
+          id: { type: String, maxlength: 40 },
+          tipo: { type: String, maxlength: 30 },
+          x: Number, y: Number, w: Number, h: Number, rot: Number,
+          rotulo: { type: String, maxlength: 60 },
+          lugares: Number,
+        }],
+        default: undefined,
+      },
+      atualizadaEm: Date,
+    },
+
     estado: { type: String, enum: ['agendado', 'realizado', 'cancelado'], default: 'agendado' },
     notas: { type: String, trim: true, maxlength: 4000 },
     criadoPor: { type: String, trim: true },
@@ -1890,6 +1908,36 @@ router.post('/', async (req, res) => {
 });
 
 // PATCH /api/eventos/:id — edita a ficha (dados, horários, local, equipa, materiais, estado)
+// PUT /api/eventos/:id/planta — guarda a planta 2D do evento
+const TIPOS_PLANTA = ['mesa_redonda', 'mesa_retangular', 'cadeira', 'buffet', 'bolo', 'arco', 'painel', 'baloes', 'palco', 'pista', 'bar', 'entrada', 'texto'];
+router.put('/:id/planta', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Evento não encontrado.' });
+    const num = (v, min, max, pad) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : pad; };
+    const corpo = req.body || {};
+    const largura = num(corpo.largura, 1, 200, 12);
+    const comprimento = num(corpo.comprimento, 1, 200, 8);
+    const itens = (Array.isArray(corpo.itens) ? corpo.itens : []).slice(0, 500)
+      .filter((i) => i && TIPOS_PLANTA.includes(i.tipo))
+      .map((i) => ({
+        id: String(i.id || '').slice(0, 40) || Math.random().toString(36).slice(2, 10),
+        tipo: i.tipo,
+        x: num(i.x, 0, largura, 0), y: num(i.y, 0, comprimento, 0),
+        w: num(i.w, 0.1, 100, 1), h: num(i.h, 0.1, 100, 1),
+        rot: num(i.rot, -360, 360, 0),
+        rotulo: String(i.rotulo || '').trim().slice(0, 60),
+        lugares: Math.round(num(i.lugares, 0, 60, 0)),
+      }));
+    const evento = await Evento.findByIdAndUpdate(req.params.id,
+      { $set: { planta: { largura, comprimento, itens, atualizadaEm: new Date() } } }, { new: true }).select('planta');
+    if (!evento) return res.status(404).json({ erro: 'Evento não encontrado.' });
+    res.json({ sucesso: true, atualizadaEm: evento.planta.atualizadaEm });
+  } catch (erro) {
+    console.error('Erro ao guardar a planta:', erro);
+    res.status(500).json({ erro: 'Não foi possível guardar a planta.' });
+  }
+});
+
 router.patch('/:id', async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Evento não encontrado.' });
