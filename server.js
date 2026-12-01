@@ -2868,6 +2868,32 @@ const router = express.Router();
 const Evento = require('../models/Evento');
 const { requireStaff } = require('./adminAuth');
 
+// Todos os eventos da empresa (só leitura): para o funcionário ver o que se passa na semana e quem está onde.
+// Sem preços, contactos do cliente nem notas; as notas e as tarefas só aparecem nos eventos dele.
+router.get('/todos-eventos', requireStaff, async (req, res) => {
+  try {
+    const desde = new Date(Date.now() - 30 * 86400000);
+    const eventos = await Evento.find({ estado: { $ne: 'cancelado' }, dataEvento: { $gte: desde } })
+      .select('nome tipoEvento estado dataEvento horaMontagem horaInicio horaFim localEvento morada linkMapa equipa notas')
+      .sort({ dataEvento: 1, horaInicio: 1 }).limit(300).lean();
+    res.json(eventos.map((e) => {
+      const meu = (e.equipa || []).some((m) => String(m.funcionarioId) === String(req.admin.id));
+      return {
+        _id: e._id, nome: e.nome, tipoEvento: e.tipoEvento, dataEvento: e.dataEvento,
+        horaMontagem: e.horaMontagem, horaInicio: e.horaInicio, horaFim: e.horaFim,
+        localEvento: e.localEvento, morada: e.morada, linkMapa: e.linkMapa,
+        meu,
+        minhasTarefas: meu ? (e.equipa || []).filter((m) => String(m.funcionarioId) === String(req.admin.id) && m.funcao).map((m) => m.funcao) : [],
+        notas: meu ? e.notas : undefined,
+        equipa: (e.equipa || []).map((m) => ({ nome: m.nome, funcao: m.funcao || '' })),
+      };
+    }));
+  } catch (erro) {
+    console.error('Erro ao listar todos os eventos (funcionário):', erro);
+    res.status(500).json({ erro: 'Não foi possível carregar os eventos.' });
+  }
+});
+
 router.get('/meus-eventos', requireStaff, async (req, res) => {
   try {
     const desde = new Date(Date.now() - 30 * 86400000);
