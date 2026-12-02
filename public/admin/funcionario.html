@@ -57,6 +57,13 @@ h2{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.15rem;margin
 .tarefa{margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--bg-alt,#F1E9DC)}
 .tarefa small{display:block;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--taupe);margin-bottom:2px}
 .tarefa strong{font-weight:600;overflow-wrap:anywhere}
+.tf{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(var(--rgb-borda,50,45,40),.1);cursor:pointer;min-height:48px}
+.tf:first-of-type{border-top:none}
+.tf input{width:24px;height:24px;flex:0 0 auto;accent-color:var(--verde-txt,#2E6B4F);cursor:pointer}
+.tf span{font-weight:600;overflow-wrap:anywhere}
+.tf input:checked + span{text-decoration:line-through;font-weight:400;color:var(--taupe)}
+.tarefa .prog{font-size:.8rem;color:var(--taupe);margin:6px 0 0}
+.eq-linha .ok{color:var(--verde-txt,#2E6B4F);font-weight:700}
 .linha{display:flex;gap:10px;padding:6px 0;font-size:.92rem;border-top:1px solid rgba(var(--rgb-borda,50,45,40),.08)}
 .linha:first-of-type{border-top:0}
 .linha b{flex:0 0 96px;font-weight:600;color:var(--taupe);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
@@ -193,17 +200,35 @@ function horas(e) {
   return p.join(' · ');
 }
 const NOVOS = new Set();
+function progresso(t) { const f = t.filter((x) => x.feito).length; return f === t.length ? (t.length === 1 ? 'Tarefa feita ✓' : 'Tudo feito ✓') : `${f} de ${t.length} feitas`; }
+// marcar / desmarcar uma tarefa como feita
+document.addEventListener('change', async (ev) => {
+  const c = ev.target.closest && ev.target.closest('input[data-tf]'); if (!c) return;
+  const feito = c.checked, evId = c.dataset.ev, tfId = c.dataset.tf, e = EVENTOS[evId];
+  c.disabled = true;
+  try {
+    const r = await fetch('/api/staff/eventos/' + encodeURIComponent(evId) + '/tarefas/' + encodeURIComponent(tfId), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ feito }) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro || 'Não foi possível guardar.');
+    if (e) { const t = (e.tarefas || []).find((x) => String(x.id) === tfId); if (t) t.feito = feito; }
+    document.querySelectorAll('[data-prog="' + evId + '"]').forEach((p) => { if (e) p.textContent = progresso(e.tarefas); });
+    document.querySelectorAll('input[data-tf="' + tfId + '"]').forEach((x) => { x.checked = feito; });
+    cacheTodos = null; $('erro').hidden = true;
+  } catch (err) {
+    c.checked = !feito; $('erro').textContent = err.message || 'Não foi possível guardar.'; $('erro').hidden = false;
+  } finally { document.querySelectorAll('input[data-tf="' + tfId + '"]').forEach((x) => { x.disabled = false; }); }
+});
 const EVENTOS = {};
 function cartao(e, todos) {
   EVENTOS[e._id] = e;
   const hoje = e.dataEvento && dia(e.dataEvento) === hojeISO();
   const local = [e.localEvento, e.morada].filter(Boolean).join(' — ');
   const mapa = e.linkMapa && /^https?:\/\//i.test(e.linkMapa) ? ` · <a href="${esc(e.linkMapa)}" target="_blank" rel="noopener">Abrir mapa</a>` : '';
-  const outros = (e.equipa || []).map((m) => `<span class="eq-linha"><strong>${esc(m.nome)}</strong>${m.funcao ? ` — <em>${esc(m.funcao)}</em>` : ''}</span>`).join('');
+  const outros = (e.equipa || []).map((m) => `<span class="eq-linha"><strong>${esc(m.nome)}</strong>${m.funcao ? ` — <em>${esc(m.funcao)}</em>` : ''}${m.feito ? ' <span class="ok" title="Feito">✓</span>' : ''}</span>`).join('');
   return `<article class="ev${hoje ? ' hoje' : ''}${todos && !e.meu ? ' outro' : ''}">
     <div class="ev-data"><span class="ev-dia">${esc(dataExtenso(e.dataEvento))}</span><span class="ev-quando">${esc(quando(e.dataEvento))}</span></div>
     <p class="ev-nome">${esc(e.nome)}${NOVOS.has(e._id) ? '<span class="etq-novo">Novo</span>' : ''}${todos && e.meu ? '<span class="etq-meu">Tu</span>' : ''}</p><p class="ev-tipo">${esc(e.tipoEvento || '')}</p>
-    ${(e.minhasTarefas || []).length ? `<div class="tarefa"><small>O que tens de fazer</small>${e.minhasTarefas.map((t) => `<strong style="display:block">• ${esc(t)}</strong>`).join('')}</div>` : ''}
+    ${(e.tarefas || []).length ? `<div class="tarefa"><small>O que tens de fazer</small>${e.tarefas.map((t) => `<label class="tf"><input type="checkbox" data-ev="${esc(e._id)}" data-tf="${esc(t.id)}"${t.feito ? ' checked' : ''}><span>${esc(t.funcao)}</span></label>`).join('')}<p class="prog" data-prog="${esc(e._id)}">${esc(progresso(e.tarefas))}</p></div>`
+      : (e.minhasTarefas || []).length ? `<div class="tarefa"><small>O que tens de fazer</small>${e.minhasTarefas.map((t) => `<strong style="display:block">• ${esc(t)}</strong>`).join('')}</div>` : ''}
     ${horas(e) ? `<div class="linha"><b>Horas</b><span>${esc(horas(e))}</span></div>` : ''}
     ${local || mapa ? `<div class="linha"><b>Local</b><span>${esc(local)}${mapa}</span></div>` : ''}
     ${outros ? `<div class="linha"><b>Quem vai</b><span>${outros}</span></div>` : ''}

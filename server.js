@@ -1468,7 +1468,7 @@ const eventoSchema = new mongoose.Schema(
 
     // Quem trabalha no evento
     equipa: {
-      type: [{ nome: { type: String, required: true, trim: true }, funcao: { type: String, trim: true }, funcionarioId: { type: mongoose.Schema.Types.ObjectId, ref: 'AdminUser' } }],
+      type: [{ nome: { type: String, required: true, trim: true }, funcao: { type: String, trim: true }, funcionarioId: { type: mongoose.Schema.Types.ObjectId, ref: 'AdminUser' }, feito: { type: Boolean, default: false }, feitoEm: { type: Date } }],
       default: [],
     },
 
@@ -1951,6 +1951,19 @@ router.patch('/:id', async (req, res) => {
       const inicio = dados.horaInicio !== undefined ? dados.horaInicio : atual.horaInicio;
       const fim = dados.horaFim !== undefined ? dados.horaFim : atual.horaFim;
       if (inicio && fim && fim <= inicio) return res.status(400).json({ erro: 'A hora de fim tem de ser depois da hora de início.' });
+    }
+
+    // Ao guardar a ficha, as tarefas que já estavam feitas continuam feitas (e mantêm o mesmo _id)
+    if (dados.equipa) {
+      const ant = await Evento.findById(req.params.id).select('equipa').lean();
+      const pool = [...((ant && ant.equipa) || [])];
+      const chave = (x) => String(x.funcionarioId || x.nome).toLowerCase() + '|' + String(x.funcao || '').toLowerCase();
+      dados.equipa = dados.equipa.map((m) => {
+        const idx = pool.findIndex((o) => chave(o) === chave(m));
+        if (idx < 0) return m;
+        const o = pool.splice(idx, 1)[0];
+        return { ...m, _id: o._id, feito: !!o.feito, feitoEm: o.feitoEm };
+      });
     }
 
     const evento = await Evento.findByIdAndUpdate(req.params.id, { $set: dados }, { new: true, runValidators: true }).lean();
@@ -2974,6 +2987,7 @@ module.exports = router;
 __define('routes/staff', function (module, exports, require, __dirname, __filename) {
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const Evento = require('../models/Evento');
 const { requireStaff } = require('./adminAuth');
 
@@ -2993,9 +3007,10 @@ router.get('/todos-eventos', requireStaff, async (req, res) => {
         localEvento: e.localEvento, morada: e.morada, linkMapa: e.linkMapa,
         meu,
         minhasTarefas: meu ? (e.equipa || []).filter((m) => String(m.funcionarioId) === String(req.admin.id) && m.funcao).map((m) => m.funcao) : [],
+        tarefas: meu ? (e.equipa || []).filter((m) => String(m.funcionarioId) === String(req.admin.id) && m.funcao).map((m) => ({ id: m._id, funcao: m.funcao, feito: !!m.feito })) : [],
         notas: meu ? e.notas : undefined,
         planta: e.planta && e.planta.itens && e.planta.itens.length ? { largura: e.planta.largura, comprimento: e.planta.comprimento, itens: e.planta.itens } : undefined,
-        equipa: (e.equipa || []).map((m) => ({ nome: m.nome, funcao: m.funcao || '' })),
+        equipa: (e.equipa || []).map((m) => ({ nome: m.nome, funcao: m.funcao || '', feito: !!m.feito })),
       };
     }));
   } catch (erro) {
@@ -3020,14 +3035,34 @@ router.get('/meus-eventos', requireStaff, async (req, res) => {
         horaMontagem: e.horaMontagem, horaInicio: e.horaInicio, horaFim: e.horaFim,
         localEvento: e.localEvento, morada: e.morada, linkMapa: e.linkMapa, notas: e.notas,
         minhasTarefas: minhas,
+        tarefas: (e.equipa || []).filter((m) => String(m.funcionarioId) === String(req.admin.id) && m.funcao).map((m) => ({ id: m._id, funcao: m.funcao, feito: !!m.feito })),
         planta: e.planta && e.planta.itens && e.planta.itens.length ? { largura: e.planta.largura, comprimento: e.planta.comprimento, itens: e.planta.itens } : undefined,
-        equipa: (e.equipa || []).map((m) => ({ nome: m.nome, funcao: m.funcao || '' })),
+        equipa: (e.equipa || []).map((m) => ({ nome: m.nome, funcao: m.funcao || '', feito: !!m.feito })),
         materiais: (e.materiais || []).map((m) => ({ nome: m.nome, quantidade: m.quantidade, nota: m.nota || '' })),
       };
     }));
   } catch (erro) {
     console.error('Erro ao listar eventos do funcionário:', erro);
     res.status(500).json({ erro: 'Não foi possível carregar os teus eventos.' });
+  }
+});
+
+// Marcar (ou desmarcar) uma tarefa como feita. O funcionário só mexe nas suas; a dona em qualquer uma.
+router.put('/eventos/:id/tarefas/:membroId', requireStaff, async (req, res) => {
+  try {
+    const { id, membroId } = req.params;
+    if (!mongoose.isValidObjectId(id) || !mongoose.isValidObjectId(membroId)) return res.status(404).json({ erro: 'Tarefa não encontrada.' });
+    const feito = !!(req.body && req.body.feito);
+    const so = req.admin.role === 'funcionario' ? { funcionarioId: req.admin.id } : {};
+    const r = await Evento.updateOne(
+      { _id: id, equipa: { $elemMatch: { _id: membroId, ...so } } },
+      { $set: { 'equipa.$.feito': feito, 'equipa.$.feitoEm': feito ? new Date() : null } }
+    );
+    if (!r.matchedCount) return res.status(404).json({ erro: 'Tarefa não encontrada. Atualiza a página.' });
+    res.json({ sucesso: true, feito });
+  } catch (erro) {
+    console.error('Erro ao marcar tarefa:', erro);
+    res.status(500).json({ erro: 'Não foi possível guardar.' });
   }
 });
 

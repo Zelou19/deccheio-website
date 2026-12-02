@@ -488,6 +488,7 @@ main.ficha { max-width: 860px; padding-bottom: 90px; }
 .painel label { font-size: 0.82rem; }
 .linha-lista { display: grid; gap: 10px; align-items: center; margin-bottom: 10px; }
 .linha-equipa { grid-template-columns: 1fr 1fr auto; align-items: start; }
+.eq-feito { grid-column: 1 / -1; margin: -2px 0 0; font-size: .8rem; color: var(--verde-txt, #2E6B4F); font-weight: 600; }
 .eq-col { display: grid; gap: 6px; min-width: 0; }
 .eq-col select, .eq-col input { width: 100%; }
 .linha-material { grid-template-columns: 2fr 90px 1.5fr auto; }
@@ -699,7 +700,8 @@ function adicionarLinhaEquipa(m = {}) {
       <select class="eq-tarefa" aria-label="Tarefa">${opcoesSelect('Escolhe a tarefa', TAREFAS.map((t) => ({ valor: t.nome, texto: t.nome })), 'Outra tarefa…')}</select>
       <input type="text" class="eq-funcao" maxlength="200" placeholder="O que vai fazer" aria-label="O que vai fazer" hidden>
     </div>
-    <button type="button" class="btn-x" aria-label="Remover pessoa" title="Remover">&times;</button>`;
+    <button type="button" class="btn-x" aria-label="Remover pessoa" title="Remover">&times;</button>
+    ${m.feito ? `<p class="eq-feito">✓ Tarefa feita${m.feitoEm ? ' em ' + esc(new Date(m.feitoEm).toLocaleString('pt-PT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : ''}</p>` : ''}`;
   const selF = linha.querySelector('.eq-func'), inpN = linha.querySelector('.eq-nome');
   const selT = linha.querySelector('.eq-tarefa'), inpT = linha.querySelector('.eq-funcao');
   // valor inicial: funcionário da lista, senão nome escrito à mão
