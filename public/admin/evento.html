@@ -734,17 +734,37 @@ function lerEquipa() {
 }
 function linkGoogleCalendar(e) {
   const dia = String(e.dataEvento).slice(0, 10).replace(/-/g, '');
+  const hm = (h) => (/^\d\d:\d\d$/.test(h || '') ? h.replace(':', '') + '00' : null);
+  const ini = hm(e.horaMontagem) || hm(e.horaInicio), fim = hm(e.horaFim);
   let datas;
-  if (e.horaInicio && e.horaFim) {
-    datas = `${dia}T${e.horaInicio.replace(':', '')}00/${dia}T${e.horaFim.replace(':', '')}00`;
+  if (ini) { // começa à hora de entrada (montagem) e acaba à hora de saída
+    datas = `${dia}T${ini}/${dia}T${fim && fim > ini ? fim : String(Math.min(235900, Number(ini) + 50000)).padStart(6, '0')}`;
   } else {
-    const fim = new Date(String(e.dataEvento).slice(0, 10) + 'T00:00:00Z');
-    fim.setUTCDate(fim.getUTCDate() + 1);
-    datas = `${dia}/${fim.toISOString().slice(0, 10).replace(/-/g, '')}`;
+    const f = new Date(String(e.dataEvento).slice(0, 10) + 'T00:00:00Z');
+    f.setUTCDate(f.getUTCDate() + 1);
+    datas = `${dia}/${f.toISOString().slice(0, 10).replace(/-/g, '')}`;
   }
-  const detalhes = [e.numeroConvidados ? `${e.numeroConvidados} convidados` : null, e.notas || null, e.email ? `Contacto: ${e.email}${e.telefone ? ' · ' + e.telefone : ''}` : null].filter(Boolean).join('\n');
+  // quem vai e o que faz cada um
+  const porPessoa = new Map();
+  (e.equipa || []).forEach((m) => {
+    const nome = String(m.nome || '').trim(); if (!nome) return;
+    if (!porPessoa.has(nome)) porPessoa.set(nome, []);
+    if (m.funcao) porPessoa.get(nome).push(m.funcao);
+  });
+  const equipa = [...porPessoa].map(([nome, t]) => `• ${nome}${t.length ? ' — ' + t.join('; ') : ''}`);
+  const dataExt = new Date(String(e.dataEvento).slice(0, 10) + 'T12:00:00').toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const bloco = (titulo, linhas) => { const l = linhas.filter(Boolean); return l.length ? [titulo.toUpperCase(), ...l, ''] : []; };
+  const detalhes = [
+    ...bloco('Evento', [`${e.tipoEvento || 'Evento'}${e.nomeFestejado ? ' de ' + e.nomeFestejado : ''}`, `Data: ${dataExt}`, e.numeroConvidados ? `Convidados: ${e.numeroConvidados}` : '']),
+    ...bloco('Horários', [e.horaMontagem && `Entrada / montagem: ${e.horaMontagem}`, e.horaInicio && `Início do evento: ${e.horaInicio}`, e.horaFim && `Fim / saída: ${e.horaFim}`]),
+    ...bloco('Local', [e.localEvento, e.morada, e.linkMapa && `Mapa: ${e.linkMapa}`]),
+    ...bloco('Equipa e tarefas', equipa),
+    ...bloco('Cliente', [e.nome, e.telefone && `Telefone: ${e.telefone}`, e.email]),
+    ...bloco('Notas', [e.notas && String(e.notas).slice(0, 600)]),
+    `Abrir no painel: ${location.origin}/admin/evento.html?id=${e._id}`,
+  ].join('\n').trim();
   return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
-    action: 'TEMPLATE', text: `${e.tipoEvento || 'Evento'} — ${e.nome}`, dates: datas, details: detalhes, location: [e.localEvento, e.morada].filter(Boolean).join(', '),
+    action: 'TEMPLATE', text: `${e.tipoEvento || 'Evento'} — ${e.nome}`, dates: datas, ctz: 'Europe/Lisbon', details: detalhes, location: [e.localEvento, e.morada].filter(Boolean).join(', '),
   }).toString();
 }
 

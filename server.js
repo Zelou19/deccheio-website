@@ -5264,7 +5264,7 @@ const icsLinha = (l) => { // linhas com mais de 75 bytes são dobradas, como man
   while (Buffer.byteLength(resto) > 75) { let n = 74; while (Buffer.byteLength(resto.slice(0, n)) > 74) n--; partes.push(resto.slice(0, n)); resto = ' ' + resto.slice(n); }
   partes.push(resto); return partes.join('\r\n');
 };
-function gerarICS(eventos) {
+function gerarICS(eventos, base) {
   const agora = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Deccheio//Eventos//PT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'X-WR-CALNAME:Deccheio — eventos', 'X-WR-TIMEZONE:Europe/Lisbon'];
@@ -5283,16 +5283,28 @@ function gerarICS(eventos) {
       L.push(`DTSTART;VALUE=DATE:${dia}`, `DTEND;VALUE=DATE:${seguinte}`);
     }
     L.push(`SUMMARY:${icsTexto(`${e.tipoEvento || 'Evento'} — ${e.nome}`)}`);
-    const local = [e.morada, e.localEvento].filter(Boolean)[0];
+    const local = [e.localEvento, e.morada].filter(Boolean).join(', ');
     if (local) L.push(`LOCATION:${icsTexto(local)}`);
+
+    // Descrição completa: o que está no evento, quem vai e o que cada um faz
+    const dataExt = new Date(e.dataEvento).toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const porPessoa = new Map();
+    (e.equipa || []).forEach((m) => {
+      const nome = String(m.nome || '').trim(); if (!nome) return;
+      if (!porPessoa.has(nome)) porPessoa.set(nome, []);
+      if (m.funcao) porPessoa.get(nome).push(m.funcao + (m.feito ? ' (feito)' : ''));
+    });
+    const equipa = [...porPessoa].map(([nome, t]) => `• ${nome}${t.length ? ' — ' + t.join('; ') : ''}`);
+    const bloco = (titulo, linhas) => { const l = linhas.filter(Boolean); return l.length ? [titulo.toUpperCase(), ...l, ''] : []; };
     const desc = [
-      e.telefone && `Telefone: ${e.telefone}`,
-      e.horaMontagem && `Montagem: ${e.horaMontagem}`,
-      e.horaInicio && `Início: ${e.horaInicio}`,
-      e.numeroConvidados && `Convidados: ${e.numeroConvidados}`,
-      e.equipa && e.equipa.length && `Equipa: ${e.equipa.map((m) => m.nome).join(', ')}`,
-      e.linkMapa,
-    ].filter(Boolean).join('\n');
+      ...bloco('Evento', [`${e.tipoEvento || 'Evento'}${e.nomeFestejado ? ' de ' + e.nomeFestejado : ''}`, `Data: ${dataExt}`, e.numeroConvidados ? `Convidados: ${e.numeroConvidados}` : '']),
+      ...bloco('Horários', [e.horaMontagem && `Entrada / montagem: ${e.horaMontagem}`, e.horaInicio && `Início do evento: ${e.horaInicio}`, e.horaFim && `Fim / saída: ${e.horaFim}`]),
+      ...bloco('Local', [e.localEvento, e.morada, e.linkMapa && `Mapa: ${e.linkMapa}`]),
+      ...bloco('Equipa e tarefas', equipa),
+      ...bloco('Cliente', [e.nome, e.telefone && `Telefone: ${e.telefone}`, e.email]),
+      ...bloco('Notas', [e.notas && String(e.notas).slice(0, 800)]),
+      base ? `Abrir no painel: ${base}/admin/evento.html?id=${e._id}` : '',
+    ].join('\n').trim();
     if (desc) L.push(`DESCRIPTION:${icsTexto(desc)}`);
     L.push('END:VEVENT');
   });
@@ -5306,7 +5318,7 @@ app.get('/api/calendario-google/feed.ics', async (req, res) => {
   try {
     const desde = new Date(Date.now() - 90 * 86400000);
     const eventos = await EventoICS.find({ estado: { $ne: 'cancelado' }, dataEvento: { $gte: desde } }).lean();
-    res.set('Content-Type', 'text/calendar; charset=utf-8').set('Cache-Control', 'private, max-age=300').send(gerarICS(eventos));
+    res.set('Content-Type', 'text/calendar; charset=utf-8').set('Cache-Control', 'private, max-age=300').send(gerarICS(eventos, enderecoDoSite(req)));
   } catch (erro) { console.error('Erro no calendário .ics:', erro); res.status(500).end(); }
 });
 app.get('/api/calendario-google/link', exigirAdmin, (req, res) => {
