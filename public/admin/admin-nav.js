@@ -33,6 +33,7 @@
       ['pedidos', '/admin/pedidos.html', 'Pedidos'],
       ['orcamentos', '/admin/orcamentos.html', 'Orçamentos'],
       ['eventos-marcados', '/admin/eventos-marcados.html', 'Eventos'],
+      ['equipa', '/admin/equipa.html', 'Equipa'],
       ['calendario', '/admin/calendario.html', 'Calendário'],
       ['tarefas-equipa', '/admin/tarefas-equipa.html', 'Tarefas da equipa'],
       ['clientes', '/admin/clientes.html', 'Clientes'],
