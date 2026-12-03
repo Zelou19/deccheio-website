@@ -1218,6 +1218,19 @@ a.parceiro-item:hover img, a.parceiro-item:focus-visible img { opacity: 0.75; }
               <input type="text" id="localEvento" name="localEvento" placeholder="ex: Quinta da Boavista, Porto">
             </div>
           </div>
+
+          <div class="form-row">
+            <label for="origem">Como nos conheceu? <span class="opcional">(opcional)</span></label>
+            <select id="origem" name="origem">
+              <option value="">—</option>
+              <option value="instagram">Instagram</option>
+              <option value="google">Google</option>
+              <option value="facebook">Facebook</option>
+              <option value="tiktok">TikTok</option>
+              <option value="recomendacao">Recomendação de alguém</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
         </div>
 
         <!-- Passo 3: a ideia -->
@@ -1514,6 +1527,7 @@ form.addEventListener('submit', async (event) => {
     dataEvento: form.dataEvento.value || undefined,
     localEvento: form.localEvento.value.trim(),
     numeroConvidados: form.numeroConvidados.value || undefined,
+    origem: form.origem.value || undefined,
     mensagem: form.mensagem.value.trim(),
     imagens: imagensSelecionadas,
   };

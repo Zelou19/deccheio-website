@@ -1421,6 +1421,109 @@ router.get('/estatisticas', async (req, res) => {
   }
 });
 
+// GET /api/financas/comercial?ano=AAAA — estatísticas comerciais: o que procuram, quando, quem, de onde vêm e o que dá lucro
+router.get('/comercial', async (req, res) => {
+  try {
+    const { sincronizar, carregarRegistos, agrupar } = require('../services/clientes');
+    const Cliente = require('../models/Cliente');
+    const agora = new Date();
+    const pedidoAno = Number(req.query.ano);
+    const ano = Number.isInteger(pedidoAno) && pedidoAno > 2000 && pedidoAno < 2200 ? pedidoAno : agora.getUTCFullYear();
+    const doAno = (d) => d && new Date(d).getUTCFullYear() === ano;
+    const CONTRATADOS = ['aceite', 'concluido'];
+    const ORIGENS = { instagram: 'Instagram', google: 'Google', facebook: 'Facebook', tiktok: 'TikTok', recomendacao: 'Recomendação', outro: 'Outro', '': 'Sem indicação' };
+
+    const [pedidos, orcamentos, despesas] = await Promise.all([
+      QuoteRequest.find().select('tipoEvento dataEvento origem createdAt').lean(),
+      Orcamento.find().select('-imagens -imagensFlores -fotosInternas'),
+      Despesa.find().select('orcamentoId valor').lean(),
+    ]);
+    const gastoDe = {};
+    despesas.filter((d) => d.orcamentoId).forEach((d) => { gastoDe[String(d.orcamentoId)] = (gastoDe[String(d.orcamentoId)] || 0) + d.valor; });
+
+    // --- Quando pedem: pedidos recebidos por mês (neste ano) e meses dos eventos pedidos (todos os anos)
+    const pedidosPorMes = Array(12).fill(0), eventoPedidoPorMes = Array(12).fill(0);
+    pedidos.forEach((p) => {
+      if (doAno(p.createdAt)) pedidosPorMes[new Date(p.createdAt).getUTCMonth()] += 1;
+      if (p.dataEvento) eventoPedidoPorMes[new Date(p.dataEvento).getUTCMonth()] += 1;
+    });
+
+    // --- O que procuram: serviços (itens) nos orçamentos criados neste ano
+    const orcAno = orcamentos.filter((o) => doAno(o.createdAt));
+    const servicos = new Map(), seccoes = new Map();
+    const inc = (mapa, chave, base, o, receita) => {
+      if (!mapa.has(chave)) mapa.set(chave, { ...base, ids: new Set(), aceites: new Set(), receita: 0 });
+      const x = mapa.get(chave); x.ids.add(String(o._id));
+      if (CONTRATADOS.includes(o.status)) { x.aceites.add(String(o._id)); x.receita += receita; }
+    };
+    orcAno.forEach((o) => (o.itens || []).forEach((i) => {
+      const receita = (i.quantidade || 0) * (i.precoUnitario || 0);
+      inc(servicos, i.chave || i.descricao, { nome: i.descricao, secao: i.secao || '' }, o, receita);
+      if (i.secao) inc(seccoes, i.secao, { nome: i.secao }, o, receita);
+    }));
+    const lista = (m, n) => [...m.values()].map((x) => ({ nome: x.nome, secao: x.secao, orcamentos: x.ids.size, aceites: x.aceites.size, receita: arredondar(x.receita) }))
+      .sort((a, b) => b.orcamentos - a.orcamentos || b.receita - a.receita).slice(0, n);
+
+    // --- Tipos de evento: procura (pedidos) e dinheiro (contratados)
+    const tipos = new Map();
+    const tipo = (t) => { const k = t || 'Outro'; if (!tipos.has(k)) tipos.set(k, { tipo: k, pedidos: 0, contratados: 0, receita: 0, despesas: 0 }); return tipos.get(k); };
+    pedidos.filter((p) => doAno(p.createdAt)).forEach((p) => { tipo(p.tipoEvento).pedidos += 1; });
+
+    // --- Lucro: contratados com evento (ou criação) neste ano. Despesas estão ligadas ao orçamento,
+    // por isso o lucro de cada serviço é uma ESTIMATIVA: o lucro do orçamento repartido pelo peso de cada serviço.
+    const lucroSecao = new Map();
+    orcamentos.filter((o) => CONTRATADOS.includes(o.status) && doAno(o.dataEvento || o.createdAt)).forEach((o) => {
+      const total = arredondar(o.calcularTotal()), gasto = gastoDe[String(o._id)] || 0, lucro = total - gasto;
+      const t = tipo(o.tipoEvento); t.contratados += 1; t.receita += total; t.despesas += gasto;
+      const subtotal = (o.itens || []).reduce((s, i) => s + (i.quantidade || 0) * (i.precoUnitario || 0), 0);
+      if (subtotal <= 0) return;
+      (o.itens || []).forEach((i) => {
+        const r = (i.quantidade || 0) * (i.precoUnitario || 0); if (!r) return;
+        const k = i.secao || 'Outros';
+        if (!lucroSecao.has(k)) lucroSecao.set(k, { nome: k, receita: 0, lucro: 0 });
+        const x = lucroSecao.get(k); x.receita += r * (total / subtotal); x.lucro += lucro * (r / subtotal);
+      });
+    });
+
+    // --- Clientes novos vs recorrentes (ligados por email/telefone — ver ficha do cliente)
+    await sincronizar();
+    const [clientes, registos] = await Promise.all([Cliente.find().select('chaves').lean(), carregarRegistos()]);
+    const { grupos } = agrupar(clientes, registos);
+    let novos = 0, recorrentes = 0;
+    grupos.forEach((g) => {
+      const datas = [...g.pedidos, ...g.orcamentos, ...g.eventos].map((r) => new Date(r.createdAt || 0));
+      if (!datas.length) return;
+      const primeira = Math.min(...datas.map((d) => d.getTime()));
+      if (!datas.some((d) => d.getUTCFullYear() === ano)) return;
+      if (new Date(primeira).getUTCFullYear() === ano) novos += 1; else recorrentes += 1;
+    });
+
+    // --- Origem dos pedidos (e quantos viram orçamento aceite)
+    const aceitePorPedido = new Set(orcamentos.filter((o) => CONTRATADOS.includes(o.status) && o.quoteRequestId).map((o) => String(o.quoteRequestId)));
+    const pedidosAnoCompletos = await QuoteRequest.find().select('origem createdAt').lean();
+    const porOrigem = {};
+    pedidosAnoCompletos.filter((p) => doAno(p.createdAt)).forEach((p) => {
+      const k = ORIGENS[p.origem] !== undefined ? (p.origem || '') : '';
+      porOrigem[k] = porOrigem[k] || { origem: ORIGENS[k], pedidos: 0, aceites: 0 };
+      porOrigem[k].pedidos += 1; if (aceitePorPedido.has(String(p._id))) porOrigem[k].aceites += 1;
+    });
+
+    res.json({
+      ano,
+      pedidosPorMes, eventoPedidoPorMes,
+      servicos: lista(servicos, 10), seccoes: lista(seccoes, 8),
+      tipos: [...tipos.values()].map((t) => ({ ...t, receita: arredondar(t.receita), despesas: arredondar(t.despesas), lucro: arredondar(t.receita - t.despesas) }))
+        .sort((a, b) => b.pedidos - a.pedidos || b.lucro - a.lucro),
+      lucroServicos: [...lucroSecao.values()].map((x) => ({ nome: x.nome, receita: arredondar(x.receita), lucro: arredondar(x.lucro) })).sort((a, b) => b.lucro - a.lucro),
+      clientes: { novos, recorrentes },
+      origens: Object.values(porOrigem).sort((a, b) => b.pedidos - a.pedidos),
+    });
+  } catch (erro) {
+    console.error('Erro nas estatísticas comerciais:', erro);
+    res.status(500).json({ erro: 'Não foi possível calcular as estatísticas comerciais.' });
+  }
+});
+
 router.delete('/despesas/:id', async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Despesa não encontrada.' });
@@ -2505,6 +2608,8 @@ const quoteRequestSchema = new mongoose.Schema(
     localEvento: { type: String, trim: true },
     numeroConvidados: { type: Number },
     mensagem: { type: String, trim: true },
+    // Como nos conheceu (para as estatísticas): instagram | google | facebook | tiktok | recomendacao | outro
+    origem: { type: String, trim: true },
 
     // Fotos de inspiração enviadas com o pedido inicial (ex: prints do Pinterest, fotos de
     // outros eventos). Guardadas como "data URL" (a imagem já codificada em base64), tal como
@@ -3934,9 +4039,11 @@ function mensagemBoasVindas() {
 // POST /api/quotes — cliente envia um novo pedido de orçamento pelo site
 // (requireUser: é obrigatório ter sessão iniciada — assim o pedido fica sempre ligado
 // à conta da pessoa e ela consegue acompanhar tudo em "Os meus orçamentos")
+const ORIGENS_PEDIDO = ['instagram', 'google', 'facebook', 'tiktok', 'recomendacao', 'outro'];
 router.post('/', requireUser, async (req, res) => {
   try {
     const { nome, nomeFestejado, email, telefone, tipoEvento, dataEvento, localEvento, numeroConvidados, mensagem, imagens } = req.body;
+    const origem = ORIGENS_PEDIDO.includes(req.body.origem) ? req.body.origem : undefined;
 
     if (!nome || !email || !tipoEvento || !mensagem || !String(mensagem).trim()) {
       return res.status(400).json({ erro: 'Faltam campos obrigatórios (nome, email, tipo de evento, a sua ideia).' });
@@ -3964,6 +4071,7 @@ router.post('/', requireUser, async (req, res) => {
       localEvento: localEvento || undefined,
       numeroConvidados: numeroConvidados || undefined,
       mensagem,
+      origem,
       imagensInspiracao,
       // Mensagem automática de boas-vindas: aparece logo que o cliente abre a conversa.
       // Não altera o estado do pedido (continua "não respondido" até a equipa responder).
@@ -4165,6 +4273,7 @@ router.patch('/:id', requireAdmin, async (req, res) => {
       'localEvento',
       'numeroConvidados',
       'mensagem',
+      'origem',
     ];
 
     const alteracoes = {};
@@ -4182,6 +4291,7 @@ router.patch('/:id', requireAdmin, async (req, res) => {
     }
     if (alteracoes.dataEvento === '') alteracoes.dataEvento = null;
     if (alteracoes.numeroConvidados === '') alteracoes.numeroConvidados = null;
+    if (alteracoes.origem !== undefined && !ORIGENS_PEDIDO.includes(alteracoes.origem)) alteracoes.origem = null;
 
     const pedido = await QuoteRequest.findByIdAndUpdate(req.params.id, alteracoes, {
       new: true,

@@ -916,6 +916,29 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-wi
 @media (max-width: 700px) { dialog.dlg .mov-form { grid-template-columns: 1fr; } dialog.dlg .mov-form .campo.largo, dialog.dlg .acoes-dlg { grid-column: auto; } }
 
 </style>
+<style>
+.com-grelha{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:0}
+.hb{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.hb li{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:10px;align-items:center;font-size:.85rem}
+.hb .rot{overflow-wrap:anywhere}
+.hb .rot small{display:block;color:var(--taupe);font-size:.72rem}
+.hb .fio{height:12px;border-radius:999px;background:var(--bg-alt);overflow:hidden}
+.hb .fio i{display:block;height:100%;border-radius:999px;background:var(--gold)}
+.hb .fio i.vinho{background:var(--wine)}
+.hb .fio i.verde{background:#2E6B4F}
+.hb .val{font-weight:600;white-space:nowrap}
+.colunas{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:120px;margin-top:6px}
+.colunas div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:.68rem;color:var(--taupe)}
+.colunas i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--gold);min-height:2px}
+.colunas i.max{background:var(--wine)}
+.colunas b{font-weight:600;color:var(--ink);font-size:.7rem}
+.duplo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.duplo .stat-card{margin:0}
+.com-vazio{margin:0;color:var(--taupe);font-size:.85rem}
+.com-nota{margin:12px 0 0;font-size:.76rem;color:var(--taupe)}
+@media (max-width:520px){.hb li{grid-template-columns:1fr auto}.hb .fio{grid-column:1/-1;order:3}}
+</style>
+
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 </head>
 <body>
@@ -987,6 +1010,43 @@ table.tabela { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-wi
     <p class="grafico-sub">Orçamentos contratados com evento neste ano. Lucro = recebido − despesas do evento; previsto = total do orçamento − despesas.</p>
     <div class="tabela-wrap"><table class="tabela" id="tabela-eventos"></table></div>
   </section>
+  <h2 style="margin:34px 0 4px;font-size:1.5rem">Comercial</h2>
+  <p class="grafico-sub" style="margin-bottom:16px">O que os clientes procuram, quando, de onde vêm e o que compensa. Segue o ano escolhido em cima.</p>
+  <p class="form-feedback erro" id="erro-comercial" hidden></p>
+  <div class="com-grelha">
+    <section class="painel-grafico" aria-labelledby="c-procura-t">
+      <h2 id="c-procura-t">Quando pedem orçamento</h2>
+      <p class="grafico-sub">Pedidos recebidos em cada mês deste ano</p>
+      <div class="colunas" id="c-pedidos-mes"></div>
+      <h2 style="margin-top:22px;font-size:1.05rem">Meses mais pedidos para o evento</h2>
+      <p class="grafico-sub">Mês do evento indicado nos pedidos (todos os anos)</p>
+      <div class="colunas" id="c-epoca"></div>
+    </section>
+    <section class="painel-grafico" aria-labelledby="c-clientes-t">
+      <h2 id="c-clientes-t">Clientes novos e recorrentes</h2>
+      <p class="grafico-sub">Clientes com pedidos ou orçamentos neste ano. Recorrente = já tinha pedido antes deste ano.</p>
+      <div class="duplo" id="c-clientes"></div>
+      <h2 style="margin-top:22px;font-size:1.05rem">Origem dos pedidos</h2>
+      <p class="grafico-sub">Como os clientes nos conheceram e quantos pedidos viraram orçamento aceite</p>
+      <ul class="hb" id="c-origens"></ul>
+    </section>
+    <section class="painel-grafico" aria-labelledby="c-serv-t">
+      <h2 id="c-serv-t">Decorações e serviços mais procurados</h2>
+      <p class="grafico-sub">Nº de orçamentos deste ano que os incluem (e quantos foram aceites)</p>
+      <ul class="hb" id="c-servicos"></ul>
+    </section>
+    <section class="painel-grafico" aria-labelledby="c-tipos-t">
+      <h2 id="c-tipos-t">Tipos de evento</h2>
+      <p class="grafico-sub">Pedidos recebidos neste ano e eventos contratados</p>
+      <div class="tabela-wrap"><table class="tabela" id="c-tipos"></table></div>
+    </section>
+    <section class="painel-grafico" aria-labelledby="c-lucro-t">
+      <h2 id="c-lucro-t">Serviços que dão mais lucro</h2>
+      <p class="grafico-sub">Lucro estimado por tipo de serviço nos eventos contratados deste ano</p>
+      <ul class="hb" id="c-lucro"></ul>
+      <p class="com-nota">As despesas estão ligadas ao evento e não a cada serviço, por isso o lucro de cada serviço é uma estimativa: o lucro do evento repartido pelo peso de cada serviço no orçamento.</p>
+    </section>
+  </div>
 </main>
 <script>
 window.adminAtual = null;
@@ -1056,9 +1116,38 @@ async function carregar() {
   }
   anoPedido = dados.ano;
   renderizar();
+  carregarComercial();
 }
 
 const classeValor = (n) => (n > 0 ? 'positivo' : (n < 0 ? 'negativo' : ''));
+
+// ---------- Comercial ----------
+const pct = (a, b) => (b ? Math.round((a / b) * 100) + '%' : '—');
+function colunas(el, valores) {
+  const max = Math.max(1, ...valores), topo = valores.indexOf(Math.max(...valores));
+  el.innerHTML = valores.map((v, i) => `<div title="${NOMES[i]}: ${v}"><b>${v || ''}</b><i class="${v && i === topo ? 'max' : ''}" style="height:${Math.round((v / max) * 82)}%"></i>${CURTOS[i]}</div>`).join('');
+}
+function barras(el, linhas, vazio) {
+  const max = Math.max(1, ...linhas.map((l) => Math.abs(l.v)));
+  el.innerHTML = linhas.length ? linhas.map((l) => `<li><span class="rot">${esc(l.rot)}${l.sub ? `<small>${esc(l.sub)}</small>` : ''}</span><span class="fio"><i class="${l.cor || ''}" style="width:${Math.max(2, Math.round((Math.abs(l.v) / max) * 100))}%"></i></span><span class="val">${esc(l.txt)}</span></li>`).join('')
+    : `<li class="com-vazio" style="display:block">${vazio}</li>`;
+}
+async function carregarComercial() {
+  try {
+    const c = await api('/api/financas/comercial?ano=' + dados.ano);
+    $('erro-comercial').hidden = true;
+    colunas($('c-pedidos-mes'), c.pedidosPorMes);
+    colunas($('c-epoca'), c.eventoPedidoPorMes);
+    const totalCli = c.clientes.novos + c.clientes.recorrentes;
+    $('c-clientes').innerHTML = `<div class="stat-card"><span class="stat-num">${c.clientes.novos}</span><span class="stat-label">Clientes novos</span></div><div class="stat-card"><span class="stat-num">${c.clientes.recorrentes}</span><span class="stat-label">Recorrentes${totalCli ? ' · ' + pct(c.clientes.recorrentes, totalCli) : ''}</span></div>`;
+    barras($('c-origens'), c.origens.map((o) => ({ rot: o.origem, sub: o.pedidos ? `${o.aceites} aceites (${pct(o.aceites, o.pedidos)})` : '', v: o.pedidos, txt: `${o.pedidos} ${o.pedidos === 1 ? 'pedido' : 'pedidos'}`, cor: o.origem === 'Sem indicação' ? '' : 'verde' })), 'Ainda sem pedidos neste ano. Novos pedidos perguntam "Como nos conheceu?".');
+    barras($('c-servicos'), c.servicos.map((x) => ({ rot: x.nome, sub: x.secao, v: x.orcamentos, txt: `${x.orcamentos} orç. · ${x.aceites} aceites` })), 'Ainda não há orçamentos com serviços neste ano.');
+    $('c-tipos').innerHTML = c.tipos.length ? `<thead><tr><th>Tipo</th><th class="num">Pedidos</th><th class="num">Contratados</th><th class="num">Receita</th><th class="num">Lucro</th></tr></thead><tbody>${c.tipos.map((t) => `<tr><td>${esc(t.tipo)}</td><td class="num">${t.pedidos}</td><td class="num">${t.contratados}</td><td class="num">${eur(t.receita)}</td><td class="num ${classeValor(t.lucro)}">${eur(t.lucro)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td class="com-vazio">Sem dados neste ano.</td></tr></tbody>';
+    barras($('c-lucro'), c.lucroServicos.map((x) => ({ rot: x.nome, sub: `receita ${eur(x.receita)}`, v: x.lucro, txt: eur(x.lucro), cor: x.lucro < 0 ? 'vinho' : '' })), 'Ainda não há eventos contratados neste ano.');
+  } catch (e) {
+    $('erro-comercial').textContent = 'Não foi possível carregar as estatísticas comerciais.'; $('erro-comercial').hidden = false;
+  }
+}
 
 function renderizar() {
   const t = dados.totais;

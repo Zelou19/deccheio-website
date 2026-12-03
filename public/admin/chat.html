@@ -1259,6 +1259,12 @@ textarea { resize: vertical; }
         </div>
       </div>
       <div class="form-row">
+        <label for="edit-origem">Como nos conheceu</label>
+        <select id="edit-origem">
+          <option value="">Sem indicação</option><option value="instagram">Instagram</option><option value="google">Google</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option><option value="recomendacao">Recomendação</option><option value="outro">Outro</option>
+        </select>
+      </div>
+      <div class="form-row">
         <label for="edit-localEvento">Local do evento</label>
         <input type="text" id="edit-localEvento" placeholder="ex: Quinta da Boavista, Porto">
       </div>
@@ -1668,6 +1674,7 @@ function abrirEdicao() {
   document.getElementById('edit-dataEvento').value = formatarDataParaInput(pedidoAtual.dataEvento);
   document.getElementById('edit-localEvento').value = pedidoAtual.localEvento || '';
   document.getElementById('edit-numeroConvidados').value = pedidoAtual.numeroConvidados ?? '';
+  document.getElementById('edit-origem').value = pedidoAtual.origem || '';
   document.getElementById('edit-mensagem').value = pedidoAtual.mensagem || '';
 
   feedbackEditar.textContent = '';
@@ -1701,6 +1708,7 @@ formEditar?.addEventListener('submit', async (event) => {
     dataEvento: document.getElementById('edit-dataEvento').value || '',
     localEvento: document.getElementById('edit-localEvento').value.trim(),
     numeroConvidados: document.getElementById('edit-numeroConvidados').value || '',
+    origem: document.getElementById('edit-origem').value || '',
     mensagem: document.getElementById('edit-mensagem').value.trim(),
   };
 
