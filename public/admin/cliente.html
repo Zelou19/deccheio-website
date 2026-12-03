@@ -489,6 +489,12 @@ main.ficha { max-width: 860px; padding-bottom: 90px; }
 .kpi .num { display: block; font-family: var(--font-display); font-size: 1.35rem; line-height: 1.1; }
 .kpi .rot { display: block; font-size: 0.74rem; color: var(--taupe); margin-top: 4px; }
 .grelha-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.estilos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.estilo{font:inherit;font-size:.85rem;padding:.4em 1em;border-radius:999px;border:1px solid rgba(var(--rgb-borda,50,45,40),.25);background:transparent;color:var(--ink);cursor:pointer}
+.estilo[aria-pressed="true"]{background:var(--wine,#6B2A34);border-color:var(--wine,#6B2A34);color:#fff}
+.estilo-novo{display:flex;gap:8px;flex-wrap:wrap}
+.estilo-novo input{flex:1 1 180px;min-width:0}
+.selo-recorrente{display:inline-block;margin-left:10px;font-family:var(--font-body);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;padding:.25em .8em;border-radius:999px;background:rgba(46,107,79,.15);color:var(--verde-txt,#2E6B4F);vertical-align:middle}
 .painel .form-row { margin-bottom: 14px; }
 .painel label { font-size: 0.82rem; }
 .privado { display: inline-block; font-size: 0.66rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; background: var(--wine); color: var(--bg); padding: 0.15em 0.7em; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
@@ -561,6 +567,17 @@ main.ficha { max-width: 860px; padding-bottom: 90px; }
           <div class="form-row"><label for="c-telefone">Telefone</label><input type="text" id="c-telefone" maxlength="40"></div>
           <div class="form-row"><label for="c-morada">Morada</label><input type="text" id="c-morada" maxlength="300"></div>
         </div>
+      </section>
+
+      <section class="painel" id="painel-gostos">
+        <h2>Preferências e estilos favoritos <span class="privado">privado</span></h2>
+        <p class="sub">O que este cliente gosta. Ajuda a preparar o próximo orçamento.</p>
+        <div class="form-row"><label>Estilos favoritos</label>
+          <div class="estilos" id="estilos" role="group" aria-label="Estilos favoritos"></div>
+          <div class="estilo-novo"><input type="text" id="estilo-outro" maxlength="40" placeholder="Outro estilo (ex: Tropical)" aria-label="Outro estilo"><button type="button" class="btn-foto" id="estilo-add">Adicionar</button></div>
+        </div>
+        <div class="form-row"><label for="c-cores">Cores e flores preferidas</label><input type="text" id="c-cores" maxlength="300" placeholder="ex: Tons pastel, rosa antigo, peónias"></div>
+        <div class="form-row"><label for="c-preferencias">Gostos e pedidos habituais</label><textarea id="c-preferencias" rows="3" maxlength="2000" placeholder="ex: Gosta de mesa de doces grande, não quer balões, orçamento até 2000 €"></textarea></div>
       </section>
 
       <section class="painel" id="painel-privado">
@@ -718,13 +735,37 @@ function renderizarHistorico(d) {
   lista('h-pagamentos', d.pagamentos.map((p) => `<li><span style="flex:1;min-width:0;"><strong>${p.tipo === 'sinal' ? 'Sinal' : 'Pagamento'}${p.metodo ? ' · ' + esc(p.metodo) : ''}</strong><small>${data(p.data)} · ${esc(p.orcamento || 'Orçamento')}</small></span><span class="valor mais">+${eur(p.valor)}</span></li>`), 'Ainda sem pagamentos registados. Regista-os no Painel, em "Registar movimento".');
 }
 
+const ESTILOS_BASE = ['Clássico', 'Romântico', 'Rústico', 'Boho', 'Moderno', 'Minimalista', 'Vintage', 'Glamour', 'Infantil', 'Tropical', 'Campestre'];
+let estilos = [];
+function renderizarEstilos() {
+  const todos = [...ESTILOS_BASE, ...estilos.filter((e) => !ESTILOS_BASE.includes(e))];
+  $('estilos').innerHTML = todos.map((e) => `<button type="button" class="estilo" data-e="${esc(e)}" aria-pressed="${estilos.includes(e)}">${esc(e)}</button>`).join('');
+}
+$('estilos').addEventListener('click', (ev) => {
+  const b = ev.target.closest('.estilo'); if (!b) return;
+  const e = b.dataset.e; estilos = estilos.includes(e) ? estilos.filter((x) => x !== e) : [...estilos, e]; renderizarEstilos();
+});
+function adicionarEstilo() {
+  const v = $('estilo-outro').value.trim().slice(0, 40); if (!v) return;
+  const existente = [...ESTILOS_BASE, ...estilos].find((x) => x.toLowerCase() === v.toLowerCase());
+  const nome = existente || v; if (!estilos.includes(nome)) estilos.push(nome);
+  $('estilo-outro').value = ''; renderizarEstilos();
+}
+$('estilo-add').addEventListener('click', adicionarEstilo);
+$('estilo-outro').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); adicionarEstilo(); } });
+renderizarEstilos();
+
 function preencher(d) {
   const c = d.cliente;
+  estilos = Array.isArray(c.estilos) ? [...c.estilos] : []; renderizarEstilos();
+  $('c-cores').value = c.cores || ''; $('c-preferencias').value = c.preferencias || '';
   $('c-nome').value = c.nome || ''; $('c-email').value = c.email || ''; $('c-telefone').value = c.telefone || ''; $('c-morada').value = c.morada || '';
   $('c-notas').value = c.notas || '';
   fotos = Array.isArray(c.fotos) ? [...c.fotos] : [];
   renderizarFotos();
   $('ficha-titulo').textContent = c.nome;
+  const contratados = (d.orcamentos || []).filter((o) => o.contratado).length + 0;
+  if (contratados >= 2) { const s = document.createElement('span'); s.className = 'selo-recorrente'; s.textContent = 'Cliente recorrente'; $('ficha-titulo').appendChild(s); }
   $('avatar').textContent = (c.nome || '?').trim().charAt(0).toUpperCase();
   document.title = `${c.nome} — Admin — De Cheio`;
   renderizarAcoes(c);
@@ -740,7 +781,7 @@ function feedbackGuardar(texto, erro) {
 
 $('form-cliente').addEventListener('submit', async (evento) => {
   evento.preventDefault();
-  const corpo = { nome: $('c-nome').value, email: $('c-email').value, telefone: $('c-telefone').value, morada: $('c-morada').value, notas: $('c-notas').value, fotos };
+  const corpo = { nome: $('c-nome').value, email: $('c-email').value, telefone: $('c-telefone').value, morada: $('c-morada').value, notas: $('c-notas').value, cores: $('c-cores').value, preferencias: $('c-preferencias').value, estilos, fotos };
   if (!corpo.nome.trim()) { feedbackGuardar('Indica o nome do cliente.', true); $('c-nome').focus(); return; }
 
   $('btn-guardar').disabled = true;

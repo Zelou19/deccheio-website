@@ -2091,6 +2091,11 @@ const clienteSchema = new mongoose.Schema(
     notas: { type: String, trim: true, maxlength: 4000 },
     fotos: [{ type: String }],
 
+    // Gostos do cliente
+    estilos: { type: [String], default: [] }, // ex: Rústico, Boho, Clássico
+    cores: { type: String, trim: true, maxlength: 300 },
+    preferencias: { type: String, trim: true, maxlength: 2000 },
+
     origem: { type: String, enum: ['automatico', 'manual'], default: 'automatico' },
     criadoPor: { type: String, trim: true },
   },
@@ -2373,7 +2378,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PATCH /api/clientes/:id — edita contactos, notas privadas e fotografias
+// PATCH /api/clientes/:id — edita contactos, notas privadas, preferências e fotografias
 router.patch('/:id', async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ erro: 'Cliente não encontrado.' });
@@ -2391,6 +2396,12 @@ router.patch('/:id', async (req, res) => {
     if (tem('telefone')) set.telefone = texto(req.body.telefone, 40);
     if (tem('morada')) set.morada = texto(req.body.morada, 300);
     if (tem('notas')) set.notas = texto(req.body.notas, 4000);
+    if (tem('cores')) set.cores = texto(req.body.cores, 300);
+    if (tem('preferencias')) set.preferencias = texto(req.body.preferencias, 2000);
+    if (tem('estilos')) {
+      const lista = Array.isArray(req.body.estilos) ? req.body.estilos : [];
+      set.estilos = [...new Set(lista.map((e) => texto(e, 40)).filter(Boolean))].slice(0, 20);
+    }
     if (tem('fotos')) {
       const fotos = limparFotos(req.body.fotos);
       if (fotos === undefined) return res.status(400).json({ erro: `Fotografias inválidas (máximo ${MAX_FOTOS}, até 1,5 MB cada).` });
