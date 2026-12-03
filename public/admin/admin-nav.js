@@ -32,6 +32,7 @@
       ['painel', '/admin/', 'Painel'],
       ['pedidos', '/admin/pedidos.html', 'Pedidos'],
       ['orcamentos', '/admin/orcamentos.html', 'Orçamentos'],
+      ['eventos-marcados', '/admin/eventos-marcados.html', 'Eventos'],
       ['calendario', '/admin/calendario.html', 'Calendário'],
       ['tarefas-equipa', '/admin/tarefas-equipa.html', 'Tarefas da equipa'],
       ['clientes', '/admin/clientes.html', 'Clientes'],
@@ -43,7 +44,7 @@
       ['estatisticas', '/admin/estatisticas.html', 'Estatísticas'],
     ]],
     ['Site', [
-      ['portfolio', '/admin/eventos.html', 'Os nossos eventos'],
+      ['portfolio', '/admin/eventos.html', 'Portefólio do site'],
       ['parceiros', '/admin/parceiros.html', 'Parceiros'],
       ['reviews', '/admin/reviews.html', 'Avaliações', true],
     ]],

@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Eventos — Admin — De Cheio</title>
+<style>
+/* ---------- Tipos de letra (alojados no próprio site — não se pede nada à Google) ---------- */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/fraunces-opsz.woff2) format('woff2-variations'), url(/fonts/fraunces-opsz.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Work Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/work-sans.woff2) format('woff2-variations'), url(/fonts/work-sans.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #FAF6EF;
+  --bg-alt: #F1E9DC;
+  --ink: #322D28;
+  --taupe: #8C8175;
+  --gold: #B08B4F;
+  --wine: #6B2A34;
+
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Work Sans', sans-serif;
+
+  --wrap: 1120px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0 0 0.4em;
+}
+
+h1 { font-size: clamp(2.4rem, 5vw, 3.8rem); line-height: 1.08; font-weight: 500; }
+h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+h3 { font-size: 1.15rem; }
+
+p { margin: 0 0 1em; color: var(--ink); }
+
+a { color: inherit; }
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 0.9em;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.9em 1.8em;
+  border-radius: 2px;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--wine);
+  color: var(--bg);
+}
+.btn-primary:hover { background: #591f28; }
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(250, 246, 239, 0.92);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(var(--rgb-borda,50,45,40),0.08);
+}
+
+.header-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.brand-word { font-weight: 500; }
+.brand-heart { width: 20px; height: 18px; object-fit: contain; }
+.brand-small { font-size: 1.05rem; }
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 0.92rem;
+}
+
+.site-nav a { text-decoration: none; color: var(--ink); }
+.site-nav a:hover { color: var(--wine); }
+
+.nav-cta {
+  background: var(--ink);
+  color: var(--bg) !important;
+  padding: 0.55em 1.3em;
+  border-radius: 2px;
+  font-weight: 600;
+}
+.nav-cta:hover { background: var(--wine) !important; }
+
+/* ---------- Menu hambúrguer (só aparece em mobile) ---------- */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.nav-toggle span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--ink);
+  border-radius: 2px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 90px 0 110px;
+}
+
+.hero-motif {
+  position: absolute;
+  top: -60px;
+  right: -140px;
+  width: 620px;
+  height: 580px;
+  color: var(--gold);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.hero-inner { position: relative; max-width: 680px; }
+
+.hero-lede {
+  font-size: 1.1rem;
+  color: var(--ink);
+  max-width: 540px;
+}
+
+/* ---------- Serviços ---------- */
+.servicos { padding: 90px 0; background: var(--bg-alt); }
+
+.servicos-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-top: 40px;
+}
+
+.servico-card {
+  background: var(--bg);
+  padding: 28px 24px;
+  border-top: 2px solid var(--gold);
+}
+
+.servico-card p { color: var(--taupe); font-size: 0.95rem; margin-bottom: 0; }
+
+/* ---------- Como funciona ---------- */
+.como-funciona { padding: 90px 0; }
+
+.passos {
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+}
+
+.passos li { border-left: 1px solid rgba(var(--rgb-borda,50,45,40),0.15); padding-left: 24px; }
+
+.passo-num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--gold);
+  margin-bottom: 0.3em;
+}
+
+.passos p { color: var(--taupe); font-size: 0.95rem; }
+
+/* ---------- Orçamento (form) ---------- */
+.orcamento { padding: 90px 0 120px; background: var(--bg-alt); }
+
+.orcamento-inner {
+  display: grid;
+  grid-template-columns: 0.9fr 1.3fr;
+  gap: 64px;
+  align-items: start;
+}
+
+.orcamento-intro p:not(.eyebrow) { color: var(--taupe); max-width: 380px; }
+
+.orcamento-gate {
+  background: var(--bg);
+  padding: 36px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.orcamento-gate p {
+  color: var(--taupe);
+  max-width: 420px;
+  margin: 0 auto 20px;
+}
+
+.quote-form {
+  background: var(--bg);
+  padding: 36px;
+  border-radius: 4px;
+}
+
+.form-row { margin-bottom: 18px; }
+
+.form-row-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.opcional { font-weight: 400; color: var(--taupe); }
+
+.imagens-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.imagem-preview-item {
+  position: relative;
+  width: 76px;
+  height: 76px;
+}
+
+.imagem-preview-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid rgba(var(--rgb-borda,50,45,40),0.15);
+}
+
+.imagem-preview-remover {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: var(--wine);
+  color: var(--bg);
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.imagem-preview-remover:hover { background: #4d1a21; }
+
+input[type="file"] {
+  padding: 10px 0;
+  border: none;
+  font-size: 0.85rem;
+}
+
+input, select, textarea {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  padding: 0.7em 0.8em;
+  border: 1px solid rgba(var(--rgb-borda,50,45,40),0.25);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+  border-color: var(--gold);
+}
+
+textarea { resize: vertical; }
+
+.btn-submit { width: 100%; margin-top: 8px; }
+
+.form-feedback {
+  margin: 14px 0 0;
+  font-size: 0.9rem;
+  min-height: 1.2em;
+}
+
+.form-feedback.sucesso { color: var(--verde-txt,#2E6B4F); }
+.form-feedback.erro { color: var(--wine); }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  padding: 40px 0;
+  border-top: 1px solid rgba(var(--rgb-borda,50,45,40),0.1);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--taupe);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .servicos-grid { grid-template-columns: repeat(2, 1fr); }
+  .passos { grid-template-columns: 1fr; gap: 28px; }
+  .orcamento-inner { grid-template-columns: 1fr; }
+  .hero-motif { opacity: 0.22; right: -220px; }
+}
+
+@media (max-width: 760px) {
+  .nav-toggle { display: flex; }
+
+  .site-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    font-size: 0.92rem;
+    background: var(--bg);
+    border-bottom: 1px solid rgba(var(--rgb-borda,50,45,40),0.08);
+    padding: 0 20px;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: max-height 0.25s ease, opacity 0.2s ease, padding 0.25s ease;
+  }
+
+  .site-nav.nav-aberto {
+    max-height: 60vh;
+    opacity: 1;
+    pointer-events: auto;
+    padding: 8px 20px 18px;
+  }
+
+  .site-nav a,
+  .site-nav span,
+  .site-nav button {
+    width: 100%;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(var(--rgb-borda,50,45,40),0.06);
+  }
+
+  .site-nav .nav-cta {
+    text-align: center;
+    margin-top: 6px;
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .servicos-grid { grid-template-columns: 1fr; }
+  .form-row-split { grid-template-columns: 1fr; }
+  .footer-inner { flex-direction: column; gap: 10px; text-align: center; }
+  .hero { padding: 60px 0 80px; }
+}
+.tq-lista{list-style:none;margin:14px 0 0;padding:0}
+.tq-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid rgba(var(--rgb-borda,50,45,40),.12);border-radius:12px;background:var(--card,#FFFDF9);margin-bottom:8px}
+.tq-item strong{display:block;overflow-wrap:anywhere}.tq-item small{color:var(--taupe)}
+.tq-rem{border:1px solid rgba(var(--rgb-borda,50,45,40),.25);background:transparent;color:var(--wine);border-radius:999px;padding:.4em .9em;font:inherit;font-size:.85rem;cursor:pointer;flex:0 0 auto}
+.tq-form{display:grid;gap:10px;margin-top:10px}
+.tq-form input{width:100%;padding:.75em .9em;border:1px solid rgba(var(--rgb-borda,50,45,40),.25);border-radius:10px;background:var(--campo,#FAF5EE);color:var(--ink);font:inherit}
+</style>
+<style>
+/* ---------- Painel: cabeçalho, navegação e cartões ---------- */
+.admin-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 30px 0 22px; margin-bottom: 26px; border-bottom: 1px solid rgba(var(--rgb-borda,50,45,40),0.1); }
+.admin-header h1 { font-size: clamp(1.7rem, 3vw, 2.2rem); margin: 0; }
+.admin-header .eyebrow { margin-bottom: 0.5em; }
+.admin-ola { margin: 6px 0 0; color: var(--taupe); font-size: 0.95rem; }
+
+[hidden] { display: none !important; }
+.painel { background: var(--card,#FFFDF9); border: 1px solid rgba(var(--rgb-borda,50,45,40),0.08); border-radius: 12px; padding: 20px 22px; box-shadow: 0 2px 14px rgba(var(--rgb-borda,50,45,40),0.05); margin-bottom: 18px; min-width: 0; }
+.painel h2 { font-size: 1.1rem; margin: 0 0 4px; }
+.painel .sub { margin: 0 0 14px; font-size: 0.82rem; color: var(--taupe); }
+.btn-pequeno { font-family: var(--font-body); font-size: 0.82rem; background: transparent; color: var(--ink); border: 1px solid rgba(var(--rgb-borda,50,45,40),0.2); border-radius: 999px; padding: 0.45em 1.1em; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn-pequeno:hover { background: var(--bg-alt); }
+.link-perigo { background: none; border: none; color: var(--wine); font-family: var(--font-body); font-size: 0.85rem; text-decoration: underline; cursor: pointer; padding: 0; }
+.erro { color: var(--wine); } .sucesso { color: var(--verde-txt,#2E6B4F); }
+.etiqueta-estado { display: inline-block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.2em 0.75em; border-radius: 999px; color: var(--bg); background: var(--gold); }
+.etiqueta-estado.realizado { background: #2E6B4F; } .etiqueta-estado.cancelado { background: var(--taupe); }
+.aviso-conflito { border-left: 4px solid var(--wine); background: rgba(107,42,52,0.08); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; }
+.aviso-conflito.leve { border-left-color: var(--gold); background: rgba(176,139,79,0.12); }
+@media (max-width: 860px) { .admin-header { flex-direction: column; } }
+@media (max-width: 640px) { main.wrap { padding-left: 20px; padding-right: 20px; } }
+</style>
+<style>
+.ev-barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.ev-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.ev-tab{font:inherit;font-size:.88rem;padding:.5em 1.1em;border-radius:999px;border:1px solid rgba(var(--rgb-borda,50,45,40),.2);background:transparent;color:var(--ink);cursor:pointer}
+.ev-tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ev-tab small{opacity:.7;margin-left:4px}
+.ev-busca{flex:1 1 200px;min-width:0;font:inherit;padding:.6em .9em;border:1px solid rgba(var(--rgb-borda,50,45,40),.22);border-radius:10px;background:var(--campo,#FAF5EE);color:var(--ink)}
+.ev-lista{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ev-cartao{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;background:var(--card,#FFFDF9);border:1px solid rgba(var(--rgb-borda,50,45,40),.08);border-radius:12px;padding:14px 16px;box-shadow:0 2px 14px rgba(var(--rgb-borda,50,45,40),.05)}
+.ev-cartao.novo{outline:2px solid var(--gold);outline-offset:2px}
+.ev-data{text-align:center;border-radius:10px;background:var(--bg-alt);padding:8px 4px;line-height:1.1}
+.ev-data b{display:block;font-family:var(--font-display);font-size:1.6rem;font-weight:500}
+.ev-data span{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--taupe)}
+.ev-corpo{min-width:0}
+.ev-corpo h3{margin:0 0 2px;font-size:1.05rem;overflow-wrap:anywhere}
+.ev-meta{margin:0;font-size:.85rem;color:var(--taupe);overflow-wrap:anywhere}
+.ev-meta b{color:var(--ink);font-weight:600}
+.ev-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ev-chip{font-size:.74rem;padding:.2em .7em;border-radius:999px;background:var(--bg-alt);color:var(--ink)}
+.ev-chip.ok{background:rgba(46,107,79,.14);color:var(--verde-txt,#2E6B4F)}
+.ev-chip.mau{background:rgba(107,42,52,.12);color:var(--wine)}
+.ev-acoes{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.ev-acoes a{text-align:center;text-decoration:none;white-space:nowrap}
+.ev-vazio{padding:26px 10px;text-align:center;color:var(--taupe)}
+.ev-pronto{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid rgba(var(--rgb-borda,50,45,40),.1)}
+.ev-pronto:first-of-type{border-top:none}
+.ev-pronto p{margin:0;font-size:.9rem}
+.ev-pronto .btns{display:flex;gap:8px;flex-wrap:wrap}
+.ev-faixa{background:rgba(46,107,79,.12);border:1px solid rgba(46,107,79,.35);border-radius:12px;padding:12px 16px;margin:0 0 16px;color:var(--ink)}
+.painel+.painel,.painel+.ev-barra{margin-top:18px}
+@media (max-width:640px){.ev-cartao{grid-template-columns:56px 1fr}.ev-acoes{grid-column:1/-1;flex-direction:row}.ev-acoes a{flex:1}}
+</style>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+</head>
+<body>
+<main class="wrap" style="padding-bottom:80px;">
+  <div class="admin-header">
+    <div>
+      <p class="eyebrow">Painel de administração</p>
+      <h1>Eventos</h1>
+      <p class="admin-ola">Os eventos marcados. Depois de enviares um orçamento, tornas em evento aqui (ou no próprio orçamento).</p>
+    </div>
+    <nav id="admin-nav" data-ativo="eventos-marcados" aria-label="Secções do painel"></nav>
+    <script src="/admin/admin-nav.js"></script>
+  </div>
+
+  <p class="form-feedback erro" id="erro-geral" hidden></p>
+  <div class="ev-faixa" id="faixa-novo" hidden></div>
+
+  <section class="painel" id="sec-prontos" aria-labelledby="t-prontos" hidden>
+    <h2 id="t-prontos">Orçamentos enviados — tornar em evento</h2>
+    <p class="sub">Quando o cliente aceitar, carrega em "Tornar em evento". O orçamento passa a "Aceite".</p>
+    <div id="prontos"></div>
+  </section>
+
+  <div class="ev-barra" style="margin-top:18px">
+    <div class="ev-tabs" role="group" aria-label="Filtrar eventos">
+      <button type="button" class="ev-tab" data-f="proximos" aria-pressed="true">Próximos <small id="n-proximos"></small></button>
+      <button type="button" class="ev-tab" data-f="passados" aria-pressed="false">Passados <small id="n-passados"></small></button>
+      <button type="button" class="ev-tab" data-f="cancelados" aria-pressed="false">Cancelados <small id="n-cancelados"></small></button>
+    </div>
+    <input type="search" class="ev-busca" id="busca" placeholder="Procurar por cliente, tipo ou local" aria-label="Procurar eventos">
+    <a class="btn btn-primary" href="/admin/evento.html" style="padding:.6em 1.2em;white-space:nowrap">+ Novo evento</a>
+  </div>
+  <ul class="ev-lista" id="lista" aria-live="polite"></ul>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const euros = (v) => Number(v || 0).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const diaISO = (d) => String(d || '').slice(0, 10);
+let EVENTOS = [], filtro = 'proximos', novoId = new URLSearchParams(location.search).get('novo');
+
+async function protegerPaginaAdmin() {
+  try {
+    const r = await fetch('/api/admin/auth/me');
+    if (!r.ok) { window.location.href = '/admin/login.html'; return null; }
+    return (await r.json()).admin;
+  } catch (e) { window.location.href = '/admin/login.html'; return null; }
+}
+function erro(msg) { const e = $('erro-geral'); e.textContent = msg || ''; e.hidden = !msg; }
+
+function grupo(e) {
+  if (e.estado === 'cancelado') return 'cancelados';
+  const hoje = new Date().toISOString().slice(0, 10);
+  return diaISO(e.dataEvento) >= hoje && e.estado !== 'realizado' ? 'proximos' : 'passados';
+}
+function cartao(e) {
+  const d = diaISO(e.dataEvento), dia = d ? Number(d.slice(8, 10)) : '—', mes = d ? MESES[Number(d.slice(5, 7)) - 1] : 'sem data';
+  const horas = [e.horaMontagem && `entrada ${e.horaMontagem}`, e.horaInicio && `início ${e.horaInicio}`, e.horaFim && `saída ${e.horaFim}`].filter(Boolean).join(' · ');
+  const equipa = e.equipa || [], tarefas = equipa.filter((m) => m.funcao), feitas = tarefas.filter((m) => m.feito).length;
+  const pessoas = new Set(equipa.map((m) => m.nome)).size;
+  const choque = (e.conflitos || []).some((c) => c.nivel === 'conflito');
+  const chips = [
+    pessoas ? `<span class="ev-chip">${pessoas} ${pessoas === 1 ? 'pessoa' : 'pessoas'} na equipa</span>` : '<span class="ev-chip mau">Sem equipa</span>',
+    tarefas.length ? `<span class="ev-chip ${feitas === tarefas.length ? 'ok' : ''}">${feitas}/${tarefas.length} tarefas feitas</span>` : '',
+    e.planta && e.planta.itens && e.planta.itens.length ? '<span class="ev-chip ok">Planta feita</span>' : '<span class="ev-chip">Sem planta</span>',
+    choque ? '<span class="ev-chip mau">⚠ Conflito de datas</span>' : '',
+    e.estado === 'realizado' ? '<span class="ev-chip ok">Realizado</span>' : '',
+  ].join('');
+  return `<li class="ev-cartao${String(e._id) === novoId ? ' novo' : ''}" id="ev-${esc(e._id)}">
+    <div class="ev-data"><b>${dia}</b><span>${mes}</span></div>
+    <div class="ev-corpo">
+      <h3>${esc(e.tipoEvento || 'Evento')} — ${esc(e.nome)}</h3>
+      <p class="ev-meta">${[e.localEvento, e.numeroConvidados ? e.numeroConvidados + ' convidados' : '', e.valorTotal ? `<b>${euros(e.valorTotal)}</b>` : ''].filter(Boolean).map((x) => (x.startsWith('<b>') ? x : esc(x))).join(' · ')}</p>
+      ${horas ? `<p class="ev-meta">${esc(horas)}</p>` : ''}
+      <div class="ev-chips">${chips}</div>
+    </div>
+    <div class="ev-acoes">
+      <a class="btn-pequeno" href="/admin/evento.html?id=${esc(e._id)}">Abrir</a>
+      <a class="btn-pequeno" href="/admin/planta.html?id=${esc(e._id)}">Planta</a>
+    </div>
+  </li>`;
+}
+function desenhar() {
+  const q = $('busca').value.trim().toLowerCase();
+  const cont = { proximos: 0, passados: 0, cancelados: 0 };
+  EVENTOS.forEach((e) => { cont[grupo(e)]++; });
+  Object.keys(cont).forEach((k) => { $('n-' + k).textContent = cont[k]; });
+  let lista = EVENTOS.filter((e) => grupo(e) === filtro);
+  if (q) lista = lista.filter((e) => [e.nome, e.nomeFestejado, e.tipoEvento, e.localEvento, e.morada].join(' ').toLowerCase().includes(q));
+  if (filtro === 'passados') lista = lista.slice().reverse();
+  $('lista').innerHTML = lista.length ? lista.map(cartao).join('')
+    : `<li class="ev-vazio">${q ? 'Nenhum evento encontrado.' : filtro === 'proximos' ? 'Ainda não há eventos marcados. Quando o cliente aceitar um orçamento, torna-o em evento.' : 'Nada por aqui.'}</li>`;
+}
+async function carregar() {
+  try {
+    const [re, ro] = await Promise.all([fetch('/api/eventos'), fetch('/api/orcamentos')]);
+    if (!re.ok) throw new Error();
+    EVENTOS = await re.json();
+    const orcs = ro.ok ? await ro.json() : [];
+    // se o evento novo é de um próximo/passado, mostra o separador certo
+    const novo = EVENTOS.find((e) => String(e._id) === novoId);
+    if (novo) {
+      filtro = grupo(novo); document.querySelectorAll('.ev-tab').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === filtro)));
+      $('faixa-novo').hidden = false;
+      $('faixa-novo').innerHTML = `<strong>Evento criado.</strong> Agora completa a ficha: <a href="/admin/evento.html?id=${esc(novo._id)}">horários, local e equipa</a> e a <a href="/admin/planta.html?id=${esc(novo._id)}">planta</a>.`;
+    }
+    const prontos = orcs.filter((o) => o.status === 'enviado' && !o.eventoId);
+    $('sec-prontos').hidden = !prontos.length;
+    $('prontos').innerHTML = prontos.map((o) => `<div class="ev-pronto">
+      <p><strong>${esc(o.tipoEvento || 'Evento')} — ${esc(o.nome)}</strong><br><span style="color:var(--taupe);font-size:.82rem">${o.dataEvento ? new Date(o.dataEvento).toLocaleDateString('pt-PT') : 'sem data'}${o.localEvento ? ' · ' + esc(o.localEvento) : ''}</span></p>
+      <div class="btns"><a class="btn-pequeno" href="/admin/orcamento.html?id=${esc(o._id)}">Ver orçamento</a>
+      <button type="button" class="btn btn-primary" style="padding:.55em 1.2em" data-converter="${esc(o._id)}">Tornar em evento</button></div></div>`).join('');
+    desenhar();
+    if (novo) { const el = $('ev-' + novoId); if (el) el.scrollIntoView({ block: 'center' }); }
+  } catch (e) { erro('Não foi possível carregar os eventos. Tenta atualizar a página.'); }
+}
+document.addEventListener('click', async (ev) => {
+  const tab = ev.target.closest('.ev-tab');
+  if (tab) { filtro = tab.dataset.f; document.querySelectorAll('.ev-tab').forEach((b) => b.setAttribute('aria-pressed', String(b === tab))); desenhar(); return; }
+  const b = ev.target.closest('[data-converter]'); if (!b) return;
+  if (!confirm('Tornar este orçamento num evento? O orçamento fica como "Aceite".')) return;
+  b.disabled = true; erro('');
+  try {
+    const r = await fetch('/api/orcamentos/' + encodeURIComponent(b.dataset.converter) + '/converter-evento', { method: 'POST' });
+    const d = await r.json().catch(() => ({}));
+    const id = r.ok && d.evento ? d.evento._id : (r.status === 409 ? d.eventoId : null);
+    if (id) { novoId = String(id); history.replaceState(null, '', '?novo=' + encodeURIComponent(id)); await carregar(); return; }
+    erro(d.erro || 'Não foi possível tornar em evento.');
+  } catch (e) { erro('Não foi possível tornar em evento. Tenta novamente.'); }
+  b.disabled = false;
+});
+$('busca').addEventListener('input', desenhar);
+protegerPaginaAdmin().then((admin) => { if (admin) carregar(); });
+</script>
+</body>
+</html>

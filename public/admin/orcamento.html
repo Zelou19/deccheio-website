@@ -1284,9 +1284,9 @@ textarea { resize: vertical; }
           <button type="button" class="btn btn-primary" id="btn-enviar-email">Enviar por email</button>
         </div>
         <div>
-          <h3>Converter em evento</h3>
+          <h3>Tornar em evento</h3>
           <p class="chat-hint" id="orc-evento-info"></p>
-          <button type="button" class="btn btn-primary" id="btn-converter-evento">Converter em evento</button>
+          <button type="button" class="btn btn-primary" id="btn-converter-evento">Tornar em evento</button>
         </div>
       </div>
       <p id="orc-acoes-feedback" class="form-feedback" role="status" aria-live="polite"></p>
@@ -2145,11 +2145,11 @@ function atualizarMeta(orc) {
   if (orc.eventoId) {
     elEventoInfo.innerHTML = `Já foi criado um evento a partir deste orçamento. <a href="/admin/evento.html?id=${escaparAtributo(String(orc.eventoId))}">Abrir evento</a>`;
     btnConverterEvento.disabled = true;
-  } else if (estado === 'aceite' || estado === 'concluido') {
-    elEventoInfo.textContent = 'Cria o evento com os dados do cliente, a data, o local e o valor deste orçamento.';
+  } else if (['enviado', 'aceite', 'concluido'].includes(estado)) {
+    elEventoInfo.textContent = 'Quando o cliente aceitar, cria o evento com os dados do cliente, a data, o local e o valor deste orçamento. Vais para a página dos eventos.';
     btnConverterEvento.disabled = false;
   } else {
-    elEventoInfo.textContent = 'Marca o orçamento como "Aceite" e guarda para o poderes converter em evento.';
+    elEventoInfo.textContent = 'Envia primeiro o orçamento ao cliente. Depois podes tornar em evento.';
     btnConverterEvento.disabled = true;
   }
 
@@ -2199,7 +2199,7 @@ btnEnviarEmail.addEventListener('click', async () => {
 
 btnConverterEvento.addEventListener('click', async () => {
   if (!idOrcamento) return;
-  if (!confirm('Converter este orçamento num evento?')) return;
+  if (!confirm('Tornar este orçamento num evento? O orçamento fica como "Aceite".')) return;
 
   btnConverterEvento.disabled = true;
   mostrarFeedbackAcoes('', false);
@@ -2212,6 +2212,7 @@ btnConverterEvento.addEventListener('click', async () => {
       return;
     }
     atualizarMeta(dados.orcamento);
+    if (dados.evento && dados.evento._id) { window.location.href = '/admin/eventos-marcados.html?novo=' + encodeURIComponent(dados.evento._id); return; }
     const choques = (dados.conflitos || []).filter((c) => c.nivel === 'conflito');
     mostrarFeedbackAcoes(
       choques.length

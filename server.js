@@ -3765,8 +3765,8 @@ router.post('/:id/converter-evento', async (req, res) => {
   try {
     const orcamento = await Orcamento.findById(req.params.id).select('-imagens -imagensFlores -fotosInternas');
     if (!orcamento) return res.status(404).json({ erro: 'Orçamento não encontrado.' });
-    if (!['aceite', 'concluido'].includes(orcamento.status)) {
-      return res.status(400).json({ erro: 'Só se pode converter em evento um orçamento aceite. Muda primeiro o estado para "Aceite".' });
+    if (!['enviado', 'aceite', 'concluido'].includes(orcamento.status)) {
+      return res.status(400).json({ erro: 'Envia primeiro o orçamento ao cliente (ou marca-o como "Aceite") para o poderes tornar em evento.' });
     }
     if (orcamento.eventoId) {
       return res.status(409).json({ erro: 'Este orçamento já foi convertido em evento.', eventoId: orcamento.eventoId });
@@ -3786,9 +3786,14 @@ router.post('/:id/converter-evento', async (req, res) => {
       valorTotal: orcamento.calcularTotal(),
       criadoPor: req.admin.username,
     });
+    // Tornar em evento quer dizer que o cliente aceitou: o orçamento passa a "Aceite" (fica no histórico)
+    const passaAAceite = orcamento.status === 'enviado';
     const atualizado = await Orcamento.findByIdAndUpdate(
       req.params.id,
-      { $set: { eventoId: evento._id } },
+      {
+        $set: { eventoId: evento._id, ...(passaAAceite ? { status: 'aceite' } : {}) },
+        ...(passaAAceite ? { $push: { historico: { estado: 'aceite', por: req.admin.username, em: new Date() } } } : {}),
+      },
       { new: true }
     );
     // Avisa logo se o evento fica no mesmo dia que outro

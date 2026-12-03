@@ -1596,8 +1596,35 @@ async function carregarOrcamentosDoPedido() {
 
     elOrcamentosExistentes.hidden = false;
     elOrcamentosExistentes.innerHTML = 'Orçamentos deste pedido: ' + orcamentos
-      .map((orc) => `<a href="/admin/orcamento.html?id=${orc._id}">${new Date(orc.createdAt).toLocaleDateString('pt-PT')} (${orc.status === 'enviado' ? 'enviado' : 'rascunho'})</a>`)
+      .map((orc) => `<a href="/admin/orcamento.html?id=${orc._id}">${new Date(orc.createdAt).toLocaleDateString('pt-PT')} (${orc.eventoId ? 'evento criado' : orc.status === 'enviado' ? 'enviado' : orc.status === 'aceite' ? 'aceite' : 'rascunho'})</a>`)
       .join(' · ');
+
+    // Depois de enviado o orçamento: botão para o tornar em evento (e ir para a página dos eventos)
+    const comEvento = orcamentos.find((o) => o.eventoId);
+    const pronto = orcamentos.find((o) => !o.eventoId && ['enviado', 'aceite', 'concluido'].includes(o.status));
+    document.getElementById('btn-tornar-evento')?.remove();
+    if (comEvento || pronto) {
+      btnAddCalendario.hidden = true; // substitui o "criar evento no calendário" manual
+      const b = document.createElement(comEvento ? 'a' : 'button');
+      b.id = 'btn-tornar-evento'; b.className = 'btn-toggle-fechar';
+      if (comEvento) { b.href = '/admin/evento.html?id=' + encodeURIComponent(comEvento.eventoId); b.textContent = 'Ver evento'; }
+      else {
+        b.type = 'button'; b.textContent = 'Tornar em evento';
+        b.addEventListener('click', async () => {
+          if (!confirm('Tornar este orçamento num evento? O orçamento fica como "Aceite".')) return;
+          b.disabled = true;
+          try {
+            const r = await fetch(`/api/orcamentos/${pronto._id}/converter-evento`, { method: 'POST' });
+            const d = await r.json().catch(() => ({}));
+            if (r.ok && d.evento) { window.location.href = '/admin/eventos-marcados.html?novo=' + encodeURIComponent(d.evento._id); return; }
+            if (r.status === 409 && d.eventoId) { window.location.href = '/admin/eventos-marcados.html?novo=' + encodeURIComponent(d.eventoId); return; }
+            alert(d.erro || 'Não foi possível tornar em evento.');
+          } catch (e) { alert('Não foi possível tornar em evento. Tenta novamente.'); }
+          b.disabled = false;
+        });
+      }
+      btnAddCalendario.insertAdjacentElement('beforebegin', b);
+    }
   } catch (erro) {
     // silencioso — não é crítico para a página de conversa
   }
