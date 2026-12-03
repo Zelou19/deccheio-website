@@ -3100,6 +3100,126 @@ module.exports = router;
 // ===== routes/staff ====================================================================
 // Área dos funcionários: só veem os eventos em que a dona os pôs, e só o que precisam para trabalhar
 // (sem preços, pagamentos nem contactos do cliente). Não podem alterar nada.
+__define('routes/minhaArea', function (module, exports, require, __dirname, __filename) {
+const express = require('express');
+const router = express.Router();
+const QuoteRequest = require('../models/QuoteRequest');
+const Orcamento = require('../models/Orcamento');
+const Evento = require('../models/Evento');
+const Pagamento = require('../models/Pagamento');
+const Cliente = require('../models/Cliente');
+const User = require('../models/User');
+const { requireUser } = require('./auth');
+const { chavesDe, digitos } = require('../services/clientes');
+
+// Área do cliente (só com sessão de cliente). Tudo parte dos PEDIDOS desta conta: só se mostram
+// orçamentos, eventos e pagamentos ligados a eles. Nunca se mostram notas, equipa, plantas nem despesas.
+router.use(requireUser);
+
+const texto = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
+const euros = (n) => Math.round((Number(n) || 0) * 100) / 100;
+const VISIVEIS = ['enviado', 'aceite', 'concluido'];
+
+async function contexto(userId) {
+  const user = await User.findById(userId).select('nome email').lean();
+  const pedidos = await QuoteRequest.find({ userId }).select('_id nome email telefone createdAt').sort({ createdAt: -1 }).lean();
+  const ids = pedidos.map((p) => p._id);
+  const orcamentos = ids.length ? await Orcamento.find({ quoteRequestId: { $in: ids }, status: { $in: VISIVEIS } }).select('-imagens -imagensFlores -fotosInternas') : [];
+  return { user, pedidos, ids, orcamentos };
+}
+function chavesDaConta(user, pedidos) {
+  const todas = new Set(chavesDe({ email: user && user.email }));
+  pedidos.forEach((p) => chavesDe(p).forEach((c) => todas.add(c)));
+  return [...todas];
+}
+
+router.get('/painel', async (req, res) => {
+  try {
+    const { user, pedidos, ids, orcamentos } = await contexto(req.user.id);
+    if (!user) return res.status(401).json({ erro: 'Sessão inválida.' });
+
+    const orcIds = orcamentos.map((o) => o._id);
+    const pagamentosBD = orcIds.length ? await Pagamento.find({ orcamentoId: { $in: orcIds } }).sort({ data: 1 }).lean() : [];
+    const pagoDe = {}; pagamentosBD.forEach((g) => { pagoDe[String(g.orcamentoId)] = (pagoDe[String(g.orcamentoId)] || 0) + g.valor; });
+
+    const pagamentos = orcamentos.filter((o) => ['aceite', 'concluido'].includes(o.status) || pagoDe[String(o._id)]).map((o) => {
+      const total = euros(o.calcularTotal()), pago = euros(pagoDe[String(o._id)] || 0);
+      return {
+        orcamentoId: o._id, tipoEvento: o.tipoEvento, nome: o.nome, total, pago, falta: Math.max(0, euros(total - pago)),
+        lista: pagamentosBD.filter((g) => String(g.orcamentoId) === String(o._id)).map((g) => ({ data: g.data, valor: g.valor, tipo: g.tipo, metodo: g.metodo || '' })),
+      };
+    });
+
+    const eventoIds = orcamentos.map((o) => o.eventoId).filter(Boolean);
+    const eventosBD = (ids.length || eventoIds.length) ? await Evento.find({ $or: [{ quoteRequestId: { $in: ids } }, { orcamentoId: { $in: orcIds } }, { _id: { $in: eventoIds } }] })
+      .select('tipoEvento nomeFestejado dataEvento horaInicio horaFim localEvento morada linkMapa numeroConvidados estado orcamentoId equipa.nome planta.itens.id').sort({ dataEvento: 1 }).lean() : [];
+    const eventos = eventosBD.map((e) => {
+      const orc = orcamentos.find((o) => String(o.eventoId) === String(e._id) || String(o._id) === String(e.orcamentoId));
+      const pago = orc ? (pagoDe[String(orc._id)] || 0) : 0;
+      return {
+        _id: e._id, tipoEvento: e.tipoEvento, nomeFestejado: e.nomeFestejado, dataEvento: e.dataEvento, horaInicio: e.horaInicio, horaFim: e.horaFim,
+        localEvento: e.localEvento, morada: e.morada, linkMapa: e.linkMapa, numeroConvidados: e.numeroConvidados, estado: e.estado,
+        preparacao: [
+          { rotulo: 'Orçamento aceite', feito: Boolean(orc && ['aceite', 'concluido'].includes(orc.status)) },
+          { rotulo: 'Sinal pago', feito: pago > 0 },
+          { rotulo: 'Local e horário definidos', feito: Boolean((e.localEvento || e.morada) && e.horaInicio) },
+          { rotulo: 'Equipa preparada', feito: (e.equipa || []).length > 0 },
+          { rotulo: 'Planta do espaço pronta', feito: Boolean(e.planta && (e.planta.itens || []).length) },
+        ],
+      };
+    });
+
+    const chaves = chavesDaConta(user, pedidos);
+    const ficha = chaves.length ? await Cliente.findOne({ chaves: { $in: chaves } }).select('telefone estilos cores preferencias').lean() : null;
+    res.json({
+      user: { nome: user.nome, email: user.email },
+      eventos, pagamentos,
+      perfil: { telefone: (ficha && ficha.telefone) || (pedidos.find((p) => p.telefone) || {}).telefone || '', estilos: (ficha && ficha.estilos) || [], cores: (ficha && ficha.cores) || '', preferencias: (ficha && ficha.preferencias) || '' },
+    });
+  } catch (erro) {
+    console.error('Erro na área do cliente:', erro);
+    res.status(500).json({ erro: 'Não foi possível carregar a sua área.' });
+  }
+});
+
+// O cliente atualiza o telefone e os gostos; vai para a ficha dele (a equipa vê, o cliente não vê as notas internas)
+router.patch('/perfil', async (req, res) => {
+  try {
+    const { user, pedidos } = await contexto(req.user.id);
+    if (!user) return res.status(401).json({ erro: 'Sessão inválida.' });
+    const b = req.body || {};
+    const chaves = chavesDaConta(user, pedidos);
+    let ficha = chaves.length ? await Cliente.findOne({ chaves: { $in: chaves } }) : null;
+    if (!ficha) ficha = new Cliente({ nome: user.nome, email: user.email, chaves, origem: 'automatico' });
+
+    if (b.telefone !== undefined) {
+      const tel = texto(b.telefone, 40);
+      if (tel && digitos(tel).length < 7) return res.status(400).json({ erro: 'Esse telefone não parece válido.' });
+      if (tel) {
+        const nova = `t:${digitos(tel)}`;
+        const outra = await Cliente.findOne({ chaves: nova, _id: { $ne: ficha._id } }).select('_id').lean();
+        if (outra) return res.status(409).json({ erro: 'Esse telefone já está associado a outra conta. Fala connosco para o resolvermos.' });
+        if (!ficha.chaves.includes(nova)) ficha.chaves.push(nova);
+      }
+      ficha.telefone = tel;
+    }
+    if (b.estilos !== undefined) {
+      const lista = Array.isArray(b.estilos) ? b.estilos : [];
+      ficha.estilos = [...new Set(lista.map((e) => texto(e, 40)).filter(Boolean))].slice(0, 20);
+    }
+    if (b.cores !== undefined) ficha.cores = texto(b.cores, 300);
+    if (b.preferencias !== undefined) ficha.preferencias = texto(b.preferencias, 2000);
+    await ficha.save();
+    res.json({ sucesso: true, perfil: { telefone: ficha.telefone || '', estilos: ficha.estilos, cores: ficha.cores || '', preferencias: ficha.preferencias || '' } });
+  } catch (erro) {
+    console.error('Erro ao guardar o perfil do cliente:', erro);
+    res.status(500).json({ erro: 'Não foi possível guardar.' });
+  }
+});
+
+module.exports = router;
+});
+
 __define('routes/staff', function (module, exports, require, __dirname, __filename) {
 const express = require('express');
 const router = express.Router();
@@ -5321,6 +5441,7 @@ const parceirosRouter = require('./routes/parceiros');
 const financasRouter = require('./routes/financas');
 const eventosRouter = require('./routes/eventos');
 const staffRouter = require('./routes/staff');
+const minhaAreaRouter = require('./routes/minhaArea');
 const tarefasEquipaRouter = require('./routes/tarefasEquipa');
 const fotosMontagemRouter = require('./routes/fotosMontagem');
 const clientesRouter = require('./routes/clientes');
@@ -5463,6 +5584,7 @@ app.use('/api/parceiros', parceirosRouter);
 app.use('/api/financas', financasRouter);
 app.use('/api/eventos', eventosRouter);
 app.use('/api/staff', staffRouter);
+app.use('/api/minha-area', minhaAreaRouter);
 app.use('/api/tarefas-equipa', tarefasEquipaRouter);
 app.use('/api/fotos-montagem', fotosMontagemRouter);
 app.use('/api/clientes', clientesRouter);

@@ -33,6 +33,49 @@
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 
+
+/* ---------- A minha área ---------- */
+.area-nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 22px; padding: 4px; background: var(--bg-alt); border-radius: 999px; width: fit-content; max-width: 100%; }
+.area-btn { font: inherit; font-size: .9rem; padding: .55em 1.2em; border: none; border-radius: 999px; background: transparent; color: var(--taupe); cursor: pointer; }
+.area-btn.ativa { background: var(--ink); color: var(--bg); }
+@media (max-width: 560px) { .area-nav { border-radius: 18px; width: 100%; } .area-btn { flex: 1 1 45%; padding: .65em .6em; } }
+.cartao-area { background: #FFFDF9; border: 1px solid rgba(50,45,40,.08); border-radius: 14px; padding: 22px; margin: 0 0 18px; box-shadow: 0 2px 16px rgba(50,45,40,.05); }
+.cartao-area h2 { font-size: 1.35rem; margin: 0 0 4px; overflow-wrap: anywhere; }
+.cartao-area h3 { font-size: 1rem; margin: 20px 0 8px; }
+.contagem { display: inline-block; margin: 6px 0 14px; padding: .35em 1em; border-radius: 999px; background: rgba(176,139,79,.16); color: var(--wine); font-weight: 600; font-size: .9rem; }
+.detalhes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 22px; margin: 0; }
+.detalhes dt { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--taupe); margin: 0 0 2px; }
+.detalhes dd { margin: 0; overflow-wrap: anywhere; }
+.detalhes a { color: var(--wine); }
+.prep { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.prep li { display: flex; gap: 10px; align-items: center; }
+.prep .pt { flex: 0 0 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(50,45,40,.2); display: grid; place-items: center; font-size: .75rem; color: #fff; }
+.prep li.feito .pt { background: #2E6B4F; border-color: #2E6B4F; }
+.prep li.feito { color: var(--taupe); }
+.barra { height: 10px; border-radius: 999px; background: var(--bg-alt); overflow: hidden; margin: 8px 0 12px; }
+.barra i { display: block; height: 100%; background: var(--gold); border-radius: 999px; }
+.valores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; margin: 12px 0; }
+.valores div { background: var(--bg-alt); border-radius: 12px; padding: 12px 6px; }
+.valores b { display: block; font-family: var(--font-display); font-size: 1.25rem; font-weight: 500; }
+.valores span { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--taupe); }
+.valores .falta b { color: var(--wine); }
+.lista-pag { list-style: none; margin: 0; padding: 0; }
+.lista-pag li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid rgba(50,45,40,.08); font-size: .9rem; }
+.lista-pag small { color: var(--taupe); display: block; }
+.nota-area { color: var(--taupe); font-size: .85rem; margin: 14px 0 0; }
+.vazio-area { text-align: center; padding: 34px 10px; color: var(--taupe); }
+.perfil-form label { display: block; font-size: .85rem; font-weight: 600; margin: 16px 0 6px; }
+.perfil-form input, .perfil-form textarea { width: 100%; font: inherit; padding: .7em .9em; border: 1px solid rgba(50,45,40,.22); border-radius: 10px; background: #FFFDF9; color: var(--ink); }
+.perfil-form input[readonly] { background: var(--bg-alt); color: var(--taupe); }
+.estilos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.estilo { font: inherit; font-size: .88rem; padding: .45em 1em; border-radius: 999px; border: 1px solid rgba(50,45,40,.25); background: transparent; color: var(--ink); cursor: pointer; }
+.estilo[aria-pressed="true"] { background: var(--wine); border-color: var(--wine); color: #fff; }
+.estilo-novo { display: flex; gap: 8px; }
+.estilo-novo input { flex: 1; min-width: 0; }
+.perfil-fb { min-height: 1.4em; margin: 12px 0 0; font-size: .9rem; }
+.perfil-fb.erro { color: #A33; }
+.perfil-fb.ok { color: #2E6B4F; }
+
 /* ---------- Tokens ---------- */
 :root {
   --bg: #FAF6EF;
@@ -941,8 +984,16 @@ textarea { resize: vertical; }
 <main class="wrap orcamentos-page">
 
   <p class="eyebrow">A sua conta</p>
-  <h1>Os meus orçamentos</h1>
+  <h1>A minha área</h1>
 
+  <div class="area-nav" id="area-nav" role="tablist" aria-label="Secções da sua área">
+    <button type="button" class="area-btn ativa" role="tab" data-vista="pedidos" aria-selected="true">Os meus pedidos</button>
+    <button type="button" class="area-btn" role="tab" data-vista="evento" aria-selected="false">O meu evento</button>
+    <button type="button" class="area-btn" role="tab" data-vista="pagamentos" aria-selected="false">Pagamentos</button>
+    <button type="button" class="area-btn" role="tab" data-vista="perfil" aria-selected="false">O meu perfil</button>
+  </div>
+
+  <section id="vista-pedidos">
   <div id="estado-carregamento">A carregar...</div>
 
   <div id="estado-vazio" hidden>
@@ -956,6 +1007,26 @@ textarea { resize: vertical; }
   </div>
 
   <div id="lista-orcamentos" class="orcamentos-lista"></div>
+  </section>
+
+  <section id="vista-evento" hidden><div id="evento-conteudo"></div></section>
+  <section id="vista-pagamentos" hidden><div id="pagamentos-conteudo"></div></section>
+  <section id="vista-perfil" hidden>
+    <form class="cartao-area perfil-form" id="perfil-form" novalidate>
+      <h2>O meu perfil</h2>
+      <p class="nota-area" style="margin-top:0">Quanto mais soubermos do que gosta, melhor preparamos a sua decoração.</p>
+      <label for="p-nome">Nome</label><input type="text" id="p-nome" readonly>
+      <label for="p-email">Email</label><input type="email" id="p-email" readonly>
+      <label for="p-telefone">Telefone</label><input type="tel" id="p-telefone" maxlength="40" autocomplete="tel" placeholder="ex: 912 345 678">
+      <label>Estilos de que gosta</label>
+      <div class="estilos" id="p-estilos" role="group" aria-label="Estilos de que gosta"></div>
+      <div class="estilo-novo"><input type="text" id="p-estilo-outro" maxlength="40" placeholder="Outro estilo (ex: Tropical)" aria-label="Outro estilo"><button type="button" class="btn" id="p-estilo-add" style="border:1px solid rgba(50,45,40,.25)">Adicionar</button></div>
+      <label for="p-cores">Cores e flores preferidas</label><input type="text" id="p-cores" maxlength="300" placeholder="ex: Tons pastel, rosa antigo, peónias">
+      <label for="p-preferencias">Outros gostos ou pedidos</label><textarea id="p-preferencias" rows="4" maxlength="2000" placeholder="ex: Gosto de mesas de doces grandes, não quero balões"></textarea>
+      <p class="perfil-fb" id="p-fb" role="status" aria-live="polite"></p>
+      <button type="submit" class="btn btn-primary" id="p-guardar">Guardar</button>
+    </form>
+  </section>
 
 </main>
 
@@ -1010,6 +1081,108 @@ function formatarData(iso) {
   return new Date(iso).toLocaleDateString('pt-PT', { day: '2-digit', month: 'long', year: 'numeric' });
 }
 
+// ---------- A minha área: evento, pagamentos e perfil ----------
+const $a = (id) => document.getElementById(id);
+const escA = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eurosA = (n) => Number(n || 0).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' });
+let area = null, vistaAtual = 'pedidos', estilosCliente = [];
+const ESTILOS_BASE = ['Clássico', 'Romântico', 'Rústico', 'Boho', 'Moderno', 'Minimalista', 'Vintage', 'Glamour', 'Infantil', 'Tropical', 'Campestre'];
+
+function contagem(iso, estado) {
+  if (estado === 'realizado') return 'Evento realizado';
+  const hoje = new Date(); const h = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  const d = new Date(iso); const dias = Math.round((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - h) / 86400000);
+  if (dias < 0) return 'Evento realizado';
+  if (dias === 0) return 'É hoje!';
+  if (dias === 1) return 'É amanhã!';
+  if (dias < 14) return `Faltam ${dias} dias`;
+  return dias < 60 ? `Faltam ${Math.round(dias / 7)} semanas` : `Faltam ${Math.round(dias / 30)} meses`;
+}
+function renderEventos() {
+  const ev = (area && area.eventos) || [];
+  $a('evento-conteudo').innerHTML = ev.length ? ev.map((e) => {
+    const data = e.dataEvento ? new Date(e.dataEvento).toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'Por marcar';
+    const horas = e.horaInicio ? e.horaInicio + (e.horaFim ? ' às ' + e.horaFim : '') : '';
+    const local = [e.localEvento, e.morada].filter(Boolean).join(' — ');
+    const mapa = e.linkMapa || (local ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([e.localEvento, e.morada].filter(Boolean).join(', ')) : '');
+    const feitos = e.preparacao.filter((x) => x.feito).length;
+    return `<article class="cartao-area">
+      <h2>${escA(e.tipoEvento || 'Evento')}${e.nomeFestejado ? ' — ' + escA(e.nomeFestejado) : ''}</h2>
+      ${e.estado === 'cancelado' ? '<span class="contagem">Cancelado</span>' : `<span class="contagem">${escA(e.dataEvento ? contagem(e.dataEvento, e.estado) : 'Data por marcar')}</span>`}
+      <dl class="detalhes">
+        <div><dt>Data</dt><dd>${escA(data)}</dd></div>
+        <div><dt>Horário</dt><dd>${horas ? escA(horas) : 'Por definir'}</dd></div>
+        <div><dt>Local</dt><dd>${local ? escA(local) : 'Por definir'}${mapa ? `<br><a href="${escA(mapa)}" target="_blank" rel="noopener">Abrir no mapa</a>` : ''}</dd></div>
+        ${e.numeroConvidados ? `<div><dt>Convidados</dt><dd>${escA(e.numeroConvidados)}</dd></div>` : ''}
+      </dl>
+      <h3>Como vai a preparação · ${feitos} de ${e.preparacao.length}</h3>
+      <div class="barra" aria-hidden="true"><i style="width:${Math.round(feitos / e.preparacao.length * 100)}%"></i></div>
+      <ul class="prep">${e.preparacao.map((x) => `<li class="${x.feito ? 'feito' : ''}"><span class="pt">${x.feito ? '✓' : ''}</span>${escA(x.rotulo)}</li>`).join('')}</ul>
+      <p class="nota-area">Alguma dúvida ou alteração? Fale connosco na <a href="#" data-ir="pedidos">conversa do seu pedido</a>.</p>
+    </article>`;
+  }).join('') : '<div class="vazio-area"><p>Quando o seu orçamento for aceite e o evento ficar marcado, aparece aqui com a data, o local e a preparação.</p><a href="#" data-ir="pedidos">Ver os meus pedidos</a></div>';
+}
+function renderPagamentos() {
+  const pg = (area && area.pagamentos) || [];
+  $a('pagamentos-conteudo').innerHTML = pg.length ? pg.map((p) => `<article class="cartao-area">
+      <h2>${escA(p.tipoEvento || 'Evento')} — ${escA(p.nome)}</h2>
+      <div class="valores"><div><b>${eurosA(p.total)}</b><span>Total</span></div><div><b>${eurosA(p.pago)}</b><span>Pago</span></div><div class="falta"><b>${eurosA(p.falta)}</b><span>Em falta</span></div></div>
+      <div class="barra" aria-hidden="true"><i style="width:${p.total ? Math.min(100, Math.round(p.pago / p.total * 100)) : 0}%"></i></div>
+      ${p.lista.length ? `<h3>Pagamentos recebidos</h3><ul class="lista-pag">${p.lista.map((g) => `<li><span>${new Date(g.data).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' })}<small>${g.tipo === 'sinal' ? 'Sinal' : 'Pagamento'}${g.metodo ? ' · ' + escA(g.metodo) : ''}</small></span><strong>${eurosA(g.valor)}</strong></li>`).join('')}</ul>` : '<p class="nota-area">Ainda não há pagamentos registados.</p>'}
+      ${p.falta > 0 ? '<p class="nota-area">Para combinar o pagamento do valor em falta, fale connosco na conversa do seu pedido.</p>' : '<p class="nota-area">Tudo pago. Obrigada!</p>'}
+    </article>`).join('') : '<div class="vazio-area"><p>Aqui vai ver o total, o sinal e o que falta pagar quando o orçamento for aceite.</p></div>';
+}
+function renderEstilos() {
+  const todos = [...ESTILOS_BASE, ...estilosCliente.filter((e) => !ESTILOS_BASE.includes(e))];
+  $a('p-estilos').innerHTML = todos.map((e) => `<button type="button" class="estilo" data-e="${escA(e)}" aria-pressed="${estilosCliente.includes(e)}">${escA(e)}</button>`).join('');
+}
+function renderPerfil() {
+  if (!area) return;
+  $a('p-nome').value = area.user.nome || ''; $a('p-email').value = area.user.email || '';
+  $a('p-telefone').value = area.perfil.telefone || ''; $a('p-cores').value = area.perfil.cores || ''; $a('p-preferencias').value = area.perfil.preferencias || '';
+  estilosCliente = [...(area.perfil.estilos || [])]; renderEstilos();
+}
+function irPara(v) {
+  vistaAtual = v;
+  document.querySelectorAll('.area-btn').forEach((b) => { const on = b.dataset.vista === v; b.classList.toggle('ativa', on); b.setAttribute('aria-selected', String(on)); });
+  ['pedidos', 'evento', 'pagamentos', 'perfil'].forEach((x) => { $a('vista-' + x).hidden = x !== v; });
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('.area-btn'); if (b) { irPara(b.dataset.vista); return; }
+  const l = ev.target.closest('[data-ir]'); if (l) { ev.preventDefault(); irPara(l.dataset.ir); return; }
+  const est = ev.target.closest('#p-estilos .estilo'); if (est) { const e = est.dataset.e; estilosCliente = estilosCliente.includes(e) ? estilosCliente.filter((x) => x !== e) : [...estilosCliente, e]; renderEstilos(); }
+});
+function addEstilo() {
+  const v = $a('p-estilo-outro').value.trim().slice(0, 40); if (!v) return;
+  const nome = [...ESTILOS_BASE, ...estilosCliente].find((x) => x.toLowerCase() === v.toLowerCase()) || v;
+  if (!estilosCliente.includes(nome)) estilosCliente.push(nome);
+  $a('p-estilo-outro').value = ''; renderEstilos();
+}
+$a('p-estilo-add').addEventListener('click', addEstilo);
+$a('p-estilo-outro').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addEstilo(); } });
+$a('perfil-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const fb = $a('p-fb'), btn = $a('p-guardar'); fb.className = 'perfil-fb'; fb.textContent = ''; btn.disabled = true;
+  try {
+    const r = await fetch('/api/minha-area/perfil', { method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ telefone: $a('p-telefone').value, estilos: estilosCliente, cores: $a('p-cores').value, preferencias: $a('p-preferencias').value }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.erro || 'Não foi possível guardar.');
+    area.perfil = d.perfil; fb.className = 'perfil-fb ok'; fb.textContent = 'Guardado. Obrigada!';
+  } catch (e) { fb.className = 'perfil-fb erro'; fb.textContent = e.message || 'Não foi possível guardar.'; }
+  btn.disabled = false;
+});
+async function carregarArea() {
+  try {
+    const r = await fetch('/api/minha-area/painel', { credentials: 'include' });
+    if (!r.ok) throw new Error();
+    area = await r.json(); renderEventos(); renderPagamentos(); renderPerfil();
+    // se há evento marcado, é o que o cliente mais quer ver: sugere-o no separador
+    const n = (area.eventos || []).length; if (n) document.querySelector('.area-btn[data-vista="evento"]').textContent = n > 1 ? `Os meus eventos (${n})` : 'O meu evento';
+  } catch (e) {
+    ['evento-conteudo', 'pagamentos-conteudo'].forEach((id) => { $a(id).innerHTML = '<div class="vazio-area"><p>Não foi possível carregar. Tente atualizar a página.</p></div>'; });
+  }
+}
+carregarArea();
 async function carregar() {
   // Confirma sessão e mostra o nome
   const respostaMe = await fetch('/api/auth/me', { credentials: 'include' });
