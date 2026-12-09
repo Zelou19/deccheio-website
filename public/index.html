@@ -784,6 +784,11 @@ textarea { resize: vertical; }
   border-radius: 6px;
 }
 
+.eventos-mais-caixa { text-align: center; margin-top: 28px; }
+.eventos-mais { background: transparent; border-color: var(--ink); color: var(--ink); }
+.eventos-mais:hover { background: var(--ink); color: var(--bg); }
+.eventos-mais[hidden] { display: none; }
+
 .eventos-vazio {
   color: var(--taupe);
   font-style: italic;
@@ -1084,6 +1089,7 @@ a.parceiro-item:hover img, a.parceiro-item:focus-visible img { opacity: 0.75; }
       <h2>Os nossos eventos</h2>
       <div id="eventos-abas" class="eventos-abas"></div>
       <div id="eventos-grid" class="eventos-grid"></div>
+      <div class="eventos-mais-caixa"><button type="button" id="eventos-mais" class="btn eventos-mais" hidden>Mostrar mais</button></div>
     </div>
   </section>
 
@@ -1592,9 +1598,14 @@ form.addEventListener('submit', async (event) => {
 <script>
 const elAbas = document.getElementById('eventos-abas');
 const elGrid = document.getElementById('eventos-grid');
+const elMais = document.getElementById('eventos-mais');
 
 let categorias = [];
 let categoriaAtiva = null;
+// Mostra 6 fotos de cada categoria; cada clique em "Mostrar mais" junta mais 12.
+const FOTOS_INICIAIS = 6;
+const FOTOS_POR_CLIQUE = 12;
+const fotosVisiveis = {};
 
 function escaparHtml(texto) {
   const div = document.createElement('div');
@@ -1615,15 +1626,26 @@ function renderizarGrid() {
 
   if (!categoria || categoria.fotos.length === 0) {
     elGrid.innerHTML = '<p class="eventos-vazio">Ainda sem fotos nesta categoria.</p>';
+    elMais.hidden = true;
     return;
   }
 
-  elGrid.innerHTML = categoria.fotos.map((foto, i) => `
+  const visiveis = Math.min(fotosVisiveis[categoria._id] || FOTOS_INICIAIS, categoria.fotos.length);
+  elGrid.innerHTML = categoria.fotos.slice(0, visiveis).map((foto, i) => `
     <div class="foto-item" data-i="${i}" role="button" tabindex="0" aria-label="Ampliar foto ${i + 1} de ${categoria.fotos.length}">
       <img src="${foto.dataUrl}" alt="${escaparHtml(foto.legenda) || escaparHtml(categoria.nome)}" loading="lazy">
     </div>
   `).join('');
+
+  const resto = categoria.fotos.length - visiveis;
+  elMais.hidden = resto <= 0;
+  elMais.textContent = `Mostrar mais (${resto})`;
 }
+
+elMais.addEventListener('click', () => {
+  fotosVisiveis[categoriaAtiva] = (fotosVisiveis[categoriaAtiva] || FOTOS_INICIAIS) + FOTOS_POR_CLIQUE;
+  renderizarGrid();
+});
 
 // ---------- Foto ampliada ----------
 // Clicar (ou Enter) numa foto abre-a em grande. Setas do teclado / botões / deslizar no telemóvel

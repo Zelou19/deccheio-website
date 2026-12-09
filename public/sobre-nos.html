@@ -228,7 +228,48 @@ a { color: inherit; }
 
 .site-nav a { white-space: nowrap; }
 .site-nav a.ativo { color: var(--wine); font-weight: 600; }
-@media (max-width: 600px) { .site-nav { gap: 12px; font-size: 0.82rem; } .nav-cta { padding: 0.5em 0.8em; } .brand { font-size: 1.1rem; } }
+@media (max-width: 760px) {
+  .nav-toggle { display: flex; }
+
+  .site-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    font-size: 0.92rem;
+    background: var(--bg);
+    border-bottom: 1px solid rgba(50, 45, 40, 0.08);
+    padding: 0 20px;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: max-height 0.25s ease, opacity 0.2s ease, padding 0.25s ease;
+  }
+
+  .site-nav.nav-aberto {
+    max-height: 60vh;
+    opacity: 1;
+    pointer-events: auto;
+    padding: 8px 20px 18px;
+  }
+
+  .site-nav a,
+  .site-nav span,
+  .site-nav button {
+    width: 100%;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(50, 45, 40, 0.06);
+  }
+
+  .site-nav .nav-cta {
+    text-align: center;
+    margin-top: 6px;
+    border-bottom: none;
+  }
 /* ---------- Sobre nós ---------- */
 .sn-topo { padding-top: 56px; padding-bottom: 28px; text-align: center; max-width: 820px; margin: 0 auto; }
 .sn-topo h1 { margin-bottom: 0.3em; }
@@ -249,7 +290,6 @@ a { color: inherit; }
 .sn-fecho .sn-lead { max-width: 640px; margin: 0 auto 26px; }
 @media (max-width: 800px) {
   .sn-historia { grid-template-columns: 1fr; gap: 32px; padding-top: 40px; }
-  .site-nav a:first-child { display: none; }
   .sn-topo { padding-top: 36px; }
 }
 </style>
@@ -268,6 +308,9 @@ a { color: inherit; }
       <a href="/sobre-nos" class="ativo">Quem somos</a>
       <a href="/#orcamento" class="nav-cta">Pedir orçamento</a>
     </nav>
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Abrir menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
   </div>
 </header>
 
@@ -316,6 +359,19 @@ a { color: inherit; }
     <p class="footer-contactos"><a href="mailto:decoracao.fcheio@gmail.com">decoracao.fcheio@gmail.com</a> · <a href="tel:+351936814781">936 814 781</a> · <a href="https://www.instagram.com/de_coracaocheio" target="_blank" rel="noopener">@de_coracaocheio</a></p>
   </div>
 </footer>
-<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script>
+document.querySelectorAll('.nav-toggle').forEach((botao) => {
+  const nav = botao.parentElement.querySelector('.site-nav');
+  if (!nav) return;
+  botao.addEventListener('click', () => {
+    const aberto = nav.classList.toggle('nav-aberto');
+    botao.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+  });
+  nav.querySelectorAll('a').forEach((item) => item.addEventListener('click', () => {
+    nav.classList.remove('nav-aberto');
+    botao.setAttribute('aria-expanded', 'false');
+  }));
+});
+document.getElementById('year').textContent = new Date().getFullYear();</script>
 </body>
 </html>
