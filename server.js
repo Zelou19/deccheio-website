@@ -5496,6 +5496,8 @@ app.use((req, res, next) => {
   next();
 });
 
+app.get('/sobre-nos', (req, res) => res.sendFile(path.join(__dirname, 'public', 'sobre-nos.html')));
+
 app.use(express.static(path.join(__dirname, 'public'), {
   // Tipos de letra e imagens quase nunca mudam: o navegador guarda-os uma semana.
   setHeaders(res, ficheiro) {
@@ -5632,7 +5634,7 @@ app.get('/robots.txt', (req, res) => {
 
 app.get('/sitemap.xml', (req, res) => {
   const base = enderecoDoSite(req);
-  const paginas = ['/', '/legal.html'];
+  const paginas = ['/', '/sobre-nos', '/legal.html'];
   res.type('application/xml').send(
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     paginas.map((pagina) => `  <url><loc>${base}${pagina}</loc></url>`).join('\n') +

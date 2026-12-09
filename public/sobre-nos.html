@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sobre nós — DecoraçãoCheio | Decoração de eventos na Mealhada</title>
+<meta name="description" content="Conheça a Filipa Couceiro e a equipa DecoraçãoCheio: decoração e organização de eventos na Mealhada, feita com amor, paixão e atenção a cada detalhe desde 2020.">
+<link rel="canonical" href="https://decoracaocheio.com/sobre-nos">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sobre nós — DecoraçãoCheio">
+<meta property="og:description" content="Uma equipa unida que transforma sonhos em cenários reais. Decoração de eventos na Mealhada.">
+<meta property="og:image" content="/img/equipa-sentadas.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"AboutPage","name":"Sobre nós — DecoraçãoCheio","url":"https://decoracaocheio.com/sobre-nos","about":{"@type":"LocalBusiness","name":"DecoraçãoCheio","founder":{"@type":"Person","name":"Filipa Couceiro"},"foundingDate":"2020","address":{"@type":"PostalAddress","addressLocality":"Mealhada","addressCountry":"PT"}}}</script>
+<style>
+/* ---------- Tipos de letra (alojados no próprio site — não se pede nada à Google) ---------- */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/fraunces-opsz.woff2) format('woff2-variations'), url(/fonts/fraunces-opsz.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Work Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/work-sans.woff2) format('woff2-variations'), url(/fonts/work-sans.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+  font-family: 'Jost';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/jost.woff2) format('woff2-variations'), url(/fonts/jost.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #FAF6EF;
+  --bg-alt: #F1E9DC;
+  --ink: #322D28;
+  --taupe: #8C8175;
+  --gold: #B08B4F;
+  --wine: #6B2A34;
+
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Work Sans', sans-serif;
+
+  --wrap: 1120px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+h1, h2, h3 {
+  font-family: 'Jost', var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  margin: 0 0 0.4em;
+}
+
+h1 { font-size: clamp(2.4rem, 5vw, 3.8rem); line-height: 1.08; }
+h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+h3 { font-size: 1.15rem; }
+
+p { margin: 0 0 1em; color: var(--ink); }
+
+a { color: inherit; }
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 0.9em;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.9em 1.8em;
+  border-radius: 2px;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--gold);
+  color: var(--ink);
+}
+.btn-primary:hover { background: #9A7740; color: #fff; }
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(250, 246, 239, 0.92);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(50, 45, 40, 0.08);
+}
+
+.header-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.brand-word { font-weight: 500; }
+.brand-heart { width: 20px; height: 18px; object-fit: contain; }
+.brand-small { font-size: 1.05rem; }
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 0.92rem;
+}
+
+.site-nav a { text-decoration: none; color: var(--ink); }
+.site-nav a:hover { color: var(--wine); }
+
+.nav-cta {
+  background: var(--ink);
+  color: var(--bg) !important;
+  padding: 0.55em 1.3em;
+  border-radius: 2px;
+  font-weight: 600;
+}
+.nav-cta:hover { background: var(--gold) !important; color: var(--ink) !important; }
+
+/* ---------- Menu hambúrguer (só aparece em mobile) ---------- */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.nav-toggle span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--ink);
+  border-radius: 2px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  padding: 40px 0;
+  border-top: 1px solid rgba(50,45,40,0.1);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--taupe);
+}
+
+.footer-inner p { margin: 0; }
+.footer-inner p a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.footer-inner p a:hover { color: var(--gold); }
+.footer-contactos, .footer-legal { line-height: 1.7; }
+.footer-inner { flex-direction: column; gap: 8px; text-align: center; }
+.footer-contactos a[href^="tel"] { white-space: nowrap; }
+
+.site-nav a { white-space: nowrap; }
+.site-nav a.ativo { color: var(--wine); font-weight: 600; }
+@media (max-width: 600px) { .site-nav { gap: 12px; font-size: 0.82rem; } .nav-cta { padding: 0.5em 0.8em; } .brand { font-size: 1.1rem; } }
+/* ---------- Sobre nós ---------- */
+.sn-topo { padding-top: 56px; padding-bottom: 28px; text-align: center; max-width: 820px; margin: 0 auto; }
+.sn-topo h1 { margin-bottom: 0.3em; }
+.sn-lead { font-family: var(--font-display); font-size: clamp(1.15rem, 2.4vw, 1.5rem); line-height: 1.5; color: var(--wine); margin: 0; font-style: italic; }
+.sn-foto-larga { margin: 28px auto 0; max-width: var(--wrap); }
+.sn-foto-larga img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.sn-historia { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: start; padding-top: 64px; padding-bottom: 40px; }
+.sn-historia h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
+.sn-historia p { font-size: 1.04rem; line-height: 1.7; }
+.sn-fotos { display: grid; gap: 18px; }
+.sn-fotos { grid-template-columns: 1fr 1fr; align-items: start; }
+.sn-fotos img { width: 100%; aspect-ratio: 3/4; height: auto; display: block; border-radius: 6px; object-fit: cover; }
+.sn-fotos .sn-f2 { margin-top: 40px; }
+.sn-assinatura { grid-column: 1 / -1; font-family: var(--font-display); font-style: italic; font-size: 1.5rem; color: var(--taupe); margin: 6px 0 0; text-align: right; }
+.sn-frase { background: var(--bg-alt); text-align: center; padding: 56px 0; }
+.sn-frase p { font-family: var(--font-display); font-size: clamp(1.3rem, 2.8vw, 1.9rem); line-height: 1.45; max-width: 760px; margin: 0 auto; color: var(--ink); }
+.sn-unicos { padding-top: 72px; padding-bottom: 40px; }
+.sn-unicos h2 { text-align: center; margin-bottom: 36px; font-size: clamp(1.7rem, 3vw, 2.3rem); }
+.sn-cartoes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.sn-cartao { background: #fff8; border: 1px solid rgba(50,45,40,0.1); border-radius: 10px; padding: 26px 26px 18px; }
+.sn-cartao h3 { font-family: var(--font-display); color: var(--wine); font-size: 1.2rem; margin-bottom: 8px; }
+.sn-cartao p { margin: 0 0 8px; line-height: 1.65; }
+.sn-fecho { text-align: center; padding-top: 56px; padding-bottom: 80px; }
+.sn-fecho .sn-lead { max-width: 640px; margin: 0 auto 26px; }
+@media (max-width: 800px) {
+  .sn-historia { grid-template-columns: 1fr; gap: 32px; padding-top: 40px; }
+  .site-nav a:first-child { display: none; }
+  .sn-cartoes { grid-template-columns: 1fr; }
+  .sn-topo { padding-top: 36px; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="/" class="brand">
+      <span class="brand-word">De</span>
+      <img class="brand-heart" src="/img/fingerprint-heart.webp" alt="" aria-hidden="true">
+      <span class="brand-word">Cheio</span>
+    </a>
+    <nav class="site-nav">
+      <a href="/">Início</a>
+      <a href="/sobre-nos" class="ativo">Sobre nós</a>
+      <a href="/#orcamento" class="nav-cta">Pedir orçamento</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="wrap sn-topo">
+    <p class="eyebrow">Sobre nós</p>
+    <h1>A Nossa Essência</h1>
+    <p class="sn-lead">Com a assinatura da fundadora Filipa Couceiro, este projeto ganhou vida em 2020 para transformar sonhos em cenários reais.</p>
+  </section>
+
+  <div class="wrap sn-foto-larga">
+    <img src="/img/equipa-sentadas.jpg" width="1000" height="667" alt="A equipa DecoraçãoCheio sentada junto a uma mesa decorada em tons de azul">
+  </div>
+
+  <section class="wrap sn-historia">
+    <div>
+      <h2>Decoraçãocheio</h2>
+      <p>Romântica, empática e sonhadora nata, a Filipa é a alma de um projeto que acredita que tudo o que é feito com o coração se sente.</p>
+      <p>Mas, para ela, a verdadeira chave do sucesso reside na união: a Filipa dá um valor imenso à sua equipa, um grupo talentoso que partilha da mesma entrega e, sobretudo, dos mesmos valores.</p>
+      <p>Juntos, transformam o desenho e o planeamento de uma festa na tradução exata da tua história, dos teus sorrisos e das tuas emoções.</p>
+      <p>Não acreditamos em moldes ou repetições. Acreditamos que cada celebração é um capítulo irrepetível que merece ser vivido com a máxima intensidade e verdade.</p>
+    </div>
+    <div class="sn-fotos">
+      <img src="/img/equipa-bouquet.jpg" width="480" height="640" loading="lazy" alt="Filipa a preparar um arranjo de flores numa mesa de evento">
+      <img class="sn-f2" src="/img/equipa-filipa.jpg" width="456" height="684" loading="lazy" alt="Filipa a decorar uma mesa com flores cor de pêssego">
+      <p class="sn-assinatura">Filipa Couceiro</p>
+    </div>
+  </section>
+
+  <section class="sn-frase">
+    <div class="wrap">
+      <p>No Decoraçãocheio, não decoramos apenas espaços, preenchemos cada canto com amor, paixão e o sentimento puro de quem celebra a vida.</p>
+    </div>
+  </section>
+
+  <section class="wrap sn-unicos">
+    <h2>O que nos torna únicos</h2>
+    <div class="sn-cartoes">
+      <div class="sn-cartao">
+        <h3>A Força da Nossa Equipa</h3>
+        <p>Uma equipa unida pelo mesmo propósito, onde cada talento se complementa para criar, em conjunto, uma experiência tranquila e absolutamente especial.</p>
+      </div>
+      <div class="sn-cartao">
+        <h3>O Toque da Filipa</h3>
+        <p>Uma dedicação genuína, feita de paixão, sensibilidade e compromisso com cada sonho, que orienta cada escolha e acompanha cada detalhe durante todo o processo com total transparência.</p>
+      </div>
+      <div class="sn-cartao">
+        <h3>Sentimento em Cada Detalhe</h3>
+        <p>Colocamos carinho e intenção em cada flor, cada luz e cada escolha, criando ambientes onde as emoções ganham vida.</p>
+      </div>
+      <div class="sn-cartao">
+        <h3>Exclusividade Absoluta</h3>
+        <p>Cada celebração é pensada à tua medida, com uma identidade própria, onde cada elemento reflete a tua história e os teus desejos.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sn-fecho">
+    <p class="sn-lead">Porque a nossa verdadeira assinatura é o amor. Em cada evento, deixamos a nossa impressão digital.</p>
+    <a href="/#orcamento" class="btn btn-primary">Pedir orçamento</a>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <a href="/" class="brand brand-small">De <svg class="brand-heart" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 C 4 14, 1 10, 1 6.5 C 1 3.5, 3.3 1.5, 6 1.5 C 8.5 1.5, 10.5 3, 12 5.2 C 13.5 3, 15.5 1.5, 18 1.5 C 20.7 1.5, 23 3.5, 23 6.5 C 23 10, 20 14, 12 21 Z" fill="currentColor"/></svg> Cheio</a>
+    <p>&copy; <span id="year"></span> DecoraçãoCheio — Decoração &amp; Organização de Eventos</p>
+    <p class="footer-contactos"><a href="mailto:decoracao.fcheio@gmail.com">decoracao.fcheio@gmail.com</a> · <a href="tel:+351936814781">936 814 781</a> · <a href="https://www.instagram.com/de_coracaocheio" target="_blank" rel="noopener">@de_coracaocheio</a></p>
+  </div>
+</footer>
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
