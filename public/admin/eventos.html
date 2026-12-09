@@ -888,7 +888,7 @@ function renderizarCategorias(categorias) {
       <div class="upload-foto">
         <label>
           Adicionar foto
-          <input type="file" accept="image/*" data-acao="upload-foto" data-cat-id="${cat._id}">
+          <input type="file" accept="image/*" multiple data-acao="upload-foto" data-cat-id="${cat._id}">
         </label>
         <span class="upload-estado" data-estado-id="${cat._id}"></span>
       </div>
@@ -903,6 +903,29 @@ function ficheiroParaDataUrl(ficheiro) {
     leitor.onerror = reject;
     leitor.readAsDataURL(ficheiro);
   });
+}
+
+// As fotos do telemóvel pesam vários MB. Reduz para um tamanho bom para o site (lado maior 1600 px, JPEG)
+// antes de enviar: carrega muito mais depressa e nunca passa o limite do servidor.
+async function prepararFoto(ficheiro, lado = 1600, qualidade = 0.82) {
+  try {
+    let img;
+    if ('createImageBitmap' in window) img = await createImageBitmap(ficheiro, { imageOrientation: 'from-image' });
+    else {
+      img = await new Promise((ok, falha) => { const i = new Image(); i.onload = () => ok(i); i.onerror = falha; i.src = URL.createObjectURL(ficheiro); });
+    }
+    const w = img.width || img.naturalWidth, h = img.height || img.naturalHeight;
+    const f = Math.min(1, lado / Math.max(w, h));
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * f); c.height = Math.round(h * f);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', qualidade);
+  } catch (e) {
+    if (ficheiro.size > 3 * 1024 * 1024) throw new Error('Não foi possível reduzir esta foto. Tenta outra imagem.');
+    return ficheiroParaDataUrl(ficheiro);
+  }
 }
 
 listaCategorias.addEventListener('click', async (event) => {
@@ -928,30 +951,41 @@ listaCategorias.addEventListener('change', async (event) => {
   const alvo = event.target;
   if (alvo.dataset.acao !== 'upload-foto') return;
 
-  const ficheiro = alvo.files[0];
-  if (!ficheiro) return;
+  const ficheiros = [...alvo.files];
+  if (!ficheiros.length) return;
 
   const catId = alvo.dataset.catId;
   const estado = document.querySelector(`[data-estado-id="${catId}"]`);
-  estado.textContent = 'A enviar...';
+  let enviadas = 0;
 
   try {
-    const dataUrl = await ficheiroParaDataUrl(ficheiro);
-    const resposta = await fetch(`/api/categorias/${catId}/fotos`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ dataUrl }),
-    });
-
-    if (!resposta.ok) {
-      const erro = await resposta.json();
-      throw new Error(erro.erro || 'Não foi possível enviar a foto.');
+    for (const [i, ficheiro] of ficheiros.entries()) {
+      estado.textContent = ficheiros.length > 1 ? `A enviar ${i + 1} de ${ficheiros.length}...` : 'A enviar...';
+      const dataUrl = await prepararFoto(ficheiro);
+      let resposta;
+      try {
+        resposta = await fetch(`/api/categorias/${catId}/fotos`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dataUrl }),
+        });
+      } catch (e) {
+        throw new Error('Sem ligação ao servidor. Verifica a internet e tenta outra vez.');
+      }
+      if (!resposta.ok) {
+        const erro = await resposta.json().catch(() => ({}));
+        throw new Error(erro.erro || 'Não foi possível enviar a foto.');
+      }
+      enviadas++;
     }
-
-    carregarCategorias();
   } catch (erro) {
-    estado.textContent = erro.message;
+    estado.textContent = (enviadas ? `${enviadas} enviada(s). ` : '') + erro.message;
+    alvo.value = '';
+    if (enviadas) setTimeout(carregarCategorias, 1800);
+    return;
   }
+  alvo.value = '';
+  carregarCategorias();
 });
 
 formNovaCategoria.addEventListener('submit', async (event) => {

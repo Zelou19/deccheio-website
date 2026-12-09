@@ -3582,6 +3582,12 @@ router.post('/:id/fotos', requireAdmin, async (req, res) => {
     const categoria = await Categoria.findById(req.params.id);
     if (!categoria) return res.status(404).json({ erro: 'Categoria não encontrada.' });
 
+    // A categoria (com as fotos dentro) tem de caber num único registo da base de dados (16 MB)
+    const usado = categoria.fotos.reduce((s, f) => s + (f.dataUrl ? f.dataUrl.length : 0), 0);
+    if (usado + String(dataUrl).length > 14 * 1024 * 1024) {
+      return res.status(413).json({ erro: 'Esta categoria já tem fotos a mais. Apaga algumas antigas para juntar novas.' });
+    }
+
     categoria.fotos.push({ dataUrl, legenda: legenda?.trim() });
     await categoria.save();
 
@@ -5469,6 +5475,11 @@ app.use(cors({ origin: true, credentials: true }));
 // Compressão das respostas (HTML, JSON, CSS, JS) — a página e as fotos em base64 pesam muito menos.
 app.use(require('compression')());
 app.use(express.json({ limit: '20mb' }));
+// Pedido grande demais: responde com uma mensagem (em vez de cortar a ligação)
+app.use((err, req, res, next) => {
+  if (err && err.type === 'entity.too.large') return res.status(413).json({ erro: 'O ficheiro é demasiado grande. Tenta uma imagem mais pequena.' });
+  next(err);
+});
 app.use(cookieParser());
 // A página inicial leva o endereço real do site (SITE_URL ou o do Render) nas etiquetas de partilha,
 // no canonical e nos dados para o Google. Assim, quando houver domínio próprio, basta definir SITE_URL.
